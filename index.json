@@ -1,6 +1,25 @@
 {
-  "generatedAt": "2026-09-16T00:00:00Z",
+  "generatedAt": "2026-12-10T00:59:14.796Z",
   "modules": [
+    {
+      "id": "books-owned-pi-qa-v1",
+      "familyID": "books-owned-pi-qa",
+      "name": "Synthetiq Manga",
+      "version": "0.1.9",
+      "language": "multi",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/books-owned-pi-qa/manifest.json",
+        "sha256": "712d35419b1af269d765ee3f9d7a4c0800efbd5462499031f255033aa5851cb8"
+      },
+      "icon": {
+        "path": "modules/books-owned-pi-qa/icon.png",
+        "sha256": "ff757a30db4de5632c7ca79b08ae064f1c41d02a883dac4e46ad4846cab1a962"
+      }
+    },
     {
       "contentRating": "suggestive",
       "contentType": "pageImages",

@@ -1,0 +1,54 @@
+{
+  "id": "books-owned-pi-qa-v1",
+  "familyID": "books-owned-pi-qa",
+  "legacyIDs": [],
+  "name": "Synthetiq Manga",
+  "version": "0.1.9",
+  "minimumAppVersion": "2.5.8",
+  "releaseTrack": "beta",
+  "status": "active",
+  "language": "multi",
+  "contentType": "pageImages",
+  "contentRating": "suggestive",
+  "contractVersion": 1,
+  "isFlagship": false,
+  "baseURL": "https://books-content-staging.synthetiq.uk",
+  "universalLink": "https://synthetiq.uk/manga/modules/books-owned-pi-qa",
+  "allowedHosts": [
+    "books-content-staging.synthetiq.uk",
+    "one.synthetiq.uk",
+    "*.planeptune.us",
+    "*.lastation.us",
+    "*.lowee.us",
+    "*.lowee.space",
+    "*.compsci88.com",
+    "*.weebcentral.com"
+  ],
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "entry": {
+    "path": "modules/books-owned-pi-qa/index.js",
+    "sha256": "c0fa62f0b22b1b59e6e9070d74f3fb340dde88d7a49052720185c4d4f8f391d0"
+  },
+  "icon": {
+    "path": "modules/books-owned-pi-qa/icon.png",
+    "sha256": "ff757a30db4de5632c7ca79b08ae064f1c41d02a883dac4e46ad4846cab1a962"
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://synthetiq.uk"
+  },
+  "limits": {
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000,
+    "cacheTTLSeconds": 0
+  }
+}

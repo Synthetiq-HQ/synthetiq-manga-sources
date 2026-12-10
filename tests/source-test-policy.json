@@ -1,6 +1,10 @@
 {
  "schemaVersion": 1,
  "modules": {
+  "books-owned-pi-qa-v1": {
+   "chapterScope": "endpoint-scoped",
+   "requiredCodeFragments": ["data.seriesId !== matches[0].seriesId", "options.language !== edition.language", "encoded(details.workID) + \"/editions/\" + encoded(edition.editionID)"]
+  },
   "oceanofpdf": {
    "chapterScope": "resource-derived",
    "requiredCodeFragments": ["function resourceFromHTML(html, fileName)", "actualName !== fileName"]
