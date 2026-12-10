@@ -86,6 +86,9 @@ async function loadModule(slug, bridges) {
 async function validateCatalogue() {
   const index = await JSONFile("index.json");
   assert.equal(index.schemaVersion, 1, "unsupported repository schema");
+  // Older Books clients decode this field with Foundation's whole-second ISO 8601 strategy.
+  assert.match(index.generatedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/, "generatedAt must be UTC with whole seconds");
+  assert.equal(new Date(index.generatedAt).toISOString(), index.generatedAt.replace("Z", ".000Z"), "invalid generatedAt date");
   assert.ok(identifierPattern.test(index.repository.id), "invalid repository id");
   assert.equal(new URL(index.repository.homepage).protocol, "https:");
   assert.equal(new URL(index.repository.universalLink).protocol, "https:");
