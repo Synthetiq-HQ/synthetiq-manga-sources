@@ -92,12 +92,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangafire/manifest.json",
-        "sha256": "a5413d3a29ae8a9022beaf6f89397ab3e8b30e3125538b92925a18a2d3e3cee9"
+        "sha256": "ee633fe9fd8319d6f62dbe34ded791bbd79d6423f5f29369768ea7fc8db5ae08"
       },
       "name": "MangaFire",
       "releaseTrack": "stable",
       "status": "active",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "sortPriority": 3
     },
     {
@@ -586,7 +586,7 @@
       "id": "asura-scans",
       "familyID": "asura-scans",
       "name": "Asura Scans",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -595,7 +595,7 @@
       "sortPriority": 92,
       "manifest": {
         "path": "modules/asura-scans/manifest.json",
-        "sha256": "f147774fa720add6ab3393794e95c68d0a69c3e253a00ffc6c87f30f2fd23f2f"
+        "sha256": "c7e7947e1bf4c755a25bb319ecbeb2b95cf86f889cf74e493348de19ded8b2d8"
       },
       "icon": {
         "path": "modules/asura-scans/icon.png",
@@ -865,7 +865,7 @@
       "id": "chikari",
       "familyID": "chikari",
       "name": "Chikari",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -873,7 +873,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/chikari/manifest.json",
-        "sha256": "30de4ae4167d85a556fb67e7bb75de77843f93b12a65d2cecf97c50b9388008d"
+        "sha256": "994d90a96208e83969623dd63d7a934879b9d24888955a3782f626ed4f144b40"
       },
       "icon": {
         "path": "modules/chikari/icon.png",

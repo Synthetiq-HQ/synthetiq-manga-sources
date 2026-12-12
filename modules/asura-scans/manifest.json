@@ -2,7 +2,7 @@
   "id": "asura-scans",
   "familyID": "asura-scans",
   "name": "Asura Scans",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimumAppVersion": "1.0.0",
   "language": "en",
   "contentType": "pageImages",
@@ -24,7 +24,7 @@
   "universalLink": "https://synthetiq.uk/manga/modules/asura-scans",
   "entry": {
     "path": "modules/asura-scans/index.js",
-    "sha256": "769cad33adc7645b519e188831cdbec60560e50bf5ba11b676a0c240bc66456a"
+    "sha256": "805adaa990bca9ade486ca9cef2db532064f4eaeca5c870bece2e7444dd6485e"
   },
   "icon": {
     "path": "modules/asura-scans/icon.png",
