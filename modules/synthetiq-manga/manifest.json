@@ -50,9 +50,9 @@
     "timeoutMilliseconds": 30000
   },
   "minimumAppVersion": "1.0.0",
-  "name": "SynManga",
+  "name": "SynManga (English only)",
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/synthetiq-manga",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-10T00:59:14Z",
+  "generatedAt": "2026-12-16T09:30:59Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
       "familyID": "books-owned-pi-qa",
       "name": "Synthetiq Manga",
       "version": "0.1.9",
+      "sortPriority": 2,
       "language": "multi",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -52,12 +53,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/synthetiq-manga/manifest.json",
-        "sha256": "e72fef878ec794a08ddf94889b86a6cff668a51bf7a2eb68523f29ef12b40ab2"
+        "sha256": "6bdc69b70b1bc5d4a8a6ea8bc3ad7ea162f6f3f24391628bc4ab560e844fd89f"
       },
-      "name": "SynManga",
+      "name": "SynManga (English only)",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "sortPriority": 2
     },
     {

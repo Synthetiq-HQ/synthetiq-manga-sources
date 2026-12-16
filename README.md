@@ -3,6 +3,14 @@
 This is the loose-file module repository consumed by Synthetiq Manga. It is
 separate from the app checkout and intentionally contains no module ZIPs.
 
+### Choosing a manga source
+
+- **SynManga (English only)** is the English source. Existing SynManga users
+  can update without uninstalling. There is no edition picker in this source.
+- **Synthetiq Manga** (language: multi) is a separate source. It requires
+  supported device access. When a title returns multiple editions, choose
+  **Language** above Chapters. Installing the module alone does not grant access.
+
 | Module | Content | Network path |
 | --- | --- | --- |
 | WeebCentral | Page images | Direct HTTPS through `fetchv2` |
