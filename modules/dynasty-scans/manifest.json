@@ -1,0 +1,50 @@
+{
+  "allowedHosts": [
+    "dynasty-scans.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://dynasty-scans.com"
+  },
+  "baseURL": "https://dynasty-scans.com",
+  "capabilities": [
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/dynasty-scans/index.js",
+    "sha256": "22f6e4b6fea774af4a448066442a0a00aff3fce17039e550116660e8957f7722"
+  },
+  "familyID": "dynasty-scans",
+  "icon": {
+    "path": "modules/dynasty-scans/icon.png",
+    "sha256": "7e171e89ff592045f83deffce174aa520a50635779abc155b396e1d19660e265"
+  },
+  "id": "dynasty-scans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Dynasty Reader",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/dynasty-scans",
+  "version": "0.1.0"
+}

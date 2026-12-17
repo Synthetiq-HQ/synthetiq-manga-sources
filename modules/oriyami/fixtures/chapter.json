@@ -1,0 +1,31 @@
+{
+  "id": 11,
+  "manga": {
+    "slug": "fixture-safe",
+    "title": "Fixture Safe Title",
+    "type": "Manga"
+  },
+  "number": "2",
+  "lang": "en",
+  "total_pages": 3,
+  "pages": [
+    {
+      "index": 2,
+      "image_url": "https://cdn.oriyami.com/manga/fixture-safe/2/JPEG/1002.jpg",
+      "width": 700,
+      "height": 1000
+    },
+    {
+      "index": 1,
+      "image_url": "https://cdn.oriyami.com/manga/fixture-safe/2/JPEG/1001.jpg",
+      "width": 700,
+      "height": 1000
+    },
+    {
+      "index": 3,
+      "image_url": "https://cdn.oriyami.com/manga/fixture-safe/2/JPEG/1003.jpg",
+      "width": 700,
+      "height": 1000
+    }
+  ]
+}

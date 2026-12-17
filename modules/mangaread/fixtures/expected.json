@@ -1,0 +1,105 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://www.mangaread.org/manga/fixture-alpha/",
+        "href": "https://www.mangaread.org/manga/fixture-alpha/",
+        "title": "Fixture Alpha",
+        "image": "https://www.mangaread.org/wp-content/uploads/2021/01/fixture-alpha-193x278.jpg"
+      },
+      {
+        "id": "https://www.mangaread.org/manga/fixture-beta-it-s-here/",
+        "href": "https://www.mangaread.org/manga/fixture-beta-it-s-here/",
+        "title": "Fixture Beta – It’s Here",
+        "image": "https://www.mangaread.org/wp-content/uploads/2021/02/fixture-beta-193x278.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "listing": {
+    "items": [
+      {
+        "id": "https://www.mangaread.org/manga/fixture-alpha/",
+        "href": "https://www.mangaread.org/manga/fixture-alpha/",
+        "title": "Fixture Alpha",
+        "image": "https://www.mangaread.org/wp-content/uploads/2021/01/fixture-alpha-193x278.jpg"
+      },
+      {
+        "id": "https://www.mangaread.org/manga/fixture-gamma/",
+        "href": "https://www.mangaread.org/manga/fixture-gamma/",
+        "title": "Fixture Gamma",
+        "image": "https://www.mangaread.org/wp-content/uploads/2021/01/fixture-gamma-193x278.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "details": {
+    "id": "https://www.mangaread.org/manga/fixture-alpha/",
+    "href": "https://www.mangaread.org/manga/fixture-alpha/",
+    "url": "https://www.mangaread.org/manga/fixture-alpha/",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for MangaRead.",
+    "image": "https://www.mangaread.org/wp-content/uploads/2021/01/fixture-alpha.jpg",
+    "authors": [
+      "Fixture Author"
+    ],
+    "author": "Fixture Author",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "status": "OnGoing"
+  },
+  "chapters": [
+    {
+      "id": "https://www.mangaread.org/manga/fixture-alpha/chapter-4-5/",
+      "href": "https://www.mangaread.org/manga/fixture-alpha/chapter-4-5/",
+      "url": "https://www.mangaread.org/manga/fixture-alpha/chapter-4-5/",
+      "title": "Chapter 4.5",
+      "number": 4.5,
+      "releaseDate": "2026-12-03",
+      "language": "en"
+    },
+    {
+      "id": "https://www.mangaread.org/manga/fixture-alpha/chapter-2-the-second-one/",
+      "href": "https://www.mangaread.org/manga/fixture-alpha/chapter-2-the-second-one/",
+      "url": "https://www.mangaread.org/manga/fixture-alpha/chapter-2-the-second-one/",
+      "title": "Chapter 2 - The Second One",
+      "number": 2,
+      "releaseDate": "2026-11-19",
+      "language": "en"
+    },
+    {
+      "id": "https://www.mangaread.org/manga/fixture-alpha/chapter-1/",
+      "href": "https://www.mangaread.org/manga/fixture-alpha/chapter-1/",
+      "url": "https://www.mangaread.org/manga/fixture-alpha/chapter-1/",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": null,
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://www.mangaread.org/wp-content/uploads/WP-manga/data/manga_fixture/abc123/fixture_1_1.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://www.mangaread.org/"
+      }
+    },
+    {
+      "url": "https://www.mangaread.org/wp-content/uploads/WP-manga/data/manga_fixture/abc123/fixture_1_2.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://www.mangaread.org/"
+      }
+    },
+    {
+      "url": "https://www.mangaread.org/wp-content/uploads/WP-manga/data/manga_fixture/abc123/fixture_1_3.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://www.mangaread.org/"
+      }
+    }
+  ]
+}

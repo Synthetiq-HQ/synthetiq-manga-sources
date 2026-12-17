@@ -27,11 +27,21 @@
   "internet-archive-publications": {
    "chapterScope": "resource-derived"
   },
+  "dynasty-scans": {
+   "chapterScope": "api"
+  },
   "mangakatana": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": [
     "function parseChaptersHTML(html, seriesURL)",
     "seriesPrefix"
+   ]
+  },
+  "xcomic": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseSourceChapters(html, titleID, sourceID)",
+    "does not belong to the selected title"
    ]
   },
   "mgread": {
@@ -212,6 +222,59 @@
   },
   "inkora": {
    "chapterScope": "api"
+  },
+  "demonicscans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html)",
+    "ownerID"
+   ]
+  },
+  "mangaread": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "aquamanga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "mangasushi": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "manhuaplus": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "nt_listchapter"
+   ]
+  },
+  "readmanga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "/read/${slug}/"]
+  },
+  "oriyami": {
+   "chapterScope": "api"
+  },
+  "mgeko": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html)", "chapter-list"]
+  },
+  "mangafreak": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "mangamikan": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
+  },
+  "mangatown": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "mangacherri": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
   }
  }
 }

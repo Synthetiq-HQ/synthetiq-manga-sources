@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "mangasushi.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangasushi.org"
+  },
+  "baseURL": "https://mangasushi.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangasushi/index.js",
+    "sha256": "2b476a6de1ab0bcc88d42e17cf48ca903c0a5f23de4175471e623113aa286e28"
+  },
+  "familyID": "mangasushi",
+  "icon": {
+    "path": "modules/mangasushi/icon.png",
+    "sha256": "5628a01901a9ad01d1122feb014f7509a1ac52eea4aedc21e20a928a0b2dcef5"
+  },
+  "id": "mangasushi",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Mangasushi",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangasushi",
+  "version": "0.1.0"
+}

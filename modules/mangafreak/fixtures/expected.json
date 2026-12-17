@@ -1,0 +1,139 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+        "href": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+        "title": "Fixture Alpha",
+        "image": "https://images.mangafreak.me/manga_images/fixture_alpha.jpg"
+      },
+      {
+        "id": "https://ww3.mangafreak.me/Manga/Fixture_Beta_Colored",
+        "href": "https://ww3.mangafreak.me/Manga/Fixture_Beta_Colored",
+        "title": "Fixture Beta & Co - Colored",
+        "image": "https://images.mangafreak.me/manga_images/fixture_beta_colored.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "popular": {
+    "items": [
+      {
+        "id": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+        "href": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+        "title": "Fixture Alpha",
+        "image": "https://images.mangafreak.me/manga_images/fixture_alpha.jpg"
+      },
+      {
+        "id": "https://ww3.mangafreak.me/Manga/Fixture_Gamma",
+        "href": "https://ww3.mangafreak.me/Manga/Fixture_Gamma",
+        "title": "Fixture Gamma",
+        "image": "https://images.mangafreak.me/manga_images/fixture_gamma.jpg"
+      }
+    ],
+    "hasMore": true
+  },
+  "latest": [
+    {
+      "id": "https://ww3.mangafreak.me/Manga/Fixture_Gamma",
+      "href": "https://ww3.mangafreak.me/Manga/Fixture_Gamma",
+      "title": "Fixture Gamma",
+      "image": "https://images.mangafreak.me/manga_images/fixture_gamma.jpg"
+    },
+    {
+      "id": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+      "href": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+      "title": "Fixture Alpha",
+      "image": "https://images.mangafreak.me/manga_images/fixture_alpha.jpg"
+    }
+  ],
+  "details": {
+    "id": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+    "href": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+    "url": "https://ww3.mangafreak.me/Manga/Fixture_Alpha",
+    "title": "Fixture Alpha",
+    "description": "An invented fixture synopsis with \"quotes\" inside.",
+    "image": "https://images.mangafreak.me/manga_images/fixture_alpha.jpg",
+    "authors": [
+      "Fixture Writer",
+      "Fixture Artist",
+      "Fixture Helper"
+    ],
+    "author": "Fixture Writer, Fixture Artist, Fixture Helper",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_3a",
+      "href": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_3a",
+      "url": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_3a",
+      "title": "Chapter 3a",
+      "number": 3.01,
+      "releaseDate": "2026-01-20",
+      "language": "en"
+    },
+    {
+      "id": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_3",
+      "href": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_3",
+      "url": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_3",
+      "title": "Chapter 3 - Finale & More",
+      "number": 3,
+      "releaseDate": "2026-01-19",
+      "language": "en"
+    },
+    {
+      "id": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_2_5",
+      "href": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_2_5",
+      "url": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_2_5",
+      "title": "Chapter 2.5 - Interlude",
+      "number": 2.5,
+      "releaseDate": "2026-01-15",
+      "language": "en"
+    },
+    {
+      "id": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_2",
+      "href": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_2",
+      "url": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_2",
+      "title": "Chapter 2",
+      "number": 2,
+      "releaseDate": "2026-01-12",
+      "language": "en"
+    },
+    {
+      "id": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_1",
+      "href": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_1",
+      "url": "https://ww3.mangafreak.me/Read1_Fixture_Alpha_1",
+      "title": "Chapter 1 - The Start",
+      "number": 1,
+      "releaseDate": "2026-01-05",
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://images.mangafreak.me/mangas/fixture_alpha/fixture_alpha_3/fixture_alpha_3_1.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://ww3.mangafreak.me/"
+      }
+    },
+    {
+      "url": "https://images.mangafreak.me/mangas/fixture_alpha/fixture_alpha_3/fixture_alpha_3_2.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://ww3.mangafreak.me/"
+      }
+    },
+    {
+      "url": "https://images.mangafreak.me/mangas/fixture_alpha/fixture_alpha_3/fixture_alpha_3_3.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://ww3.mangafreak.me/"
+      }
+    }
+  ]
+}

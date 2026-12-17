@@ -1,0 +1,91 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://mangacherri.com/title/fixture-alpha",
+        "href": "https://mangacherri.com/title/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://mangacherri.com/uploads/covers/11.webp"
+      },
+      {
+        "id": "https://mangacherri.com/title/fixture-gamma",
+        "href": "https://mangacherri.com/title/fixture-gamma",
+        "title": "Fixture & Gamma",
+        "image": "https://mangacherri.com/uploads/covers/13.webp"
+      }
+    ],
+    "hasMore": false
+  },
+  "listing": {
+    "items": [
+      {
+        "id": "https://mangacherri.com/title/fixture-alpha",
+        "href": "https://mangacherri.com/title/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://mangacherri.com/uploads/covers/11.webp"
+      },
+      {
+        "id": "https://mangacherri.com/title/fixture-gamma",
+        "href": "https://mangacherri.com/title/fixture-gamma",
+        "title": "Fixture & Gamma",
+        "image": "https://mangacherri.com/uploads/covers/13.webp"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://mangacherri.com/title/fixture-alpha",
+    "href": "https://mangacherri.com/title/fixture-alpha",
+    "url": "https://mangacherri.com/title/fixture-alpha",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for MangaCherri.",
+    "image": "https://mangacherri.com/uploads/covers/11.webp",
+    "authors": [
+      "Jane Doe",
+      "John Roe"
+    ],
+    "author": "Jane Doe, John Roe",
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "status": "Ongoing",
+    "alternativeTitles": [
+      "Fikusucha Arufa"
+    ]
+  },
+  "chapters": [
+    {
+      "id": "https://mangacherri.com/read/103",
+      "href": "https://mangacherri.com/read/103",
+      "url": "https://mangacherri.com/read/103",
+      "title": "Chapter 3 END",
+      "number": 3,
+      "releaseDate": "2026-03-02",
+      "language": "en"
+    },
+    {
+      "id": "https://mangacherri.com/read/102",
+      "href": "https://mangacherri.com/read/102",
+      "url": "https://mangacherri.com/read/102",
+      "title": "Chapter 2.5",
+      "number": 2.5,
+      "releaseDate": "2026-03-01",
+      "language": "en"
+    },
+    {
+      "id": "https://mangacherri.com/read/101",
+      "href": "https://mangacherri.com/read/101",
+      "url": "https://mangacherri.com/read/101",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": "2026-02-28",
+      "language": "en"
+    }
+  ],
+  "images": [
+    "https://mangacherri.com/mangas/103/p0001_abc.webp",
+    "https://mangacherri.com/mangas/103/p0002_abc.webp",
+    "https://mangacherri.com/mangas/103/p0003_abc.webp"
+  ]
+}

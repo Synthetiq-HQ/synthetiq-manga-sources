@@ -311,6 +311,7 @@ async function createRuntime(slug, mode) {
       detailsExcluded: await fixture("details-excluded.json"),
       chaptersPage1: await fixture("chapters-page-1.json"),
       chaptersPage2: await fixture("chapters-page-2.json"),
+      chaptersPage2Html: await fixture("chapters-page-2.html"),
       novelfireChaptersPage2: await fixture("chapters-page-2.html"),
       novelfireSearchPage2: await fixture("search-page-2.html"),
       imagesJSON: await fixture("images.json"),
@@ -321,12 +322,24 @@ async function createRuntime(slug, mode) {
       asuraSearchPage2: await fixture("search-page-2.json"),
       asuraLockedChapter: await fixture("locked-chapter.json"),
       asuraChapter3: await fixture("chapter-3.json"),
+      mgekoChapters: await fixture("chapters.html"),
     };
 
     bridges = {
       fetchv2: async (url, headers, method, body, options) => {
         calls.push({ kind: "fetchv2", url: String(url) });
         const u = String(url);
+        if (slug === "dynasty-scans") {
+          // Dynasty Reader: search is server-rendered HTML; everything else is
+          // the site's own .json endpoints.
+          const latestJSON = await fixture("latest.json");
+          const oneShotJSON = await fixture("oneshot.json");
+          if (/\/search\?/.test(u) && search) return fixtureResponse(search, 200, u);
+          if (/\/chapters\/added\.json/.test(u) && latestJSON) return fixtureResponse(latestJSON, 200, u);
+          if (/\/chapters\/fixture_oneshot\.json/.test(u) && oneShotJSON) return fixtureResponse(oneShotJSON, 200, u);
+          if (/\/chapters\/[^/]+\.json/.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/\/series\/[^/]+\.json/.test(u) && details) return fixtureResponse(details, 200, u);
+        }
         if (slug === "yskcomics") {
           const homeFixture = await fixture("home.html");
           const imagesFixture = await fixture("images.json");
@@ -337,6 +350,16 @@ async function createRuntime(slug, mode) {
           if (u.includes("pages_by_index") && pages) return fixtureResponse(pages);
           if (u.includes("ysk-comics.com/en") && homeFixture) return fixtureResponse(homeFixture);
           if (details) return fixtureResponse(details);
+        }
+        if (slug === "demonicscans") {
+          // Demonic Scans: the content-gate blocklist reads the genre form
+          // (advanced.php) and each blocked genre's filter list (genre%5B%5D=<id>)
+          // before the feeds, search, chapter pages and title page.
+          if (/[?&]genre(?:%5B|\[)(?:%5D|\])=19&/i.test(u) && /[?&]list=1&/i.test(u)) return fixtureResponse(await fixture("genre-filter-ecchi.html"));
+          if (/[?&]genre(?:%5B|\[)(?:%5D|\])=/i.test(u)) return fixtureResponse(await fixture("genre-filter-empty.html"));
+          if (/\/advanced\.php\?list=/i.test(u)) return fixtureResponse(await fixture("popular.html"));
+          if (/\/advanced\.php/i.test(u)) return fixtureResponse(await fixture("genre-form.html"));
+          if (/\/lastupdates\.php/i.test(u)) return fixtureResponse(await fixture("latest.html"));
         }
         if (slug === "atsu") {
           if (/\/api\/read\/chapter/i.test(u) && sourcePages) return fixtureResponse(sourcePages);
@@ -424,6 +447,137 @@ if (slug === "novelfire") {
           if (/\/comics\/[^/]+\/chapter\//i.test(u) && chapter) return fixtureResponse(chapter, 200);
           if (/\/comics\/[^/]+$/i.test(u) && chapterList) return fixtureResponse(chapterList, 200);
           if (home) return fixtureResponse(home, 200);
+        }
+        if (slug === "xcomic") {
+          // XComic lists chapters on /source/<id> pages (paginated) that the
+          // title page links to; /search renders the card listing.
+          if (/\/source\/[^/?]+\?page=2(?:&|$)/i.test(u) && special.chaptersPage2Html) return fixtureResponse(special.chaptersPage2Html);
+          if (/\/source\//i.test(u) && chapterList) return fixtureResponse(chapterList);
+        }
+        if (slug === "mangaread") {
+          // Feeds and the adult flag list are search-endpoint requests (content
+          // gate), so route them to their own fixtures before plain search.
+          const listing = await fixture("listing.html");
+          const adultFlag = await fixture("adult-flag.html");
+          if (/[?&]adult=1/i.test(u) && adultFlag) return fixtureResponse(adultFlag);
+          if (/[?&]m_orderby=/i.test(u) && listing) return fixtureResponse(listing);
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/manga\/[^/]+\/[^/]+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "aquamanga") {
+          // Aqua Manga: genre-filter listing (content-gate blocklist) first,
+          // then discovery feeds, search, chapter pages and the title page.
+          const blocked = await fixture("blocked.html");
+          const listing = await fixture("listing.html");
+          if (/[?&]genre(?:%5B|\[)/i.test(u) && blocked) return fixtureResponse(blocked);
+          if (/[?&]m_orderby=/i.test(u) && listing) return fixtureResponse(listing);
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/manga\/[^/]+\/[^/]+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangasushi") {
+          // Empty ?s= searches with m_orderby are the discovery feeds; the
+          // chapter list comes from the Madara ajax endpoint.
+          const listing = await fixture("listing.html");
+          if (/[?&]m_orderby=/i.test(u) && listing) return fixtureResponse(listing);
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/ajax\/chapters\/?$/i.test(u) && chapterList) return fixtureResponse(chapterList);
+          if (/\/manga\/[^/]+\/[^/]+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "manhuaplus") {
+          // Listings (/search, /all-manga/<n>/) must not fall into the generic
+          // "manga/" details route; chapter pages are /manga/<slug>/chapter-N.
+          if (/\/genres\/adult(?:\/|$)/i.test(u)) {
+            const adult = await fixture("genre-adult.html");
+            if (adult) return fixtureResponse(adult);
+          }
+          if (/\/genres\//i.test(u)) {
+            const empty = await fixture("genre-empty.html");
+            if (empty) return fixtureResponse(empty);
+          }
+          if (/\/search|\/all-manga\//i.test(u) && search) return fixtureResponse(search);
+          if (/\/manga\/[^/]+\/chapter-/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "readmanga") {
+          // ReadManga: /browse listings + search, /read/<slug>/chapter-N
+          // reader pages, /manga/<slug> title pages (genres + chapter list).
+          if (/\/browse(?:\/|\?|$)/i.test(u) && search) return fixtureResponse(search);
+          if (/\/read\//i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/manga\//i.test(u) && details) return fixtureResponse(details);
+        }
+        if (slug === "oriyami") {
+          // OriYami is a JSON API source on api.oriyami.com: /search/ for
+          // search, /popular-list/ and /recently-updated/ for discovery,
+          // /<slug>/ for details + chapters, /<slug>/chapters/<n>/ for pages.
+          if (/\/chapters\/[^/]+\/$/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/popular-list\//i.test(u) && (await fixture("popular.json"))) return fixtureResponse(await fixture("popular.json"));
+          if (/\/recently-updated\//i.test(u) && (await fixture("latest.json"))) return fixtureResponse(await fixture("latest.json"));
+          if (/\/search\//i.test(u) && search) return fixtureResponse(search);
+          if (/\/fixture-adult\/$/i.test(u) && special.detailsExcluded) return fixtureResponse(special.detailsExcluded);
+          if (/\/fixture-manhwa\/$/i.test(u) && (await fixture("details-manhwa.json"))) return fixtureResponse(await fixture("details-manhwa.json"));
+          if (/\/api\/mangas\/[^/]+\/$/i.test(u) && details) return fixtureResponse(details);
+        }
+        if (slug === "mgeko") {
+          // Mgeko: JSON browse API (feeds, blocked-title list, content-gate
+          // probe), HTML /search/ page, all-chapters page, reader, title page.
+          if (/\/browse-comics\/data\//i.test(u)) {
+            if (/include_genres=Mature(?:&|$)/i.test(u)) return fixtureResponse(await fixture("probe-ok.json"));
+            if (/include_genres=/i.test(u)) return fixtureResponse(await fixture("blocked.json"));
+            return fixtureResponse(await fixture("search.json"));
+          }
+          if (/\/search\/\?/i.test(u)) return fixtureResponse(await fixture("search.html"));
+          if (/\/all-chapters\//i.test(u) && special.mgekoChapters) return fixtureResponse(special.mgekoChapters);
+          if (/\/reader\//i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangafreak") {
+          // MangaFreak: /Find search + genre box, /Genre/All and /Latest_Releases
+          // listings (every card is verified against its /Manga/<slug> page),
+          // /Read1_<slug>_<n> chapter pages.
+          const popular = await fixture("popular.html");
+          const latest = await fixture("latest.html");
+          const find = await fixture("find.html");
+          if (/\/Find$/i.test(u) && find) return fixtureResponse(find);
+          if (/\/Find\//i.test(u) && search) return fixtureResponse(search);
+          if (/\/Genre\/All\//i.test(u) && popular) return fixtureResponse(popular);
+          if (/\/Latest_Releases\//i.test(u) && latest) return fixtureResponse(latest);
+          if (/\/Read1_/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) {
+            const owner = (u.match(/\/Manga\/([A-Za-z0-9_]+)/) || [])[1];
+            return fixtureResponse(owner ? details.replace(/Fixture_Alpha/g, owner) : details);
+          }
+        }
+        if (slug === "mangamikan") {
+          // MangaMikan: the genre-filter listing (content-gate blocklist) first,
+          // then search, feeds, reader pages and the title page.
+          const blocked = await fixture("blocked.html");
+          const listing = await fixture("listing.html");
+          if (/[?&]genre=/i.test(u) && blocked) return fixtureResponse(blocked);
+          if (/\/search\?/i.test(u) && search) return fixtureResponse(search);
+          if ((/\/latest/i.test(u) || /sort=popular/i.test(u)) && listing) return fixtureResponse(listing);
+          if (/\/read\/\d+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangatown") {
+          // MangaTown: listings/search share one card fixture, chapter pages
+          // are page 1 (chapter.html) and N.html (chapter-2.html), every title
+          // page resolves to the details fixture.
+          const chapterTwo = await fixture("chapter-2.html");
+          if (/\/search\?|\/(?:hot|latest)\//i.test(u) && search) return fixtureResponse(search);
+          if (/\/c\d+(?:\.\d+)?\/\d+\.html$/i.test(u) && chapterTwo) return fixtureResponse(chapterTwo);
+          if (/\/c\d+(?:\.\d+)?\/$/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangacherri") {
+          // MangaCherri: search/feed listings, reader pages and the title page.
+          const listing = await fixture("listing.html");
+          if (/\/search\?/i.test(u) && search) return fixtureResponse(search);
+          if ((/\/latest/i.test(u) || /sort=popular/i.test(u)) && listing) return fixtureResponse(listing);
+          if (/\/read\/\d+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
         }
         if (slug === "ichi-the-witch") {
           if (/\/chapter\//i.test(u) && chapter) return fixtureResponse(chapter, 200, u);

@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "mangamikan.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangamikan.com"
+  },
+  "baseURL": "https://mangamikan.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangamikan/index.js",
+    "sha256": "2a93151ef2dc39ded0c4c201a5b327f99474cd07b2a16a4a21168ad0e11c6c0b"
+  },
+  "familyID": "mangamikan",
+  "icon": {
+    "path": "modules/mangamikan/icon.png",
+    "sha256": "c770bff950f7508571bed1634fe1cded8219812aec544f85d349296b548f171f"
+  },
+  "id": "mangamikan",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaMikan",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangamikan",
+  "version": "0.1.0"
+}

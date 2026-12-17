@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "readmanga.cc",
+    "bcdn.readmanga.cc"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://readmanga.cc"
+  },
+  "baseURL": "https://readmanga.cc",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/readmanga/index.js",
+    "sha256": "3d7ace846adea7b506f96bd8655344d38944d6039ac849b495bc9aa39a5d8da6"
+  },
+  "familyID": "readmanga",
+  "icon": {
+    "path": "modules/readmanga/icon.png",
+    "sha256": "7c2eb769e41bb1219f3a0bd588a48005a7fa85925562ae8bbbcfb81aa981c89b"
+  },
+  "id": "readmanga",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "ReadManga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/readmanga",
+  "version": "0.1.0"
+}

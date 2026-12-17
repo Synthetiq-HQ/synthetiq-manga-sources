@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T09:30:59Z",
+  "generatedAt": "2026-12-17T23:25:06Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -938,6 +938,272 @@
       "releaseTrack": "beta",
       "status": "active",
       "version": "1.0.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "xcomic",
+      "icon": {
+        "path": "modules/xcomic/icon.png",
+        "sha256": "6a6ef5e84f1f2890aa9b67248ddec64931aedebf26eee7bf0d48dbdb40a36eaf"
+      },
+      "id": "xcomic",
+      "language": "en",
+      "manifest": {
+        "path": "modules/xcomic/manifest.json",
+        "sha256": "18f9274c014c4539407ce30d9beccfd28361d0fee10042464b716cc8fa7b1519"
+      },
+      "name": "XComic",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "demonicscans",
+      "icon": {
+        "path": "modules/demonicscans/icon.png",
+        "sha256": "d79f3d014c92e9f1970742fc97eecf694ccbb0106d80c0bdeefd1e0017cc4253"
+      },
+      "id": "demonicscans",
+      "language": "en",
+      "manifest": {
+        "path": "modules/demonicscans/manifest.json",
+        "sha256": "312c18300ad14a7ac81209f61f2b0cb04d5c99b178aafd2ecef8ae5f5668fe2e"
+      },
+      "name": "Manga Demon",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangaread",
+      "icon": {
+        "path": "modules/mangaread/icon.png",
+        "sha256": "42dc8d1fb4cfc9f3dd41f2f4296ef4e8a389fdc8bf6a87ae125a31271ce1f1ae"
+      },
+      "id": "mangaread",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangaread/manifest.json",
+        "sha256": "c05164509f572e999562018b5244836bd61470f58da1ed7e5fa0cd8088ded225"
+      },
+      "name": "MangaRead",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.2.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "aquamanga",
+      "icon": {
+        "path": "modules/aquamanga/icon.png",
+        "sha256": "2e71b90b0b483a04edbc2ac05b7cbf4a4f8ee18be93833ce72508d171866e28a"
+      },
+      "id": "aquamanga",
+      "language": "en",
+      "manifest": {
+        "path": "modules/aquamanga/manifest.json",
+        "sha256": "6728f3450392fa39fac9ede5e4c51e53bbe12a8507117b720487c0fcc2cfa812"
+      },
+      "name": "Aqua Manga",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangasushi",
+      "icon": {
+        "path": "modules/mangasushi/icon.png",
+        "sha256": "5628a01901a9ad01d1122feb014f7509a1ac52eea4aedc21e20a928a0b2dcef5"
+      },
+      "id": "mangasushi",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangasushi/manifest.json",
+        "sha256": "626225a041a88476bfaef01bb986e37f7f421d5aca718b2540e511d0094207a8"
+      },
+      "name": "Mangasushi",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "manhuaplus",
+      "icon": {
+        "path": "modules/manhuaplus/icon.png",
+        "sha256": "3b2e2d0c197709147056982c05ef1559dd23b8b060f46d3150ab7ccdcb7b0a76"
+      },
+      "id": "manhuaplus",
+      "language": "en",
+      "manifest": {
+        "path": "modules/manhuaplus/manifest.json",
+        "sha256": "46d22f9898df37a7aa2978e6c27cfb2befffece4c094f9bbde1bda55044cd45f"
+      },
+      "name": "ManhuaPlus",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "dynasty-scans",
+      "icon": {
+        "path": "modules/dynasty-scans/icon.png",
+        "sha256": "7e171e89ff592045f83deffce174aa520a50635779abc155b396e1d19660e265"
+      },
+      "id": "dynasty-scans",
+      "language": "en",
+      "manifest": {
+        "path": "modules/dynasty-scans/manifest.json",
+        "sha256": "75062b0acc53234fb68d7c53ab685fca1aba20befe7e7f43e875e2f4c65f9a0b"
+      },
+      "name": "Dynasty Reader",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "readmanga",
+      "icon": {
+        "path": "modules/readmanga/icon.png",
+        "sha256": "7c2eb769e41bb1219f3a0bd588a48005a7fa85925562ae8bbbcfb81aa981c89b"
+      },
+      "id": "readmanga",
+      "language": "en",
+      "manifest": {
+        "path": "modules/readmanga/manifest.json",
+        "sha256": "7f3aa4d10bd79f1e1fcb43276c2e5c0f3122ce7eccd7c52b5aefd83b3d076f5f"
+      },
+      "name": "ReadManga",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "oriyami",
+      "icon": {
+        "path": "modules/oriyami/icon.png",
+        "sha256": "423f6c517d891d93851db68ca61b60487f0817db1d5b38ab6dbb9dfcb104e406"
+      },
+      "id": "oriyami",
+      "language": "en",
+      "manifest": {
+        "path": "modules/oriyami/manifest.json",
+        "sha256": "aaac5db5a6f7d5244a10c0b649d1789dc8d15877b555e118e96e0f21d87eda05"
+      },
+      "name": "OriYami",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mgeko",
+      "icon": {
+        "path": "modules/mgeko/icon.png",
+        "sha256": "54bd95090b45e96df8f6470d598fdf297fc1d9867442b889b797e4955d4383df"
+      },
+      "id": "mgeko",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mgeko/manifest.json",
+        "sha256": "9097d809665fee9261c1800be7a4d2cf072cc6f4a2f5f5a3d64a2817d8109ce3"
+      },
+      "name": "Mgeko",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangafreak",
+      "icon": {
+        "path": "modules/mangafreak/icon.png",
+        "sha256": "7dbd48c04bfced0dde0adee787e4e6a7c9ce810b1a8823fd9cba09d9a23a7213"
+      },
+      "id": "mangafreak",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangafreak/manifest.json",
+        "sha256": "d26bbc60c75501804ecf253497b1754d77a4250ac87dd71a37c51032a76f1695"
+      },
+      "name": "MangaFreak",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangamikan",
+      "icon": {
+        "path": "modules/mangamikan/icon.png",
+        "sha256": "c770bff950f7508571bed1634fe1cded8219812aec544f85d349296b548f171f"
+      },
+      "id": "mangamikan",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangamikan/manifest.json",
+        "sha256": "7b41019273a22df4babc5b48c90dce5ad818bfcd36199fff4393296f21f781d1"
+      },
+      "name": "MangaMikan",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangatown",
+      "icon": {
+        "path": "modules/mangatown/icon.png",
+        "sha256": "06c26ec56178c6bbc379c752fdccaae1186702a26cfbab4c1dab8219fa1ae1d5"
+      },
+      "id": "mangatown",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangatown/manifest.json",
+        "sha256": "15af7eb5a3b4ecb6a16158ec15b554188b904cad2203513938c96cc4791e4d27"
+      },
+      "name": "MangaTown",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangacherri",
+      "icon": {
+        "path": "modules/mangacherri/icon.png",
+        "sha256": "04ecda09c6ce64869c0a6877216a09d044ff34a2331ca98c9dafc817b4d980ff"
+      },
+      "id": "mangacherri",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangacherri/manifest.json",
+        "sha256": "d316e86cba7d6537f6685b63e962e2dbb98a16603b7238543af01148138d3a99"
+      },
+      "name": "MangaCherri",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
     }
   ],
   "repository": {

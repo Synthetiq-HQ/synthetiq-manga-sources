@@ -1,0 +1,60 @@
+{
+  "allowedHosts": [
+    "demonicscans.org",
+    "readermc.org",
+    "demoniclibs.com",
+    "*.demoniclibs.com",
+    "mangareadon.org",
+    "mangafirst.org",
+    "mangasecond.org",
+    "mangathird.org",
+    "mangafourth.org",
+    "mangafifth.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://demonicscans.org"
+  },
+  "baseURL": "https://demonicscans.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/demonicscans/index.js",
+    "sha256": "aebc8baf005d6cc517d52fca408dd043f58073c966151f0ad4c8422e8ab3cded"
+  },
+  "familyID": "demonicscans",
+  "icon": {
+    "path": "modules/demonicscans/icon.png",
+    "sha256": "d79f3d014c92e9f1970742fc97eecf694ccbb0106d80c0bdeefd1e0017cc4253"
+  },
+  "id": "demonicscans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Manga Demon",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/demonicscans",
+  "version": "0.1.1"
+}

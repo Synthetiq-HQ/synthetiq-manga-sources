@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "www.mangatown.com",
+    "fmcdn.mangahere.com",
+    "zjcdn.mangahere.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mangatown.com"
+  },
+  "baseURL": "https://www.mangatown.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangatown/index.js",
+    "sha256": "1288b9690bea9be1ec7787c487f90d37e59d00380b67e5c1e4d325cbe8f11050"
+  },
+  "familyID": "mangatown",
+  "icon": {
+    "path": "modules/mangatown/icon.png",
+    "sha256": "06c26ec56178c6bbc379c752fdccaae1186702a26cfbab4c1dab8219fa1ae1d5"
+  },
+  "id": "mangatown",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaTown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangatown",
+  "version": "0.1.0"
+}

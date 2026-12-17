@@ -1,0 +1,106 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://aquamanga.io/manga/fixture-alpha/",
+        "href": "https://aquamanga.io/manga/fixture-alpha/",
+        "title": "Fixture Alpha",
+        "image": "https://aquamanga.io/wp-content/uploads/2026/10/fixture-alpha-193x278.jpg"
+      },
+      {
+        "id": "https://aquamanga.io/manga/fixture-beta-it-s-here/",
+        "href": "https://aquamanga.io/manga/fixture-beta-it-s-here/",
+        "title": "Fixture Beta – It’s Here",
+        "image": "https://aquamanga.io/wp-content/uploads/2026/10/fixture-beta-193x278.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "listing": {
+    "items": [
+      {
+        "id": "https://aquamanga.io/manga/fixture-alpha/",
+        "href": "https://aquamanga.io/manga/fixture-alpha/",
+        "title": "Fixture Alpha",
+        "image": "https://aquamanga.io/wp-content/uploads/2026/12/fixture-alpha-340x480.webp"
+      },
+      {
+        "id": "https://aquamanga.io/manga/fixture-gamma/",
+        "href": "https://aquamanga.io/manga/fixture-gamma/",
+        "title": "Fixture Gamma",
+        "image": "https://aquamanga.io/wp-content/uploads/2026/12/fixture-gamma-340x480.webp"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://aquamanga.io/manga/fixture-alpha/",
+    "href": "https://aquamanga.io/manga/fixture-alpha/",
+    "url": "https://aquamanga.io/manga/fixture-alpha/",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for Aqua Manga.",
+    "image": "https://aquamanga.io/wp-content/uploads/2026/10/fixture-alpha.webp",
+    "authors": [
+      "Fixture Author",
+      "Second Author"
+    ],
+    "author": "Fixture Author, Second Author",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "status": "OnGoing"
+  },
+  "chapters": [
+    {
+      "id": "https://aquamanga.io/manga/fixture-alpha/chapter-4-5/",
+      "href": "https://aquamanga.io/manga/fixture-alpha/chapter-4-5/",
+      "url": "https://aquamanga.io/manga/fixture-alpha/chapter-4-5/",
+      "title": "Chapter 4.5",
+      "number": 4.5,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://aquamanga.io/manga/fixture-alpha/chapter-2-the-second-one/",
+      "href": "https://aquamanga.io/manga/fixture-alpha/chapter-2-the-second-one/",
+      "url": "https://aquamanga.io/manga/fixture-alpha/chapter-2-the-second-one/",
+      "title": "Chapter 2 - The Second One",
+      "number": 2,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://aquamanga.io/manga/fixture-alpha/chapter-1/",
+      "href": "https://aquamanga.io/manga/fixture-alpha/chapter-1/",
+      "url": "https://aquamanga.io/manga/fixture-alpha/chapter-1/",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": null,
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://aquamanga.io/wp-content/uploads/WP-manga/data//abc123def456/01.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://aquamanga.io/"
+      }
+    },
+    {
+      "url": "https://aquamanga.io/wp-content/uploads/WP-manga/data//abc123def456/02.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://aquamanga.io/"
+      }
+    },
+    {
+      "url": "https://aquamanga.io/wp-content/uploads/WP-manga/data//abc123def456/03.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://aquamanga.io/"
+      }
+    }
+  ]
+}
