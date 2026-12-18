@@ -181,6 +181,23 @@
     return decodeURIComponent(new URL(href).pathname.split("/").filter(Boolean)[1]);
   }
 
+  function baseSeriesSlug(value) {
+    return routeSlug(value).toLowerCase().replace(/-[0-9a-f]{8}$/i, "");
+  }
+
+  function isSameSeriesURL(actualValue, requestedValue) {
+    const actual = normalizedPublicSeriesURL(actualValue);
+    const requested = normalizedSeriesURL(requestedValue);
+    if (actual === requested) return true;
+    const actualSlug = routeSlug(actual).toLowerCase();
+    const requestedSlug = routeSlug(requested).toLowerCase();
+    const actualBase = baseSeriesSlug(actual);
+    const requestedBase = baseSeriesSlug(requested);
+    return Boolean(actualBase)
+      && actualBase === requestedBase
+      && (actualSlug !== actualBase || requestedSlug !== requestedBase);
+  }
+
   function normalizedChapterToken(value) {
     const token = decodePathSegment(value);
     if (!/^\d+(?:\.\d+)?$/.test(token)) throw new Error("Invalid Asura Scans chapter number.");
@@ -374,7 +391,7 @@
     const series = payload?.series;
     if (!series || typeof series !== "object") throw new Error("Asura Scans details did not contain a series.");
     if (!isSupportedType(series.type)) throw new Error("Asura Scans returned an unsupported series type.");
-    if (series.public_url && normalizedPublicSeriesURL(series.public_url) !== href) {
+    if (series.public_url && !isSameSeriesURL(series.public_url, href)) {
       throw new Error("Asura Scans details belonged to a different series.");
     }
     const authors = uniqueStrings([series.author]);
@@ -452,7 +469,7 @@
     const rawChapters = unpackAstroValue(props.chapters);
     if (!Array.isArray(rawChapters)) throw new Error("Asura Scans chapter list was not an array.");
     const expectedPublicURL = String(unpackAstroValue(props.publicUrl) || "").trim();
-    if (expectedPublicURL && normalizedPublicSeriesURL(expectedPublicURL) !== href) {
+    if (expectedPublicURL && !isSameSeriesURL(expectedPublicURL, href)) {
       throw new Error("Asura Scans chapter list belonged to a different series.");
     }
 
@@ -508,9 +525,8 @@
     if (Number(chapter.number) !== chapterInfo.number) {
       throw new Error("Asura Scans returned a different chapter than requested.");
     }
-    const expectedSeries = normalizedPublicSeriesURL(data.series?.public_url || "");
     const requestedSeries = `${BASE_URL}/comics/${encodeURIComponent(chapterInfo.series)}`;
-    if (expectedSeries !== requestedSeries) {
+    if (!isSameSeriesURL(data.series?.public_url || "", requestedSeries)) {
       throw new Error("Asura Scans chapter belonged to a different series.");
     }
     const pages = Array.isArray(chapter.pages) ? chapter.pages : [];

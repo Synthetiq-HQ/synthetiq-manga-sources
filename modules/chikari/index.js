@@ -2,6 +2,7 @@
 
 (() => {
   const BASE = "https://chikari.moe";
+  const MEDIA_HOSTS = new Set(["cdn.chikari.moe", "cdn.irakich.st"]);
   const TYPES = ["manga", "manhwa", "manhua"];
   const HEADERS = { Accept: "application/json", Referer: BASE + "/" };
 
@@ -23,7 +24,7 @@
 
   function mediaURL(value) {
     const url = new URL(String(value || ""));
-    if (url.protocol !== "https:" || url.hostname !== "cdn.chikari.moe" || url.port || url.username || url.password) {
+    if (url.protocol !== "https:" || !MEDIA_HOSTS.has(url.hostname.toLowerCase()) || url.port || url.username || url.password) {
       throw new Error("Chikari returned an unsupported image host.");
     }
     return url.href;
