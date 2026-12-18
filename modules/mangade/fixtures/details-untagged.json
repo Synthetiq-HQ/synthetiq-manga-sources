@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "message": "Data retrieved successfully.",
+  "data": {
+    "id": "7003",
+    "name": "Fixture Untagged",
+    "slug": "fixture-untagged",
+    "description": "An invented fixture story. 60.64",
+    "image": "https://s3-load.ttr.group/manga/en-uploads/comics/fixture_7003.jpg",
+    "genres": [],
+    "genre_names": "",
+    "total_view": "12",
+    "total_chapters": 3,
+    "status": "Ongoing",
+    "news_chapters": [
+      {
+        "id": "9003",
+        "name": "Chapter 3",
+        "slug": "chapter-3",
+        "chapter_number": "3",
+        "published_date": "2026-12-13 17:37:26"
+      },
+      {
+        "id": "9002",
+        "name": "Chapter 2",
+        "slug": "chapter-2",
+        "chapter_number": "2",
+        "published_date": "2026-12-12 17:37:26"
+      },
+      {
+        "id": "9001",
+        "name": "Chapter 1",
+        "slug": "chapter-1",
+        "chapter_number": "1",
+        "published_date": "2026-12-11 17:37:26"
+      }
+    ],
+    "published_date": "2026-12-17 16:17:26"
+  }
+}

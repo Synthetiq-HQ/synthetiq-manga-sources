@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "manga-doom.com",
+    "9giiu0g54k8c.redirectto.cc"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://manga-doom.com"
+  },
+  "baseURL": "https://manga-doom.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangadoom/index.js",
+    "sha256": "c9ff9eff370233e514d4fb9d484589df3831071e9420b4f7d0435501de03628b"
+  },
+  "familyID": "mangadoom",
+  "icon": {
+    "path": "modules/mangadoom/icon.png",
+    "sha256": "a57be38a82094031a853541df6d5ee597349ce70c73f6467eae162d98eee3952"
+  },
+  "id": "mangadoom",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaDoom",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangadoom",
+  "version": "0.1.1"
+}

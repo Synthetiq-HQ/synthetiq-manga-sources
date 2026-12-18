@@ -18,6 +18,8 @@ const expectedHandlers = {
   readmanga: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangatown: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangapill: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangade: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  fanfox: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mgread: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   xcomic: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangaread: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
@@ -25,6 +27,7 @@ const expectedHandlers = {
   mangasushi: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   oriyami: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangafreak: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangak: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "haikyuu": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "gachiakuta": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "solo-leveling": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
@@ -36,6 +39,7 @@ const expectedHandlers = {
   "blue-lock": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "one-punch-man": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "kingdom": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangadoom: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
 };
 
 function fail(message) {

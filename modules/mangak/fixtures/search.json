@@ -1,0 +1,302 @@
+{
+ "success": true,
+ "data": {
+  "items": [
+   {
+    "id": "fxAlpha1",
+    "url": "/titles/fxAlpha1-fixture-alpha-quest",
+    "name": "Fixture Alpha Quest",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-alpha-quest",
+    "cover": "https://rx.resmk.org/covers/fxalpha10000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "action",
+      "name": "Action",
+      "slug": "action",
+      "url": "/genres/action",
+      "titles_count": null
+     },
+     {
+      "id": "fantasy",
+      "name": "Fantasy",
+      "slug": "fantasy",
+      "url": "/genres/fantasy",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxAdult1",
+    "url": "/titles/fxAdult1-fixture-flagged-adult",
+    "name": "Fixture Flagged Adult",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-flagged-adult",
+    "cover": "https://rx.resmk.org/covers/fxadult10000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": true,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "action",
+      "name": "Action",
+      "slug": "action",
+      "url": "/genres/action",
+      "titles_count": null
+     },
+     {
+      "id": "fantasy",
+      "name": "Fantasy",
+      "slug": "fantasy",
+      "url": "/genres/fantasy",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxSmut01",
+    "url": "/titles/fxSmut01-fixture-tagged-smut",
+    "name": "Fixture Tagged Smut",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-tagged-smut",
+    "cover": "https://rx.resmk.org/covers/fxsmut010000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "romance",
+      "name": "Romance",
+      "slug": "romance",
+      "url": "/genres/romance",
+      "titles_count": null
+     },
+     {
+      "id": "smut",
+      "name": "Smut",
+      "slug": "smut",
+      "url": "/genres/smut",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxMatur1",
+    "url": "/titles/fxMatur1-fixture-tagged-mature",
+    "name": "Fixture Tagged Mature",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-tagged-mature",
+    "cover": "https://rx.resmk.org/covers/fxmatur10000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "drama",
+      "name": "Drama",
+      "slug": "drama",
+      "url": "/genres/drama",
+      "titles_count": null
+     },
+     {
+      "id": "mature",
+      "name": "Mature",
+      "slug": "mature",
+      "url": "/genres/mature",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxNoGen1",
+    "url": "/titles/fxNoGen1-fixture-untagged",
+    "name": "Fixture Untagged",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-untagged",
+    "cover": "https://rx.resmk.org/covers/fxnogen10000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": []
+   },
+   {
+    "id": "fxWord001",
+    "url": "/titles/fxWord001-fixture-sexy-words",
+    "name": "Fixture Sexy Words",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-sexy-words",
+    "cover": "https://rx.resmk.org/covers/fxword0010000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "comedy",
+      "name": "Comedy",
+      "slug": "comedy",
+      "url": "/genres/comedy",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxCensor1",
+    "url": "/titles/fxCensor1-fixture-censored-cover",
+    "name": "Fixture Censored Cover",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-censored-cover",
+    "cover": "https://rx.resmk.org/covers/fxcensor10000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": true,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "comedy",
+      "name": "Comedy",
+      "slug": "comedy",
+      "url": "/genres/comedy",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxBeta001",
+    "url": "/titles/fxBeta001-fixture-beta-tales",
+    "name": "Fixture Beta Tales",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-beta-tales",
+    "cover": "https://rx.resmk.org/covers/fxbeta0010000000000.webp",
+    "status": "completed",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "comedy",
+      "name": "Comedy",
+      "slug": "comedy",
+      "url": "/genres/comedy",
+      "titles_count": null
+     },
+     {
+      "id": "slice-of-life",
+      "name": "Slice Of Life",
+      "slug": "slice-of-life",
+      "url": "/genres/slice-of-life",
+      "titles_count": null
+     }
+    ]
+   },
+   {
+    "id": "fxAlpha1",
+    "url": "/titles/fxAlpha1-fixture-alpha-quest",
+    "name": "Fixture Alpha Quest",
+    "alt_names": [],
+    "alt_name": null,
+    "slug": "fixture-alpha-quest",
+    "cover": "https://rx.resmk.org/covers/fxalpha10000000000.webp",
+    "status": "ongoing",
+    "rating": 3.5,
+    "summary": "A fixture summary.",
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "is_new": false,
+    "is_hot": false,
+    "is_adult": false,
+    "cover_censored": false,
+    "is_published": true,
+    "is_uncensored": false,
+    "genres": [
+     {
+      "id": "action",
+      "name": "Action",
+      "slug": "action",
+      "url": "/genres/action",
+      "titles_count": null
+     },
+     {
+      "id": "fantasy",
+      "name": "Fantasy",
+      "slug": "fantasy",
+      "url": "/genres/fantasy",
+      "titles_count": null
+     }
+    ]
+   }
+  ],
+  "pagination": {
+   "total": 120,
+   "page": 1,
+   "limit": 36,
+   "total_pages": 4,
+   "has_next": true,
+   "has_previous": false
+  }
+ },
+ "message": "Search completed successfully"
+}

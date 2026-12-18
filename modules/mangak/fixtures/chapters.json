@@ -1,0 +1,49 @@
+{
+ "success": true,
+ "data": {
+  "chapters": [
+   {
+    "id": "fxChap03",
+    "url": "/titles/fxAlpha1-fixture-alpha-quest/fxChap03-chapter-2",
+    "name": "Chapter 2",
+    "slug": "chapter-2",
+    "views": 1,
+    "comments_count": 0,
+    "updated_at": "2026-12-03T10:00:00.000Z",
+    "number": 3,
+    "cv": 1
+   },
+   {
+    "id": "fxChap02",
+    "url": "/titles/fxAlpha1-fixture-alpha-quest/fxChap02-chapter-1.5",
+    "name": "Chapter 1.5",
+    "slug": "chapter-1.5",
+    "views": 1,
+    "comments_count": 0,
+    "updated_at": "2026-12-02T10:00:00.000Z",
+    "number": 2,
+    "cv": 1
+   },
+   {
+    "id": "fxChap01",
+    "url": "/titles/fxAlpha1-fixture-alpha-quest/fxChap01-chapter-1",
+    "name": "Chapter 1",
+    "slug": "chapter-1",
+    "views": 1,
+    "comments_count": 0,
+    "updated_at": "2026-12-01T10:00:00.000Z",
+    "number": 1,
+    "cv": 1
+   },
+   {
+    "id": "fxOther1",
+    "url": "/titles/fxOther99-other-title/fxOther1-chapter-9",
+    "name": "Chapter 9",
+    "slug": "chapter-9",
+    "updated_at": "2026-12-04T10:00:00.000Z",
+    "number": 4
+   }
+  ]
+ },
+ "message": "ok"
+}

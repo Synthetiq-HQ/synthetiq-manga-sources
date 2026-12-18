@@ -283,6 +283,38 @@
   "mangaberri": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "chapterSlug(id) !== slug"]
+  },
+  "mangak": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "ref.titleID !== String(title.id)",
+    "ref.chapterID !== String(row.id)"
+   ]
+  },
+  "mangade": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "does not belong to the selected title",
+    "function assertAllowed(record)"
+   ]
+  },
+  "manhuabuddy": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesID)", "prefix"]
+  },
+  "mangadoom": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
+  },
+  "fanfox": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURLValue)",
+    "const prefix = `/manga/${seriesSlug(seriesURLValue).toLowerCase()}/`;"
+   ]
   }
  }
 }

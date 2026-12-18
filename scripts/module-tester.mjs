@@ -418,6 +418,14 @@ if (slug === "novelfire") {
           if (/\/chapter-detail\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (home) return fixtureResponse(home);
         }
+        if (slug === "fanfox") {
+          // Search and directory share one grid fixture; the mobile roll
+          // reader serves page images, the series page serves details and
+          // the chapter list.
+          if (/\/roll_manga\//i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/manga\/[^/]+\/?(?:\?|$)/i.test(u) && details) return fixtureResponse(details);
+          if (home) return fixtureResponse(home);
+        }
         if (slug === "mangabuddy") {
           if (/api\.comizy\.io\/titles\/search/i.test(u) && search) return fixtureResponse(search);
           if (/api\.comizy\.io\/titles\/[^/]+\/chapters/i.test(u) && chapterList) return fixtureResponse(chapterList);
@@ -600,6 +608,62 @@ if (slug === "novelfire") {
           if (/[?&]genre=|type=doujinshi/i.test(u) && blocked) return fixtureResponse(blocked);
           if ((/\/search\?/i.test(u) || /\/chapters$/i.test(u)) && search) return fixtureResponse(search);
           if (/\/chapters\/\d+-\d+\//i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangak") {
+          // MangaK: api.mangak.io JSON for search / details / chapters, and the
+          // site's reader page (__NEXT_DATA__) for page images. The tester
+          // checks that each answer belongs to the requested title, so the
+          // fixture title id is swapped for the id in the request.
+          const requestedTitle = (u.match(/\/titles\/([A-Za-z0-9]{5,16})/) || [])[1];
+          const forTitle = (body) => (requestedTitle ? body.replaceAll("fxAlpha1", requestedTitle) : body);
+          if (/api\.mangak\.io\/titles\/search\?/i.test(u) && search) return fixtureResponse(search);
+          if (/api\.mangak\.io\/titles\/[^/?]+\/chapters(?:\?|$)/i.test(u) && chapterList) return fixtureResponse(forTitle(chapterList));
+          if (/api\.mangak\.io\/titles\/[^/?]+(?:\?|$)/i.test(u) && details) return fixtureResponse(forTitle(details));
+          const requestedChapter = (u.match(/\/titles\/[^/]+\/([A-Za-z0-9]{5,16})/) || [])[1];
+          if (/mangak\.io\/titles\/[^/]+\/[^/]+/i.test(u) && chapter) {
+            return fixtureResponse(forTitle(requestedChapter ? chapter.replaceAll("fxChap03", requestedChapter) : chapter));
+          }
+        }
+        if (slug === "mangade") {
+          // MangaDE JSON API: /api/comics (list), /api/comics/<id>/view
+          // (details + chapter list + genres) and /api/chapters/<id>/view.
+          const chapterMatch = u.match(/\/api\/chapters\/(\d+)\/view/i);
+          if (chapterMatch && chapter) {
+            // Every chapter of the fixture title serves the same page set.
+            const body = JSON.parse(chapter);
+            body.data.id = chapterMatch[1];
+            return fixtureResponse(JSON.stringify(body));
+          }
+          if (/\/api\/comics\/7002\/view/i.test(u)) return fixtureResponse(await fixture("details-blocked.json"));
+          if (/\/api\/comics\/7003\/view/i.test(u)) return fixtureResponse(await fixture("details-untagged.json"));
+          if (/\/api\/comics\/\d+\/view/i.test(u) && details) return fixtureResponse(details);
+          if (/\/api\/comics\?/i.test(u) && search) return fixtureResponse(search);
+        }
+        if (slug === "manhuabuddy") {
+          // ManhuaBuddy: search / listing cards carry no genres, so every
+          // title page is read for the content gate; chapter pages hold images.
+          const listing = await fixture("listing.html");
+          if (/\/search\?s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/(?:top-manhua|top-manhwa|top-manga|new-manga)(?:\?|$)/i.test(u) && listing) return fixtureResponse(listing);
+          if (/\/manhwa\/[^/]+\/[^/]+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangadoom") {
+          // MangaDoom: /advanced-search, /popular-manga, /latest-chapters,
+          // /<slug>/<chapter>/1 (page images) and /<slug> (title page).
+          // Every listed title is gated through its title page, so
+          // fixture-adult and fixture-beta get their own title pages.
+          const adult = await fixture("details-adult.html");
+          const beta = await fixture("details-beta.html");
+          const popular = await fixture("popular.html");
+          const latest = await fixture("latest.html");
+          if (/\/advanced-search\?/i.test(u) && search) return fixtureResponse(search);
+          if (/\/popular-manga/i.test(u) && popular) return fixtureResponse(popular);
+          if (/\/latest-chapters/i.test(u) && latest) return fixtureResponse(latest);
+          if (/\/[^/]+\/[^/]+\/1$/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/fixture-adult$/i.test(u) && adult) return fixtureResponse(adult);
+          if (/\/fixture-beta$/i.test(u) && beta) return fixtureResponse(beta);
           if (details) return fixtureResponse(details);
         }
         if (slug === "ichi-the-witch") {

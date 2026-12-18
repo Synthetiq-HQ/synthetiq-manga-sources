@@ -1,0 +1,116 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://manhuabuddy.com/manhwa/fixture-alpha",
+        "href": "https://manhuabuddy.com/manhwa/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://media.manhuabuddy.com/files/images/thumbs/fixture-alpha.jpg"
+      },
+      {
+        "id": "https://manhuabuddy.com/manhwa/fixture-beta-its-here",
+        "href": "https://manhuabuddy.com/manhwa/fixture-beta-its-here",
+        "title": "Fixture Beta – It’s Here",
+        "image": "https://media.manhuabuddy.com/files/images/thumbs/fixture-beta-its-here.webp"
+      }
+    ],
+    "hasMore": false
+  },
+  "listing": {
+    "items": [
+      {
+        "id": "https://manhuabuddy.com/manhwa/fixture-alpha",
+        "href": "https://manhuabuddy.com/manhwa/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://media.manhuabuddy.com/files/images/thumbs/fixture-alpha.jpg"
+      },
+      {
+        "id": "https://manhuabuddy.com/manhwa/fixture-gamma",
+        "href": "https://manhuabuddy.com/manhwa/fixture-gamma",
+        "title": "Fixture Gamma",
+        "image": "https://media.manhuabuddy.com/files/images/thumbs/fixture-gamma.webp"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://manhuabuddy.com/manhwa/fixture-alpha",
+    "href": "https://manhuabuddy.com/manhwa/fixture-alpha",
+    "url": "https://manhuabuddy.com/manhwa/fixture-alpha",
+    "title": "Fixture Alpha",
+    "description": "An invented synopsis for the fixture series.",
+    "image": "https://media.manhuabuddy.com/files/images/thumbs/fixture-alpha.jpg",
+    "authors": [
+      "Fixture Writer",
+      "Fixture Writer Two"
+    ],
+    "author": "Fixture Writer, Fixture Writer Two",
+    "genres": [
+      "Comics",
+      "Action",
+      "Adventure"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-3-ch103",
+      "href": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-3-ch103",
+      "url": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-3-ch103",
+      "title": "Chapter 3",
+      "number": 3,
+      "releaseDate": "2026-12-03",
+      "language": "en"
+    },
+    {
+      "id": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-2-5-ch102",
+      "href": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-2-5-ch102",
+      "url": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-2-5-ch102",
+      "title": "Chapter 2.5",
+      "number": 2.5,
+      "releaseDate": "2026-12-02",
+      "language": "en"
+    },
+    {
+      "id": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-2-ch101",
+      "href": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-2-ch101",
+      "url": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-2-ch101",
+      "title": "Chapter 2",
+      "number": 2,
+      "releaseDate": "2026-11-20",
+      "language": "en"
+    },
+    {
+      "id": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-1-ch100",
+      "href": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-1-ch100",
+      "url": "https://manhuabuddy.com/manhwa/fixture-alpha/chapter-1-ch100",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": "2026-11-01",
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://cdn.manhuabuddy.com/images/manga/Fixture%20Alpha/chapter-3/0.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://manhuabuddy.com/"
+      }
+    },
+    {
+      "url": "https://cdn.manhuabuddy.com/images/manga/Fixture%20Alpha/chapter-3/1.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://manhuabuddy.com/"
+      }
+    },
+    {
+      "url": "https://cdn.manhuabuddy.com/images/manga/fixture-alpha/chapter-3/2.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://manhuabuddy.com/"
+      }
+    }
+  ]
+}

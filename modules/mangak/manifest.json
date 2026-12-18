@@ -1,0 +1,63 @@
+{
+  "allowedHosts": [
+    "mangak.io",
+    "api.mangak.io",
+    "rx.resmk.org",
+    "*.qvzra.org",
+    "*.qvzrb.org",
+    "*.qvzrc.org",
+    "*.qvzrd.org",
+    "*.qvzre.org",
+    "*.tvzkf.org",
+    "*.tvzkg.org",
+    "*.tvzkh.org",
+    "*.tvzki.org",
+    "*.tvzkj.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangak.io"
+  },
+  "baseURL": "https://mangak.io",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangak/index.js",
+    "sha256": "55624bf1c2fd2738459173e14e479929f493b63e36670dfa5c69235f6427d441"
+  },
+  "familyID": "mangak",
+  "icon": {
+    "path": "modules/mangak/icon.png",
+    "sha256": "ab242d64e598c272c5a2d9ca98ea3a947f9c9fdec1c9445d64e7a46ba9978c3e"
+  },
+  "id": "mangak",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaK",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangak",
+  "version": "0.1.1"
+}
