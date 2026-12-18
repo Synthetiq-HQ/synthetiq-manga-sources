@@ -1031,6 +1031,138 @@ test("OriYami hides adult titles everywhere, lists every chapter, and fails clos
   await assert.rejects(() => module.extractImages("https://evil.example/manga/fixture-safe/chapter-2"), /Invalid OriYami chapter/);
 });
 
+test("Mangapill parses search, details, the selected title's chapters, and page images behind the adult gate", async () => {
+  const dir = "modules/mangapill/fixtures";
+  const fixtures = {
+    search: await text(`${dir}/search.html`),
+    details: await text(`${dir}/details.html`),
+    chapter: await text(`${dir}/chapter.html`),
+    blocked: await text(`${dir}/blocked.html`),
+    form: await text(`${dir}/filter-form.html`),
+    expected: await json(`${dir}/expected.json`),
+  };
+  const requests = [];
+  const module = await loadModule("modules/mangapill/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url, headers) => {
+      requests.push(url);
+      assert.equal(headers.Referer, "https://mangapill.com/");
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      if (url.endsWith("/search?q=&type=&status=")) return response(fixtures.form);
+      if (/[?&]genre=|type=doujinshi/.test(url)) return response(fixtures.blocked);
+      if (url.includes("/search?q=fixture&")) return response(fixtures.search);
+      if (url.includes("/search?q=&type=manga")) return response(fixtures.search);
+      if (url.endsWith("/chapters")) return response(fixtures.search);
+      if (url.includes("/chapters/9001-")) return response(fixtures.chapter);
+      if (url.endsWith("/manga/9001/fixture-alpha") || url.endsWith("/manga/9001/fixture-alpha/")) return response(fixtures.details);
+      if (url.endsWith("/manga/9001")) return response(fixtures.details);
+      if (url.endsWith("/manga/9003/fixture-ecchi")) return response(fixtures.details.replace(">Adventure</a>", ">Ecchi</a>"));
+      if (url.endsWith("/manga/9005/fixture-nogenre")) return response(fixtures.details.replace(/<a class="text-sm mr-1 text-brand"[^>]*>[^<]*<\/a>/g, ""));
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  // Cards with a blocked genre or type (9003, 9004) and cards whose genres
+  // cannot be read (9005, 9006) are dropped; only the two safe titles remain.
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(plain(search), fixtures.expected.search);
+  assert.ok(requests[0].includes("/search?q=fixture&type=&status=&page=1"));
+  assert.equal(search.items.some((item) => /ecchi|doujin|nogenre|unlisted/.test(item.id)), false);
+
+  const details = await module.extractDetails(search.items[0].id);
+  assert.deepEqual(plain(details), fixtures.expected.details);
+
+  const chapters = await module.extractChapters(search.items[0].id);
+  assert.deepEqual(plain(chapters), fixtures.expected.chapters);
+
+  const pages = await module.extractImages(chapters[2].id);
+  assert.deepEqual(plain(pages), fixtures.expected.images);
+
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["popular", "latest"]);
+  // Popular is gated by the card genres, latest by the site's genre filters.
+  assert.deepEqual(plain(home.sections[0].items.map((item) => item.id)), plain(search.items.map((item) => item.id)));
+  assert.deepEqual(plain(home.sections[1].items.map((item) => item.id.split("/")[4])), ["9001", "9002", "9005", "9006"]);
+  assert.deepEqual(plain((await module.discoveryFeed("latest", 2)).items), []);
+  assert.ok(requests.some((url) => /genre=Ecchi&page=1$/.test(url)), "the blocklist reads the site's Ecchi filter");
+  assert.ok(requests.some((url) => /genre=Shounen%20Ai&page=1$/.test(url)), "spaces in genre names are percent-encoded");
+
+  await assert.rejects(() => module.extractDetails("https://example.com/manga/1/x"), /Invalid Mangapill/);
+  await assert.rejects(() => module.extractImages("https://mangapill.com/manga/9001/fixture-alpha"), /Invalid Mangapill/);
+});
+
+test("Mangapill refuses adult titles everywhere and fails closed when genres cannot be read", async () => {
+  const dir = "modules/mangapill/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const chapter = await text(`${dir}/chapter.html`);
+  const search = await text(`${dir}/search.html`);
+  const form = await text(`${dir}/filter-form.html`);
+  const blocked = await text(`${dir}/blocked.html`);
+  const make = (variant) => loadModule("modules/mangapill/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (url.endsWith("/search?q=&type=&status=")) return response(variant === "no-ecchi-filter" ? form.replace(/<label[^>]*>[\s\S]*?value="Ecchi"[\s\S]*?<\/label>/, "") : form);
+      if (/[?&]genre=|type=doujinshi/.test(url)) return response(variant === "empty-filter" ? "<html><body>none</body></html>" : blocked);
+      if (url.includes("/search?")) return response(search);
+      if (url.endsWith("/chapters")) return response(search);
+      if (url.includes("/chapters/9001-")) {
+        if (variant === "foreign-owner") return response(chapter.replace('href="/manga/9001"', 'href="/manga/9002"'));
+        if (variant === "no-owner") return response(chapter.replace(/<a href="\/manga\/9001"[^>]*>[^<]*<\/a>/, ""));
+        return response(chapter);
+      }
+      if (url.includes("/manga/9001")) {
+        if (variant === "adult-genre") return response(details.replace(">Adventure</a>", ">Mature</a>"));
+        if (variant === "adult-type") return response(details.replace("<div>manga</div>", "<div>doujinshi</div>"));
+        if (variant === "no-genres") return response(details.replace(/<a class="text-sm mr-1 text-brand"[^>]*>[^<]*<\/a>/g, ""));
+        if (variant === "unknown-adult") return response(details.replace(">Adventure</a>", ">Hentai</a>"));
+        return response(details);
+      }
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const series = "https://mangapill.com/manga/9001/fixture-alpha";
+  const chapterURL = "https://mangapill.com/chapters/9001-10001000/fixture-alpha-chapter-1";
+  for (const variant of ["adult-genre", "adult-type", "unknown-adult", "no-genres"]) {
+    await assert.rejects(async () => (await make(variant)).extractDetails(series), /adult\/mature/, variant);
+    await assert.rejects(async () => (await make(variant)).extractChapters(series), /adult\/mature/, variant);
+    await assert.rejects(async () => (await make(variant)).extractImages(chapterURL), /adult\/mature/, variant);
+  }
+  await assert.rejects(async () => (await make("foreign-owner")).extractImages(chapterURL), /did not identify its series/);
+  await assert.rejects(async () => (await make("no-owner")).extractImages(chapterURL), /did not identify its series/);
+  // A genre filter that lost a blocked genre, or returns an unknown page, refuses the feed.
+  await assert.rejects(async () => (await make("no-ecchi-filter")).discoveryFeed("latest", 1), /missing "ecchi"/);
+  await assert.rejects(async () => (await make("empty-filter")).discoveryFeed("latest", 1), /content filter page was not recognised/);
+});
+
+test("Mangapill fails on challenge pages, empty bodies, missing chapters and zero images", async () => {
+  const challenge = '<html><head><title>Just a moment...</title></head><body>cf-challenge</body></html>';
+  const details = await text("modules/mangapill/fixtures/details.html");
+  const chapter = await text("modules/mangapill/fixtures/chapter.html");
+  const make = (body, status = 200) => loadModule("modules/mangapill/index.js", {
+    fetchv2: async () => response(body, status),
+    setTimeout: (fn) => fn(),
+  });
+  await assert.rejects(async () => (await make(challenge)).searchResults("x", 1), /bot-check/);
+  await assert.rejects(async () => (await make("")).extractDetails("/manga/1/x"), /empty response/);
+  await assert.rejects(async () => (await make("<html><body>nothing</body></html>")).searchResults("x", 1), /no-results marker/);
+  await assert.rejects(async () => (await make("<h1>Title</h1><p>x</p>")).extractChapters("/manga/1/x"), /genres could not be read/);
+  await assert.rejects(async () => (await make(details.replace(/<div id="chapters"[\s\S]*<\/main>/, "</main>"))).extractChapters("/manga/9001/fixture-alpha"), /no chapters/);
+  const noPages = chapter.replace(/<img class="js-page"[^>]*>/g, "");
+  const sequence = (body) => loadModule("modules/mangapill/index.js", {
+    fetchv2: async (url) => response(url.includes("/chapters/") ? body : details),
+    setTimeout: (fn) => fn(),
+  });
+  await assert.rejects(async () => (await sequence(noPages)).extractImages("/chapters/9001-10001000/fixture-alpha-chapter-1"), /no readable pages/);
+  // Image URLs are made strict RFC 3986 (no literal brackets or spaces).
+  const odd = chapter.replace("/1.jpeg?t=1700000000", "/a [1] b.jpeg");
+  const strict = await (await sequence(odd)).extractImages("/chapters/9001-10001000/fixture-alpha-chapter-1");
+  assert.ok(strict[0].url.endsWith("/a%20%5B1%5D%20b.jpeg"));
+  await assert.rejects(async () => (await make("denied", 403)).extractDetails("/manga/2/y"), /HTTP 403/);
+  const noResults = await (await make('<div class="font-black">No results found</div>')).searchResults("zzzz", 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(noResults)), { items: [], hasMore: false });
+});
+
 test("MangaBuddy parses Comizy search, safe details, ordered chapters, and reader pages", async () => {
   const fixtures = {
     search: await text("modules/mangabuddy/fixtures/search.json"),
@@ -2154,6 +2286,121 @@ test("MangaCherri parses search, gated listings, series-owned chapters, and page
   mode = "empty";
   await assert.rejects(async () => (await make()).extractDetails("https://mangacherri.com/title/fixture-alpha"), /empty response/i);
   await assert.rejects(async () => (await make()).extractDetails("https://example.com/title/x"), /Invalid MangaCherri series/);
+});
+
+test("MangaBerri parses browse search, filtered listings, series-owned chapters, and page images, and refuses adult-tagged titles", async () => {
+  const dir = "modules/mangaberri/fixtures";
+  const fixtures = {
+    search: await text(`${dir}/search.html`),
+    searchEmpty: await text(`${dir}/search-empty.html`),
+    listing: await text(`${dir}/listing.html`),
+    blocked: await text(`${dir}/blocked.html`),
+    details: await text(`${dir}/details.html`),
+    chapter: await text(`${dir}/chapter.html`),
+    expected: await json(`${dir}/expected.json`),
+  };
+  const manifest = await json("modules/mangaberri/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["mangaberri.com"]);
+  assert.equal(manifest.releaseTrack, "beta");
+  let mode = "ok";
+  const calls = [];
+  const make = () => loadModule("modules/mangaberri/index.js", {
+    fetchv2: async (url, headers, method, body, options) => {
+      assert.equal(typeof url, "string");
+      assert.equal(new URL(url).hostname, "mangaberri.com");
+      assert.equal(method, "GET");
+      assert.equal(options.responseClass, "html");
+      calls.push(url);
+      if (mode === "challenge") {
+        return response("<html><head><title>Just a moment...</title></head><body>cf-browser-verification</body></html>", 403);
+      }
+      if (mode === "empty") return response("   ");
+      if (/[?&]genre=(?:Ecchi|Harem)/.test(url)) {
+        if (mode === "gate-empty") return response(fixtures.searchEmpty);
+        if (mode === "gate-unfiltered") return response(fixtures.listing);
+        return response(fixtures.blocked);
+      }
+      if (/[?&]genre=/.test(url)) return response(fixtures.searchEmpty);
+      if (url.includes("/browse?q=nothing")) return response(fixtures.searchEmpty);
+      if (url.includes("/browse?q=bigset")) return response(fixtures.search.replace("</section>", '<a class="button" href="https://mangaberri.com/browse?q=bigset&page=2">Next →</a></section>'));
+      if (url.includes("/browse?q=")) return response(fixtures.search);
+      if (url === "https://mangaberri.com/browse?sort=latest" || url.startsWith("https://mangaberri.com/browse?sort=popular")) return response(fixtures.listing);
+      if (url === "https://mangaberri.com/title/fixture-alpha") {
+        if (mode === "adult-title") return response(fixtures.details.replace(">Drama</a>", ">Mature</a>"));
+        if (mode === "no-genres") return response(fixtures.details.replace(/<div class="tags">[\s\S]*?<\/div>/, ""));
+        if (mode === "partial") return response(fixtures.details.replace("Chapters <span>3</span>", "Chapters <span>5</span>"));
+        return response(fixtures.details);
+      }
+      if (url === "https://mangaberri.com/title/fixture-ecchi") return response(fixtures.details.replace(/fixture-alpha/g, "fixture-ecchi"));
+      if (url === "https://mangaberri.com/read/fixture-alpha/103") {
+        if (mode === "no-images") return response(fixtures.chapter.replace(/<figure>[\s\S]*<\/figure>/, ""));
+        if (mode === "short") return response(fixtures.chapter.replace("3 pages", "9 pages"));
+        if (mode === "foreign-owner") return response(fixtures.chapter.replace('href="https://mangaberri.com/title/fixture-alpha">', 'href="https://mangaberri.com/title/fixture-gamma">'));
+        return response(fixtures.chapter);
+      }
+      if (url === "https://mangaberri.com/read/fixture-ecchi/104") return response(fixtures.chapter.replace(/fixture-alpha/g, "fixture-ecchi"));
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const module = await make();
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  // Search and listings drop the ecchi-tagged title (looked up through the
+  // site's own genre filter); hasMore comes from the pager's Next link.
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(plain(search), fixtures.expected.search);
+  assert.equal(search.items.some((item) => /ecchi/.test(item.id)), false);
+  assert.equal((await module.searchResults("bigset", 1)).hasMore, true);
+  assert.deepEqual(plain(await module.searchResults("nothing", 1)), { items: [], hasMore: false });
+  const before = calls.length;
+  assert.deepEqual(plain(await module.searchResults("ab", 1)), { items: [], hasMore: false });
+  assert.equal(calls.length, before, "queries under 3 characters never reach the site");
+  const popular = await module.discoveryFeed("popular", 2);
+  assert.deepEqual(plain(popular), fixtures.expected.listing);
+  assert.ok(calls.some((url) => url === "https://mangaberri.com/browse?sort=popular&page=2"));
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["popular", "latest"]);
+
+  const details = await module.extractDetails("https://mangaberri.com/title/fixture-alpha");
+  assert.deepEqual(plain(details), fixtures.expected.details);
+  await assert.rejects(() => module.extractDetails("https://mangaberri.com/title/fixture-ecchi"), /adult\/mature/);
+
+  // Chapters and volumes of the selected series only: no RAW panel entry and
+  // no related-widget chapter from another series.
+  const chapters = await module.extractChapters("https://mangaberri.com/title/fixture-alpha");
+  assert.deepEqual(plain(chapters), fixtures.expected.chapters);
+  assert.equal(chapters.some((chapter) => /999|\/120$/.test(chapter.id)), false);
+  await assert.rejects(() => module.extractChapters("https://mangaberri.com/title/fixture-ecchi"), /adult\/mature/);
+
+  const images = await module.extractImages("https://mangaberri.com/read/fixture-alpha/103");
+  assert.deepEqual(plain(images.map((page) => page.url)), fixtures.expected.images);
+  assert.equal(images[0].headers.Referer, "https://mangaberri.com/");
+  await assert.rejects(() => module.extractImages("https://mangaberri.com/read/fixture-ecchi/104"), /adult\/mature/);
+
+  mode = "adult-title";
+  await assert.rejects(async () => (await make()).extractDetails("https://mangaberri.com/title/fixture-alpha"), /tagged "Mature"/);
+  mode = "no-genres";
+  await assert.rejects(async () => (await make()).extractChapters("https://mangaberri.com/title/fixture-alpha"), /did not list genres/);
+  mode = "partial";
+  await assert.rejects(async () => (await make()).extractChapters("https://mangaberri.com/title/fixture-alpha"), /incomplete \(4\/6\)/);
+  mode = "short";
+  await assert.rejects(async () => (await make()).extractImages("https://mangaberri.com/read/fixture-alpha/103"), /incomplete \(3\/9\)/);
+  mode = "no-images";
+  await assert.rejects(async () => (await make()).extractImages("https://mangaberri.com/read/fixture-alpha/103"), /no readable pages/i);
+  mode = "foreign-owner";
+  await assert.rejects(async () => (await make()).extractImages("https://mangaberri.com/read/fixture-alpha/103"), /different series/);
+  mode = "challenge";
+  await assert.rejects(async () => (await make()).searchResults("challenge-query", 1), /bot-check/i);
+  mode = "empty";
+  await assert.rejects(async () => (await make()).extractDetails("https://mangaberri.com/title/fixture-alpha"), /empty response/i);
+  await assert.rejects(async () => (await make()).extractDetails("https://example.com/title/x"), /Invalid MangaBerri series/);
+  await assert.rejects(async () => (await make()).extractImages("https://mangaberri.com/read/123"), /Invalid MangaBerri chapter/);
+
+  // Fail closed: an empty or ignored genre filter refuses listings.
+  for (const gate of ["gate-empty", "gate-unfiltered"]) {
+    mode = gate;
+    await assert.rejects(async () => (await make()).searchResults("fixture", 1), /content filter/i);
+  }
 });
 
 test("Poseidon Scans is retired and fails closed with a clear message", async () => {

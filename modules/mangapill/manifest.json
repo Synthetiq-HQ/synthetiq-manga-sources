@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "mangapill.com",
+    "*.mangapill.com",
+    "cdn.readdetectiveconan.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangapill.com"
+  },
+  "baseURL": "https://mangapill.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangapill/index.js",
+    "sha256": "e4019f873b1cd413472c3427dfa9094390adc4ea2f0761e28cf86abfd0bc8196"
+  },
+  "familyID": "mangapill",
+  "icon": {
+    "path": "modules/mangapill/icon.png",
+    "sha256": "355a1a161625f4b7b5bb182131c2108b8e6fe9da21dd0624aa16e4786ea223f9"
+  },
+  "id": "mangapill",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Mangapill",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangapill",
+  "version": "0.1.1"
+}

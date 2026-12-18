@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "mangaberri.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangaberri.com"
+  },
+  "baseURL": "https://mangaberri.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangaberri/index.js",
+    "sha256": "49ea655059922166f1256ab38d93e4aab88ba64533b9c71c5e24d1d7ef1dfff2"
+  },
+  "familyID": "mangaberri",
+  "icon": {
+    "path": "modules/mangaberri/icon.png",
+    "sha256": "9871a869acde07647fef8f41a3ebb0ce75fc1090ac8d15a4d3a871b50081cddb"
+  },
+  "id": "mangaberri",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaBerri",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangaberri",
+  "version": "0.1.1"
+}

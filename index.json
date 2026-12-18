@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T23:25:06Z",
+  "generatedAt": "2026-12-18T00:46:34Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1204,6 +1204,44 @@
       "releaseTrack": "beta",
       "status": "active",
       "version": "0.1.0"
+    },
+    {
+      "id": "mangapill",
+      "familyID": "mangapill",
+      "name": "Mangapill",
+      "version": "0.1.1",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/mangapill/manifest.json",
+        "sha256": "b9702a7d6fa5f07f4fd952bfc29333c2afe3386b31b309f935c2fccf1b708ced"
+      },
+      "icon": {
+        "path": "modules/mangapill/icon.png",
+        "sha256": "355a1a161625f4b7b5bb182131c2108b8e6fe9da21dd0624aa16e4786ea223f9"
+      }
+    },
+    {
+      "id": "mangaberri",
+      "familyID": "mangaberri",
+      "name": "MangaBerri",
+      "version": "0.1.1",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/mangaberri/manifest.json",
+        "sha256": "e40ccb5c8137712583cd1c811ae82939938f2cf4bda5d3b3b03d30a066601d71"
+      },
+      "icon": {
+        "path": "modules/mangaberri/icon.png",
+        "sha256": "9871a869acde07647fef8f41a3ebb0ce75fc1090ac8d15a4d3a871b50081cddb"
+      }
     }
   ],
   "repository": {

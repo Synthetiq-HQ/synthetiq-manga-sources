@@ -17,6 +17,7 @@ const expectedHandlers = {
   mangakatana: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   readmanga: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangatown: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangapill: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mgread: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   xcomic: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangaread: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
