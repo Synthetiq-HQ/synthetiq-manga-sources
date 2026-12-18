@@ -43,6 +43,7 @@ const MODULE_DEFAULT_QUERIES = {
   "mangadex-es": "berserk",
   librivox: "sherlock",
   inkora: "solo leveling",
+  mangaberri: "kagurabachi",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -577,6 +578,28 @@ if (slug === "novelfire") {
           if (/\/search\?/i.test(u) && search) return fixtureResponse(search);
           if ((/\/latest/i.test(u) || /sort=popular/i.test(u)) && listing) return fixtureResponse(listing);
           if (/\/read\/\d+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangaberri") {
+          // MangaBerri: the genre-filter listing (content-gate blocklist) first,
+          // then search / feeds (one /browse page), reader pages and the title page.
+          const blocked = await fixture("blocked.html");
+          const listing = await fixture("listing.html");
+          if (/\/browse\?[^#]*genre=/i.test(u) && blocked) return fixtureResponse(blocked);
+          if (/\/browse\?[^#]*q=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/browse/i.test(u) && listing) return fixtureResponse(listing);
+          if (/\/read\/[^/]+\/\d+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangapill") {
+          // Mangapill: the genre filter form and filter listings (content-gate
+          // blocklist), search / feed listings, reader pages and the title page.
+          const form = await fixture("filter-form.html");
+          const blocked = await fixture("blocked.html");
+          if (/\/search\?q=&type=&status=$/i.test(u) && form) return fixtureResponse(form);
+          if (/[?&]genre=|type=doujinshi/i.test(u) && blocked) return fixtureResponse(blocked);
+          if ((/\/search\?/i.test(u) || /\/chapters$/i.test(u)) && search) return fixtureResponse(search);
+          if (/\/chapters\/\d+-\d+\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
         }
         if (slug === "ichi-the-witch") {

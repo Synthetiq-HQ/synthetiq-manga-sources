@@ -1,0 +1,59 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://mangaberri.com/title/fixture-alpha",
+        "href": "https://mangaberri.com/title/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://mangaberri.com/media/source/cover/11"
+      },
+      {
+        "id": "https://mangaberri.com/title/fixture-gamma",
+        "href": "https://mangaberri.com/title/fixture-gamma",
+        "title": "Fixture & Gamma",
+        "image": "https://mangaberri.com/media/source/cover/13"
+      }
+    ],
+    "hasMore": false
+  },
+  "listing": {
+    "items": [
+      {
+        "id": "https://mangaberri.com/title/fixture-alpha",
+        "href": "https://mangaberri.com/title/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://mangaberri.com/media/source/cover/11"
+      },
+      {
+        "id": "https://mangaberri.com/title/fixture-gamma",
+        "href": "https://mangaberri.com/title/fixture-gamma",
+        "title": "Fixture & Gamma",
+        "image": "https://mangaberri.com/media/source/cover/13"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://mangaberri.com/title/fixture-alpha",
+    "href": "https://mangaberri.com/title/fixture-alpha",
+    "url": "https://mangaberri.com/title/fixture-alpha",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for MangaBerri.",
+    "image": "https://mangaberri.com/media/source/cover/11",
+    "authors": ["Jane Doe", "John Roe"],
+    "author": "Jane Doe, John Roe",
+    "genres": ["Comedy", "Drama"],
+    "status": "Completed"
+  },
+  "chapters": [
+    { "id": "https://mangaberri.com/read/fixture-alpha/103", "href": "https://mangaberri.com/read/fixture-alpha/103", "url": "https://mangaberri.com/read/fixture-alpha/103", "title": "Chapter 3 END", "number": 3, "releaseDate": "2026-03-02", "language": "en" },
+    { "id": "https://mangaberri.com/read/fixture-alpha/102", "href": "https://mangaberri.com/read/fixture-alpha/102", "url": "https://mangaberri.com/read/fixture-alpha/102", "title": "Chapter 2.5", "number": 2.5, "releaseDate": "2026-03-01", "language": "en" },
+    { "id": "https://mangaberri.com/read/fixture-alpha/101", "href": "https://mangaberri.com/read/fixture-alpha/101", "url": "https://mangaberri.com/read/fixture-alpha/101", "title": "Chapter 1", "number": 1, "releaseDate": "2026-02-28", "language": "en" },
+    { "id": "https://mangaberri.com/read/fixture-alpha/110", "href": "https://mangaberri.com/read/fixture-alpha/110", "url": "https://mangaberri.com/read/fixture-alpha/110", "title": "Volume 1", "number": null, "releaseDate": "2026-03-03", "language": "en" }
+  ],
+  "images": [
+    "https://mangaberri.com/media/source/page/9001",
+    "https://mangaberri.com/media/source/page/9002",
+    "https://mangaberri.com/media/source/page/9003"
+  ]
+}

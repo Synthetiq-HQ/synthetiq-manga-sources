@@ -275,6 +275,14 @@
   "mangacherri": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
+  },
+  "mangapill": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "mangaID"]
+  },
+  "mangaberri": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "chapterSlug(id) !== slug"]
   }
  }
 }
