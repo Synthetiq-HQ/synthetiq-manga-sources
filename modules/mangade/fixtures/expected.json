@@ -1,0 +1,80 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://mangade.io/comic/fixture-alpha-pid7001",
+        "href": "https://mangade.io/comic/fixture-alpha-pid7001",
+        "title": "Fixture Alpha & Friends",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/comics/fixture_7001.jpg"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://mangade.io/comic/fixture-alpha-pid7001",
+    "href": "https://mangade.io/comic/fixture-alpha-pid7001",
+    "url": "https://mangade.io/comic/fixture-alpha-pid7001",
+    "title": "Fixture Alpha & Friends",
+    "description": "An invented fixture story.",
+    "image": "https://s3-load.ttr.group/manga/en-uploads/comics/fixture_7001.jpg",
+    "authors": [],
+    "author": "",
+    "genres": [
+      "Fantasy",
+      "Action"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://mangade.io/comic/fixture-alpha-7001/chapter-3?chapterId=9003",
+      "href": "https://mangade.io/comic/fixture-alpha-7001/chapter-3?chapterId=9003",
+      "url": "https://mangade.io/comic/fixture-alpha-7001/chapter-3?chapterId=9003",
+      "title": "Chapter 3",
+      "number": 3,
+      "releaseDate": "2026-12-13T10:37:26.000Z",
+      "language": "en"
+    },
+    {
+      "id": "https://mangade.io/comic/fixture-alpha-7001/chapter-2?chapterId=9002",
+      "href": "https://mangade.io/comic/fixture-alpha-7001/chapter-2?chapterId=9002",
+      "url": "https://mangade.io/comic/fixture-alpha-7001/chapter-2?chapterId=9002",
+      "title": "Chapter 2",
+      "number": 2,
+      "releaseDate": "2026-12-12T10:37:26.000Z",
+      "language": "en"
+    },
+    {
+      "id": "https://mangade.io/comic/fixture-alpha-7001/chapter-1?chapterId=9001",
+      "href": "https://mangade.io/comic/fixture-alpha-7001/chapter-1?chapterId=9001",
+      "url": "https://mangade.io/comic/fixture-alpha-7001/chapter-1?chapterId=9001",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": "2026-12-11T10:37:26.000Z",
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://s3-load.ttr.group/manga/en-uploads/7001/9003/1_image.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://mangade.io/"
+      }
+    },
+    {
+      "url": "https://s3-load.ttr.group/manga/en-uploads/7001/9003/2_image.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://mangade.io/"
+      }
+    },
+    {
+      "url": "https://s3-load.ttr.group/manga/en-uploads/7001/9003/3_image.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://mangade.io/"
+      }
+    }
+  ]
+}

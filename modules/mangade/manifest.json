@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "mangade.io",
+    "api.mangade.io",
+    "s3-load.ttr.group"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangade.io"
+  },
+  "baseURL": "https://mangade.io",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangade/index.js",
+    "sha256": "2108fe6afeca2c15e85127c2b50eb87ffae12b232c9cbf54bd302e5e30253404"
+  },
+  "familyID": "mangade",
+  "icon": {
+    "path": "modules/mangade/icon.png",
+    "sha256": "44d4e7d97d1b89a8e40897256fbffaddde22dca3ba397137360086ca2c8a9c3c"
+  },
+  "id": "mangade",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaDE",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangade",
+  "version": "0.1.1"
+}

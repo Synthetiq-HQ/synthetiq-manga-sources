@@ -1,0 +1,125 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://manga-doom.com/fixture-alpha",
+        "href": "https://manga-doom.com/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://manga-doom.com/pictures/1/fixture-alpha.jpg"
+      },
+      {
+        "id": "https://manga-doom.com/fixture-beta",
+        "href": "https://manga-doom.com/fixture-beta",
+        "title": "Fixture Beta",
+        "image": "https://manga-doom.com/pictures/3/fixture-beta.jpg"
+      }
+    ],
+    "hasMore": true
+  },
+  "popular": {
+    "items": [
+      {
+        "id": "https://manga-doom.com/fixture-beta",
+        "href": "https://manga-doom.com/fixture-beta",
+        "title": "Fixture Beta",
+        "image": "https://manga-doom.com/pictures/3/fixture-beta.jpg"
+      },
+      {
+        "id": "https://manga-doom.com/fixture-alpha",
+        "href": "https://manga-doom.com/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://manga-doom.com/pictures/1/fixture-alpha.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "latest": {
+    "items": [
+      {
+        "id": "https://manga-doom.com/fixture-beta",
+        "href": "https://manga-doom.com/fixture-beta",
+        "title": "Fixture Beta",
+        "image": "https://manga-doom.com/pictures/3/fixture-beta.jpg"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://manga-doom.com/fixture-alpha",
+    "href": "https://manga-doom.com/fixture-alpha",
+    "url": "https://manga-doom.com/fixture-alpha",
+    "title": "Fixture Alpha",
+    "description": "An invented fixture story & nothing else.",
+    "image": "https://9giiu0g54k8c.redirectto.cc/s16/manga/9001/cover.jpg",
+    "authors": [
+      "Fixture Author"
+    ],
+    "author": "Fixture Author",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://manga-doom.com/fixture-alpha/3",
+      "href": "https://manga-doom.com/fixture-alpha/3",
+      "url": "https://manga-doom.com/fixture-alpha/3",
+      "title": "Fixture Alpha - 3",
+      "number": 3,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://manga-doom.com/fixture-alpha/2.5",
+      "href": "https://manga-doom.com/fixture-alpha/2.5",
+      "url": "https://manga-doom.com/fixture-alpha/2.5",
+      "title": "Fixture Alpha - 2.5",
+      "number": 2.5,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://manga-doom.com/fixture-alpha/2",
+      "href": "https://manga-doom.com/fixture-alpha/2",
+      "url": "https://manga-doom.com/fixture-alpha/2",
+      "title": "Fixture Alpha - 2",
+      "number": 2,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://manga-doom.com/fixture-alpha/1",
+      "href": "https://manga-doom.com/fixture-alpha/1",
+      "url": "https://manga-doom.com/fixture-alpha/1",
+      "title": "Fixture Alpha - 1",
+      "number": 1,
+      "releaseDate": null,
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://9giiu0g54k8c.redirectto.cc/s16/manga/9001/chapters/3/1.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://manga-doom.com/"
+      }
+    },
+    {
+      "url": "https://9giiu0g54k8c.redirectto.cc/s16/manga/9001/chapters/3/2.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://manga-doom.com/"
+      }
+    },
+    {
+      "url": "https://9giiu0g54k8c.redirectto.cc/s16/manga/9001/chapters/3/3.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://manga-doom.com/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "allowedHosts": [
+    "fanfox.net",
+    "*.fanfox.net",
+    "mangafox.me",
+    "*.mangafox.me",
+    "mfcdn.net",
+    "*.mfcdn.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://fanfox.net"
+  },
+  "baseURL": "https://fanfox.net",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/fanfox/index.js",
+    "sha256": "40ca3e83dbd3ab6173bb59deb899ede2542a497334ec5b0a60307ec88cc15fdc"
+  },
+  "familyID": "fanfox",
+  "icon": {
+    "path": "modules/fanfox/icon.png",
+    "sha256": "c33691381b581c1475832e6a7abc4129facbec3cc8e547c143283474c5163d14"
+  },
+  "id": "fanfox",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Mangafox",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/fanfox",
+  "version": "0.1.1"
+}

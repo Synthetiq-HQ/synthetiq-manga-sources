@@ -1,0 +1,54 @@
+{
+  "success": true,
+  "message": "Data retrieved successfully.",
+  "data": {
+    "list": [
+      {
+        "id": "7001",
+        "name": "Fixture Alpha &amp; Friends",
+        "slug": "fixture-alpha",
+        "description": "An invented fixture story. 60.64",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/comics/fixture_7001.jpg",
+        "type": "An invented fixture story. 60.64",
+        "total_view": "12",
+        "total_like": 0,
+        "total_follow": 0,
+        "total_comment": 0,
+        "published_date": "2026-12-17 16:17:26",
+        "news_chapters": []
+      },
+      {
+        "id": "7002",
+        "name": "Fixture Blocked",
+        "slug": "fixture-blocked",
+        "description": "Invented, tagged adult.",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/comics/fixture_7002.jpg",
+        "type": "Invented, tagged adult.",
+        "total_view": "12",
+        "total_like": 0,
+        "total_follow": 0,
+        "total_comment": 0,
+        "published_date": "2026-12-17 16:17:26",
+        "news_chapters": []
+      },
+      {
+        "id": "7003",
+        "name": "Fixture Untagged",
+        "slug": "fixture-untagged",
+        "description": "Invented, no genre tags.",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/comics/fixture_7003.jpg",
+        "type": "Invented, no genre tags.",
+        "total_view": "12",
+        "total_like": 0,
+        "total_follow": 0,
+        "total_comment": 0,
+        "published_date": "2026-12-17 16:17:26",
+        "news_chapters": []
+      }
+    ],
+    "totalCount": 41,
+    "totalPage": 3,
+    "page": "1",
+    "size": "20"
+  }
+}

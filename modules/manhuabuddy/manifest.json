@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "manhuabuddy.com",
+    "*.manhuabuddy.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://manhuabuddy.com"
+  },
+  "baseURL": "https://manhuabuddy.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/manhuabuddy/index.js",
+    "sha256": "4e6e0be54af3770c9f1ed1fc72ad5e6533eb8938f4be774f5c04e5019c76a36d"
+  },
+  "familyID": "manhuabuddy",
+  "icon": {
+    "path": "modules/manhuabuddy/icon.png",
+    "sha256": "0236d5514e2b1ce9020ed222cbc4fffe830841ea58716d070678e8c316b7a855"
+  },
+  "id": "manhuabuddy",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "ManhuaBuddy",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/manhuabuddy",
+  "version": "0.1.1"
+}

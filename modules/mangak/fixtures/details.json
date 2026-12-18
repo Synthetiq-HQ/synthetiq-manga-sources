@@ -1,0 +1,62 @@
+{
+ "success": true,
+ "data": {
+  "title": {
+   "id": "fxAlpha1",
+   "url": "/titles/fxAlpha1-fixture-alpha-quest",
+   "name": "Fixture Alpha Quest",
+   "alt_names": [],
+   "alt_name": null,
+   "slug": "fixture-alpha-quest",
+   "cover": "https://rx.resmk.org/covers/fxalpha10000000000.webp",
+   "status": "Ongoing",
+   "rating": 3.5,
+   "summary": "Invented summary for the fixture title.",
+   "updated_at": "2026-12-01T10:00:00.000Z",
+   "is_new": false,
+   "is_hot": false,
+   "is_adult": false,
+   "cover_censored": false,
+   "is_uncensored": false,
+   "genres": [
+    {
+     "id": "action",
+     "name": "Action",
+     "slug": "action",
+     "url": "/genres/action",
+     "titles_count": null
+    },
+    {
+     "id": "fantasy",
+     "name": "Fantasy",
+     "slug": "fantasy",
+     "url": "/genres/fantasy",
+     "titles_count": null
+    }
+   ],
+   "content_rating": "safe",
+   "stats": {
+    "views": 10,
+    "chapters_count": 3
+   },
+   "authors": [
+    {
+     "id": "a1",
+     "name": "Fixture Author",
+     "slug": "a1",
+     "url": "/authors/a1"
+    }
+   ],
+   "artists": [
+    {
+     "id": "a2",
+     "name": "Fixture Artist",
+     "slug": "a2",
+     "url": "/authors/a2"
+    }
+   ]
+  },
+  "latest_comments": []
+ },
+ "message": "ok"
+}

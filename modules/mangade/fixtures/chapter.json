@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "message": "Data retrieved successfully.",
+  "data": {
+    "id": "9003",
+    "name": "Chapter 3",
+    "slug": "chapter-3",
+    "chapter_number": "3",
+    "chapter_images": [
+      {
+        "id": "101",
+        "chapter_id": "9003",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/7001/9003/1_image.jpg"
+      },
+      {
+        "id": "102",
+        "chapter_id": "9003",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/7001/9003/2_image.jpg"
+      },
+      {
+        "id": "103",
+        "chapter_id": "9003",
+        "image": "https://s3-load.ttr.group/manga/en-uploads/7001/9003/3_image.jpg"
+      }
+    ],
+    "comic": {
+      "id": "7001",
+      "name": "Fixture Alpha &amp; Friends",
+      "slug": "fixture-alpha"
+    },
+    "published_date": "2026-12-13 17:37:26"
+  }
+}

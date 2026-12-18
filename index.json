@@ -1242,6 +1242,101 @@
         "path": "modules/mangaberri/icon.png",
         "sha256": "9871a869acde07647fef8f41a3ebb0ce75fc1090ac8d15a4d3a871b50081cddb"
       }
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangak",
+      "icon": {
+        "path": "modules/mangak/icon.png",
+        "sha256": "ab242d64e598c272c5a2d9ca98ea3a947f9c9fdec1c9445d64e7a46ba9978c3e"
+      },
+      "id": "mangak",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangak/manifest.json",
+        "sha256": "1cde39d573c9a3f844b21a41e717e4cc3136cfebeb28a3d667b70f58f914c4dc"
+      },
+      "name": "MangaK",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangade",
+      "icon": {
+        "path": "modules/mangade/icon.png",
+        "sha256": "44d4e7d97d1b89a8e40897256fbffaddde22dca3ba397137360086ca2c8a9c3c"
+      },
+      "id": "mangade",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangade/manifest.json",
+        "sha256": "f63106c9836556b05b8bffdec9c4072b9289f02f6c0f657fae5b8963501570cd"
+      },
+      "name": "MangaDE",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "manhuabuddy",
+      "icon": {
+        "path": "modules/manhuabuddy/icon.png",
+        "sha256": "0236d5514e2b1ce9020ed222cbc4fffe830841ea58716d070678e8c316b7a855"
+      },
+      "id": "manhuabuddy",
+      "language": "en",
+      "manifest": {
+        "path": "modules/manhuabuddy/manifest.json",
+        "sha256": "b46854c4830cdd4a3d962d017433e32b959e9c055276809293dc7c5f5603759c"
+      },
+      "name": "ManhuaBuddy",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangadoom",
+      "icon": {
+        "path": "modules/mangadoom/icon.png",
+        "sha256": "a57be38a82094031a853541df6d5ee597349ce70c73f6467eae162d98eee3952"
+      },
+      "id": "mangadoom",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangadoom/manifest.json",
+        "sha256": "6494182fbb51b093006649abf1299a6de0411bef4aa2ce76d487f4a0241618c0"
+      },
+      "name": "MangaDoom",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "fanfox",
+      "icon": {
+        "path": "modules/fanfox/icon.png",
+        "sha256": "c33691381b581c1475832e6a7abc4129facbec3cc8e547c143283474c5163d14"
+      },
+      "id": "fanfox",
+      "language": "en",
+      "manifest": {
+        "path": "modules/fanfox/manifest.json",
+        "sha256": "200881eda5d3d397bf40b7b5f06bcfb236e1216a39ff51a7d2215728c9350285"
+      },
+      "name": "Mangafox",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.1"
     }
   ],
   "repository": {
