@@ -1,0 +1,185 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://dynasty-scans.com/series/fixture_alpha",
+        "href": "https://dynasty-scans.com/series/fixture_alpha",
+        "title": "Fixture Alpha",
+        "image": ""
+      },
+      {
+        "id": "https://dynasty-scans.com/anthologies/fixture_anthology",
+        "href": "https://dynasty-scans.com/anthologies/fixture_anthology",
+        "title": "Fixture Anthology & Friends",
+        "image": ""
+      },
+      {
+        "id": "https://dynasty-scans.com/chapters/fixture_oneshot",
+        "href": "https://dynasty-scans.com/chapters/fixture_oneshot",
+        "title": "Fixture Oneshot",
+        "image": ""
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://dynasty-scans.com/series/fixture_alpha",
+    "href": "https://dynasty-scans.com/series/fixture_alpha",
+    "url": "https://dynasty-scans.com/series/fixture_alpha",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for Dynasty Reader.\nSecond paragraph.",
+    "image": "https://dynasty-scans.com/system/tag_contents_covers/000/000/001/medium/fixture.jpg?1",
+    "authors": [
+      "Fixture Author"
+    ],
+    "author": "Fixture Author",
+    "genres": [
+      "Comedy",
+      "Yuri"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://dynasty-scans.com/chapters/fixture_alpha_bonus",
+      "href": "https://dynasty-scans.com/chapters/fixture_alpha_bonus",
+      "url": "https://dynasty-scans.com/chapters/fixture_alpha_bonus",
+      "title": "Bonus Page",
+      "number": null,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://dynasty-scans.com/chapters/fixture_alpha_ch03",
+      "href": "https://dynasty-scans.com/chapters/fixture_alpha_ch03",
+      "url": "https://dynasty-scans.com/chapters/fixture_alpha_ch03",
+      "title": "Chapter 3: Third",
+      "number": 3,
+      "releaseDate": "2020-01-04",
+      "language": "en"
+    },
+    {
+      "id": "https://dynasty-scans.com/chapters/fixture_alpha_ch01_5",
+      "href": "https://dynasty-scans.com/chapters/fixture_alpha_ch01_5",
+      "url": "https://dynasty-scans.com/chapters/fixture_alpha_ch01_5",
+      "title": "Chapter 1.5: Interlude",
+      "number": 1.5,
+      "releaseDate": "2020-01-02",
+      "language": "en"
+    },
+    {
+      "id": "https://dynasty-scans.com/chapters/fixture_alpha_ch01",
+      "href": "https://dynasty-scans.com/chapters/fixture_alpha_ch01",
+      "url": "https://dynasty-scans.com/chapters/fixture_alpha_ch01",
+      "title": "Chapter 1: First",
+      "number": 1,
+      "releaseDate": "2020-01-01",
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://dynasty-scans.com/system/releases/000/000/001/fixture_001.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://dynasty-scans.com/"
+      }
+    },
+    {
+      "url": "https://dynasty-scans.com/system/releases/000/000/001/fixture%20002.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://dynasty-scans.com/"
+      }
+    },
+    {
+      "url": "https://dynasty-scans.com/system/releases/000/000/001/fixture_003.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://dynasty-scans.com/"
+      }
+    }
+  ],
+  "oneShotDetails": {
+    "id": "https://dynasty-scans.com/chapters/fixture_oneshot",
+    "href": "https://dynasty-scans.com/chapters/fixture_oneshot",
+    "url": "https://dynasty-scans.com/chapters/fixture_oneshot",
+    "title": "Fixture Oneshot",
+    "description": "",
+    "image": "https://dynasty-scans.com/system/releases/000/000/003/01.webp",
+    "authors": [
+      "Fixture Author"
+    ],
+    "author": "Fixture Author",
+    "genres": [
+      "Yuri"
+    ],
+    "status": "Unknown"
+  },
+  "oneShotChapters": [
+    {
+      "id": "https://dynasty-scans.com/chapters/fixture_oneshot",
+      "href": "https://dynasty-scans.com/chapters/fixture_oneshot",
+      "url": "https://dynasty-scans.com/chapters/fixture_oneshot",
+      "title": "Fixture Oneshot",
+      "number": 1,
+      "releaseDate": "2020-01-03",
+      "language": "en"
+    }
+  ],
+  "oneShotImages": [
+    {
+      "url": "https://dynasty-scans.com/system/releases/000/000/003/01.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://dynasty-scans.com/"
+      }
+    },
+    {
+      "url": "https://dynasty-scans.com/system/releases/000/000/003/02.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://dynasty-scans.com/"
+      }
+    }
+  ],
+  "discoveryHome": {
+    "sections": [
+      {
+        "id": "latest",
+        "title": "Latest Updates",
+        "items": [
+          {
+            "id": "https://dynasty-scans.com/series/fixture_alpha",
+            "href": "https://dynasty-scans.com/series/fixture_alpha",
+            "title": "Fixture Alpha",
+            "image": ""
+          },
+          {
+            "id": "https://dynasty-scans.com/chapters/fixture_oneshot",
+            "href": "https://dynasty-scans.com/chapters/fixture_oneshot",
+            "title": "Fixture Oneshot",
+            "image": ""
+          }
+        ]
+      }
+    ]
+  },
+  "discoveryFeed": {
+    "items": [
+      {
+        "id": "https://dynasty-scans.com/series/fixture_alpha",
+        "href": "https://dynasty-scans.com/series/fixture_alpha",
+        "title": "Fixture Alpha",
+        "image": ""
+      },
+      {
+        "id": "https://dynasty-scans.com/chapters/fixture_oneshot",
+        "href": "https://dynasty-scans.com/chapters/fixture_oneshot",
+        "title": "Fixture Oneshot",
+        "image": ""
+      }
+    ],
+    "hasMore": true
+  }
+}

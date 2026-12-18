@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "oriyami.com",
+    "api.oriyami.com",
+    "cdn.oriyami.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://oriyami.com"
+  },
+  "baseURL": "https://oriyami.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/oriyami/index.js",
+    "sha256": "9022f9403cf873039b2c8ea633ea54496a667ce257f67acc06633b900f7d10e9"
+  },
+  "familyID": "oriyami",
+  "icon": {
+    "path": "modules/oriyami/icon.png",
+    "sha256": "423f6c517d891d93851db68ca61b60487f0817db1d5b38ab6dbb9dfcb104e406"
+  },
+  "id": "oriyami",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "OriYami",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/oriyami",
+  "version": "0.1.0"
+}

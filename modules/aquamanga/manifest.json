@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "aquamanga.io"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://aquamanga.io"
+  },
+  "baseURL": "https://aquamanga.io",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/aquamanga/index.js",
+    "sha256": "9139d241aaed92d13bcbc6e359ba9c9148c87785e8370244a87a1f918ff5d5be"
+  },
+  "familyID": "aquamanga",
+  "icon": {
+    "path": "modules/aquamanga/icon.png",
+    "sha256": "2e71b90b0b483a04edbc2ac05b7cbf4a4f8ee18be93833ce72508d171866e28a"
+  },
+  "id": "aquamanga",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Aqua Manga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/aquamanga",
+  "version": "0.1.0"
+}

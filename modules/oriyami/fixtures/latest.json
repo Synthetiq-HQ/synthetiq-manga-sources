@@ -1,0 +1,37 @@
+{
+  "count": 40,
+  "page": 1,
+  "page_size": 18,
+  "results": [
+    {
+      "id": 1,
+      "title": "Fixture Adult Title",
+      "slug": "fixture-adult",
+      "cover_url": "https://cdn.oriyami.com/covers/fixture-adult-aaaa1111.jpg",
+      "type": "Manga",
+      "last_chapter": "3",
+      "last_chapter_kind": "Chapter",
+      "status": "Ongoing"
+    },
+    {
+      "id": 1,
+      "title": "Fixture Manhwa Title",
+      "slug": "fixture-manhwa",
+      "cover_url": "https://cdn.oriyami.com/covers/fixture-manhwa-aaaa1111.jpg",
+      "type": "Manhwa",
+      "last_chapter": "3",
+      "last_chapter_kind": "Chapter",
+      "status": "Ongoing"
+    },
+    {
+      "id": 1,
+      "title": "Fixture Safe Title",
+      "slug": "fixture-safe",
+      "cover_url": "https://cdn.oriyami.com/covers/fixture-safe-aaaa1111.jpg",
+      "type": "Manga",
+      "last_chapter": "3",
+      "last_chapter_kind": "Chapter",
+      "status": "Ongoing"
+    }
+  ]
+}

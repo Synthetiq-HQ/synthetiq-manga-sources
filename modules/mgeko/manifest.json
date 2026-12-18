@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "www.mgeko.cc",
+    "imgsrv5.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mgeko.cc"
+  },
+  "baseURL": "https://www.mgeko.cc",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mgeko/index.js",
+    "sha256": "ed1f4befee30c695b3c87c55b76ff94976db34db1e9c7e97cbb6f9b081a522a9"
+  },
+  "familyID": "mgeko",
+  "icon": {
+    "path": "modules/mgeko/icon.png",
+    "sha256": "54bd95090b45e96df8f6470d598fdf297fc1d9867442b889b797e4955d4383df"
+  },
+  "id": "mgeko",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Mgeko",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mgeko",
+  "version": "0.1.0"
+}

@@ -1,0 +1,112 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+        "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+        "title": "Lonely Attack on the Different World",
+        "image": "https://mangasushi.org/wp-content/uploads/2022/01/LONELY-193x278.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "listing": {
+    "items": [
+      {
+        "id": "https://mangasushi.org/manga/academy-saikyou-no-mob-healer/",
+        "href": "https://mangasushi.org/manga/academy-saikyou-no-mob-healer/",
+        "title": "Academy Saikyou no Mob Healer",
+        "image": "https://mangasushi.org/wp-content/uploads/2026/12/academy-193x278.jpg"
+      },
+      {
+        "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+        "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+        "title": "Lonely Attack on the Different World",
+        "image": "https://mangasushi.org/wp-content/uploads/2022/01/LONELY-193x278.jpg"
+      }
+    ],
+    "hasMore": false
+  },
+  "details": {
+    "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+    "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+    "url": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/",
+    "title": "Lonely Attack on the Different World",
+    "description": "",
+    "image": "https://mangasushi.org/wp-content/uploads/2022/01/LONELY-193x278.jpg",
+    "authors": [
+      "Goji Shoji"
+    ],
+    "author": "Goji Shoji",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy",
+      "Fantasy",
+      "Isekai",
+      "Romance"
+    ],
+    "status": "OnGoing"
+  },
+  "chapters": [
+    {
+      "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-342/",
+      "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-342/",
+      "url": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-342/",
+      "title": "Chapter 342",
+      "number": 342,
+      "releaseDate": "2026-12-10",
+      "language": "en"
+    },
+    {
+      "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-341/",
+      "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-341/",
+      "url": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-341/",
+      "title": "Chapter 341",
+      "number": 341,
+      "releaseDate": "2026-12-08",
+      "language": "en"
+    },
+    {
+      "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-172/",
+      "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-172/",
+      "url": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-172/",
+      "title": "Chapter 172",
+      "number": 172,
+      "releaseDate": "2023-03-02",
+      "language": "en"
+    },
+    {
+      "id": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-1/",
+      "href": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-1/",
+      "url": "https://mangasushi.org/manga/lonely-attack-on-the-different-world/chapter-1/",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": "2022-01-16",
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://mangasushi.org/wp-content/uploads/WP-manga/data/manga_61d570c5c2f70/ae9ddf06f3fad8867c72e7314e6e23ae/00.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://mangasushi.org/"
+      }
+    },
+    {
+      "url": "https://mangasushi.org/wp-content/uploads/WP-manga/data/manga_61d570c5c2f70/ae9ddf06f3fad8867c72e7314e6e23ae/01.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://mangasushi.org/"
+      }
+    },
+    {
+      "url": "https://mangasushi.org/wp-content/uploads/WP-manga/data/manga_61d570c5c2f70/ae9ddf06f3fad8867c72e7314e6e23ae/02.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://mangasushi.org/"
+      }
+    }
+  ]
+}

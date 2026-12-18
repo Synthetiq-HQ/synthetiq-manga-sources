@@ -1,0 +1,54 @@
+{
+  "allowedHosts": [
+    "manhuaplus.top",
+    "cdn.manhuaplus.cc",
+    "cdn.manhuaplus.org",
+    "imgsrv5.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://manhuaplus.top"
+  },
+  "baseURL": "https://manhuaplus.top",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/manhuaplus/index.js",
+    "sha256": "b338f0a5d11e144cbc8bdfdbae428e47c1752f464f9d69086ac3493acc8e07a2"
+  },
+  "familyID": "manhuaplus",
+  "icon": {
+    "path": "modules/manhuaplus/icon.png",
+    "sha256": "3b2e2d0c197709147056982c05ef1559dd23b8b060f46d3150ab7ccdcb7b0a76"
+  },
+  "id": "manhuaplus",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "ManhuaPlus",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/manhuaplus",
+  "version": "0.1.1"
+}

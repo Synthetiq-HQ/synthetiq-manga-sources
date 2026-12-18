@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "mangacherri.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangacherri.com"
+  },
+  "baseURL": "https://mangacherri.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangacherri/index.js",
+    "sha256": "2054db0ddecb5cd9071e1b52b6d9c55f41487d6b7fbfbcde8aaca347e5ee708a"
+  },
+  "familyID": "mangacherri",
+  "icon": {
+    "path": "modules/mangacherri/icon.png",
+    "sha256": "04ecda09c6ce64869c0a6877216a09d044ff34a2331ca98c9dafc817b4d980ff"
+  },
+  "id": "mangacherri",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaCherri",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangacherri",
+  "version": "0.1.0"
+}

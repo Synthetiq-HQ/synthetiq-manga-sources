@@ -1,0 +1,98 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://readmanga.cc/manga/fixture-alpha",
+        "href": "https://readmanga.cc/manga/fixture-alpha",
+        "title": "Fixture Alpha",
+        "image": "https://bcdn.readmanga.cc/comic/fixture-alpha/cover/cover.jpg"
+      },
+      {
+        "id": "https://readmanga.cc/manga/fixture-beta",
+        "href": "https://readmanga.cc/manga/fixture-beta",
+        "title": "Fixture Beta & Friends",
+        "image": "https://bcdn.readmanga.cc/comic/fixture-beta/cover/cover.jpg"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "https://readmanga.cc/manga/fixture-alpha",
+    "href": "https://readmanga.cc/manga/fixture-alpha",
+    "url": "https://readmanga.cc/manga/fixture-alpha",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for ReadManga.",
+    "image": "https://bcdn.readmanga.cc/comic/fixture-alpha/cover/cover.jpg",
+    "authors": [
+      "Fixture Author",
+      "Second Author"
+    ],
+    "author": "Fixture Author, Second Author",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://readmanga.cc/read/fixture-alpha/chapter-4.5",
+      "href": "https://readmanga.cc/read/fixture-alpha/chapter-4.5",
+      "url": "https://readmanga.cc/read/fixture-alpha/chapter-4.5",
+      "title": "Chapter 4.5",
+      "number": 4.5,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://readmanga.cc/read/fixture-alpha/chapter-3",
+      "href": "https://readmanga.cc/read/fixture-alpha/chapter-3",
+      "url": "https://readmanga.cc/read/fixture-alpha/chapter-3",
+      "title": "Chapter 3",
+      "number": 3,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://readmanga.cc/read/fixture-alpha/chapter-2",
+      "href": "https://readmanga.cc/read/fixture-alpha/chapter-2",
+      "url": "https://readmanga.cc/read/fixture-alpha/chapter-2",
+      "title": "Chapter 2",
+      "number": 2,
+      "releaseDate": null,
+      "language": "en"
+    },
+    {
+      "id": "https://readmanga.cc/read/fixture-alpha/chapter-1",
+      "href": "https://readmanga.cc/read/fixture-alpha/chapter-1",
+      "url": "https://readmanga.cc/read/fixture-alpha/chapter-1",
+      "title": "Chapter 1",
+      "number": 1,
+      "releaseDate": null,
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://bcdn.readmanga.cc/comic/fixture-alpha/4.5/1.jpg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://readmanga.cc/"
+      }
+    },
+    {
+      "url": "https://bcdn.readmanga.cc/comic/fixture-alpha/4.5/2.jpeg",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://readmanga.cc/"
+      }
+    },
+    {
+      "url": "https://bcdn.readmanga.cc/comic/fixture-alpha/4.5/3.webp",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://readmanga.cc/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "allowedHosts": [
+    "xcomic.me",
+    "*.img00.org",
+    "*.img01.org",
+    "*.img02.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://xcomic.me"
+  },
+  "baseURL": "https://xcomic.me",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/xcomic/index.js",
+    "sha256": "1d385028c86a5ed52ecfbc50b6c664292a63c0bea547c4b3713577665ae86547"
+  },
+  "familyID": "xcomic",
+  "icon": {
+    "path": "modules/xcomic/icon.png",
+    "sha256": "6a6ef5e84f1f2890aa9b67248ddec64931aedebf26eee7bf0d48dbdb40a36eaf"
+  },
+  "id": "xcomic",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "XComic",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/xcomic",
+  "version": "0.1.0"
+}

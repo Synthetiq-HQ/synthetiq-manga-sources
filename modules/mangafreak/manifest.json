@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "mangafreak.me",
+    "ww3.mangafreak.me",
+    "images.mangafreak.me"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangafreak.me"
+  },
+  "baseURL": "https://ww3.mangafreak.me",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangafreak/index.js",
+    "sha256": "367e2652dbf11dfe816ec4c7c8d1d04554629f407530547c6ea27dafe677faae"
+  },
+  "familyID": "mangafreak",
+  "icon": {
+    "path": "modules/mangafreak/icon.png",
+    "sha256": "7dbd48c04bfced0dde0adee787e4e6a7c9ce810b1a8823fd9cba09d9a23a7213"
+  },
+  "id": "mangafreak",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaFreak",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangafreak",
+  "version": "0.1.0"
+}

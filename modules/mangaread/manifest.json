@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "www.mangaread.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mangaread.org"
+  },
+  "baseURL": "https://www.mangaread.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangaread/index.js",
+    "sha256": "3a225089927a1c0f9803bbe5e5743359dfa9f5862d13688f1393b0a0d79952c9"
+  },
+  "familyID": "mangaread",
+  "icon": {
+    "path": "modules/mangaread/icon.png",
+    "sha256": "42dc8d1fb4cfc9f3dd41f2f4296ef4e8a389fdc8bf6a87ae125a31271ce1f1ae"
+  },
+  "id": "mangaread",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaRead",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangaread",
+  "version": "0.2.0"
+}

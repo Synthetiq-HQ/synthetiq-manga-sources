@@ -1,0 +1,7 @@
+{
+ "results_html": "\n  <article class=\"comic-card\">\n    <div class=\"comic-card__cover\">\n      <a href=\"/manga/fixture-adult/\">\n        <img src=\"https://imgsrv5.com/avatar/288x412/media/manga_covers/x.jpg\" alt=\"Leaked\">\n      </a>\n    </div>\n    <div class=\"comic-card__content\">\n      <h3 class=\"comic-card__title\">\n        <a href=\"/manga/fixture-adult/\">\n          Leaked\n        </a>\n      </h3>\n    </div>\n  </article>\n",
+ "pagination_html": "<nav class=\"browse-pagination\"></nav>",
+ "total_results": 1,
+ "page": 1,
+ "num_pages": 1
+}

@@ -1,0 +1,59 @@
+{
+  "id": 1,
+  "title": "Fixture Manhwa Title",
+  "slug": "fixture-manhwa",
+  "mangakas": [
+    "Fixture Author",
+    "Second Author"
+  ],
+  "synopsis": "Synopsis of Fixture Manhwa Title.",
+  "cover_url": "https://cdn.oriyami.com/covers/fixture-manhwa-aaaa1111.jpg",
+  "genres": [
+    "Fantasy"
+  ],
+  "status": "Ongoing",
+  "type": "Manhwa",
+  "chapters_count": 4,
+  "scans": [
+    {
+      "id": 10,
+      "number": "1",
+      "label": "1",
+      "pages_count": 3,
+      "lang": "en",
+      "created_at": "2026-01-01T10:00:00+01:00",
+      "published_at": null,
+      "kind": "Chapter"
+    },
+    {
+      "id": 11,
+      "number": "2",
+      "label": "2",
+      "pages_count": 3,
+      "lang": "en",
+      "created_at": "2026-01-02T10:00:00+01:00",
+      "published_at": "2026-01-02T10:00:00+01:00",
+      "kind": "Chapter"
+    },
+    {
+      "id": 12,
+      "number": "2.5",
+      "label": "2.5",
+      "pages_count": 3,
+      "lang": "en",
+      "created_at": "2026-01-03T10:00:00+01:00",
+      "published_at": "2026-01-03T10:00:00+01:00",
+      "kind": "Chapter"
+    },
+    {
+      "id": 13,
+      "number": "3",
+      "label": "3",
+      "pages_count": 3,
+      "lang": "en",
+      "created_at": "2026-01-04T10:00:00+01:00",
+      "published_at": "2026-01-04T10:00:00+01:00",
+      "kind": "Chapter"
+    }
+  ]
+}
