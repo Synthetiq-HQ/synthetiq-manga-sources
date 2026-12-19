@@ -1,0 +1,45 @@
+{
+  "id": "anarchist-library",
+  "familyID": "anarchist-library",
+  "legacyIDs": [],
+  "name": "The Anarchist Library",
+  "version": "0.1.0",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "language": "multi",
+  "contentType": "publication",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "baseURL": "https://theanarchistlibrary.org",
+  "universalLink": "https://theanarchistlibrary.org/",
+  "capabilities": [
+    "search",
+    "details",
+    "resources",
+    "latest",
+    "discovery"
+  ],
+  "allowedHosts": [
+    "theanarchistlibrary.org"
+  ],
+  "entry": {
+    "path": "modules/anarchist-library/index.js",
+    "sha256": "ac8065fc3863bf59a0d14b817688e3abe8655617b16d569f167adf1e7279296a"
+  },
+  "icon": {
+    "path": "modules/anarchist-library/icon.png",
+    "sha256": "308322c449e1eb63d6765ec839479338da5adca3b71dcbc13e2807b333858814"
+  },
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 131072,
+    "cacheTTLSeconds": 3600
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://theanarchistlibrary.org/"
+  }
+}

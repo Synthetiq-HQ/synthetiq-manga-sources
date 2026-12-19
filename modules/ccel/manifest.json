@@ -1,0 +1,47 @@
+{
+  "id": "ccel",
+  "familyID": "ccel",
+  "legacyIDs": [],
+  "name": "Christian Classics Ethereal Library",
+  "version": "0.1.0",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "language": "multi",
+  "contentType": "publication",
+  "contentRating": "safe",
+  "releaseTrack": "beta",
+  "status": "active",
+  "baseURL": "https://www.ccel.org",
+  "universalLink": "https://synthetiq.uk/manga/modules/ccel",
+  "capabilities": [
+    "popular",
+    "search",
+    "details",
+    "resources",
+    "discovery"
+  ],
+  "allowedHosts": [
+    "ccel.org",
+    "www.ccel.org"
+  ],
+  "entry": {
+    "path": "modules/ccel/index.js",
+    "sha256": "c6b8e35356a44076fe95ab64b970173d1765044c7a00f559f5ee3f064e69963a"
+  },
+  "icon": {
+    "path": "modules/ccel/icon.png",
+    "sha256": "0816d37127e758f658eaf2ba1a6f9a626ae578c2565cc8bc8ccbb56a75a917dd"
+  },
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 131072,
+    "cacheTTLSeconds": 3600
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://www.ccel.org/about/copyright.html",
+    "website": "https://www.ccel.org"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "allowedHosts": [
+    "archive.org",
+    "*.archive.org",
+    "*.us.archive.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://archive.org/about/terms.php",
+    "website": "https://archive.org/details/magazine_rack"
+  },
+  "baseURL": "https://archive.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "resources",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "publication",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/internet-archive-magazines/index.js",
+    "sha256": "f6f2d28ddafb2dc6fec01722d9086ff92a170eca8d881ca2232d7706bf8e8f84"
+  },
+  "familyID": "internet-archive-magazines",
+  "icon": {
+    "path": "modules/internet-archive-magazines/icon.png",
+    "sha256": "8c5ddb7fba27a8d7b46a727f41e8c7bb14cbb6542a1bca8b35660c6caadff3a9"
+  },
+  "id": "internet-archive-magazines",
+  "language": "multi",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 3600,
+    "maxConcurrentRequests": 3,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Internet Archive Magazines",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/internet-archive-magazines",
+  "version": "0.1.0"
+}

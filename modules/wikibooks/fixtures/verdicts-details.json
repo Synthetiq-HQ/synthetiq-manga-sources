@@ -1,0 +1,38 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "pageid": 101,
+        "ns": 0,
+        "title": "Fixture Python",
+        "extract": "Fixture Python is an invented open textbook used only by the deterministic tests. It has more than one sentence.",
+        "thumbnail": {
+          "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Fixture.svg/330px-Fixture.svg.png?utm_source=en.wikibooks.org"
+        },
+        "categories": [
+          {
+            "ns": 14,
+            "title": "Category:Book:Fixture Python"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Fixture studies"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Fixture studies/all books"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Examples/all books"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Books by completion status/all books"
+          }
+        ]
+      }
+    ]
+  }
+}

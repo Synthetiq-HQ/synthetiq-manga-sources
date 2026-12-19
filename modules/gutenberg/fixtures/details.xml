@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:relevance="http://a9.com/-/opensearch/extensions/relevance/1.0/">
+<id>http://www.gutenberg.org/ebooks/search.opds/?x</id>
+<updated>2026-12-19T12:00:00Z</updated>
+<title>Books: fixture</title>
+<link rel="self" title="This Page" type="application/atom+xml;profile=opds-catalog" href="/ebooks/search.opds/?x"/>
+<entry>
+<updated>2026-12-19T12:00:00Z</updated>
+<title>The Fixture Chronicles</title>
+<content type="xhtml">
+<div xmlns="http://www.w3.org/1999/xhtml">
+<p>This edition had all images removed.</p>
+<p>
+Summary:
+A made-up summary for the fixture book. (This is an automatically generated summary.)
+</p>
+<p>Author: Example, Ada, 1800-1870</p>
+<p>EBook No.: 90001</p>
+<p>Language: English</p>
+<p>Subject: Fixture stories -- Fiction</p><p>Subject: Invented detectives</p>
+<p>Category: Text</p>
+<p>Rights: Public domain in the USA.</p>
+</div>
+</content>
+<id>urn:gutenberg:90001:2</id>
+<rights>Public domain in the USA.</rights>
+<author>
+<name>Example, Ada</name>
+</author>
+<category scheme="http://purl.org/dc/terms/LCSH" term="Fixture stories -- Fiction"/><category scheme="http://purl.org/dc/terms/LCSH" term="Invented detectives"/>
+<dcterms:language>en</dcterms:language>
+<link type="application/epub+zip" rel="http://opds-spec.org/acquisition" title="EPUB (older e-readers, no images)" length="1000" href="https://www.gutenberg.org/ebooks/90001.epub.noimages"/>
+<link type="image/jpeg" rel="http://opds-spec.org/image" href="https://www.gutenberg.org/cache/epub/90001/pg90001.cover.medium.jpg"/>
+<link type="application/atom+xml;profile=opds-catalog" rel="related" href="/ebooks/bookshelf/30.opds" title="In Detective Fiction…"/>
+<link type="application/atom+xml;profile=opds-catalog" rel="related" href="/ebooks/bookshelf/634.opds" title="In Category: Short Stories…"/>
+</entry>
+<entry>
+<updated>2026-12-19T12:00:00Z</updated>
+<title>The Fixture Chronicles</title>
+<content type="xhtml">
+<div xmlns="http://www.w3.org/1999/xhtml">
+<p>This edition has images.</p>
+<p>
+Summary:
+A made-up summary for the fixture book. (This is an automatically generated summary.)
+</p>
+<p>Author: Example, Ada, 1800-1870</p>
+<p>EBook No.: 90001</p>
+<p>Language: English</p>
+<p>Subject: Fixture stories -- Fiction</p><p>Subject: Invented detectives</p>
+<p>Category: Text</p>
+<p>Rights: Public domain in the USA.</p>
+</div>
+</content>
+<id>urn:gutenberg:90001:3</id>
+<rights>Public domain in the USA.</rights>
+<author>
+<name>Example, Ada</name>
+</author>
+<category scheme="http://purl.org/dc/terms/LCSH" term="Fixture stories -- Fiction"/><category scheme="http://purl.org/dc/terms/LCSH" term="Invented detectives"/>
+<dcterms:language>en</dcterms:language>
+<link type="application/epub+zip" rel="http://opds-spec.org/acquisition" title="EPUB3" length="2000" href="https://www.gutenberg.org/ebooks/90001.epub3.images"/>
+<link type="application/epub+zip" rel="http://opds-spec.org/acquisition" title="EPUB" length="1900" href="https://www.gutenberg.org/ebooks/90001.epub.images"/>
+<link type="application/epub+zip" rel="http://opds-spec.org/acquisition" title="Foreign" length="1" href="https://evil.example/ebooks/90001.epub3.images"/>
+<link type="image/jpeg" rel="http://opds-spec.org/image" href="https://www.gutenberg.org/cache/epub/90001/pg90001.cover.medium.jpg"/>
+<link type="application/atom+xml;profile=opds-catalog" rel="related" href="/ebooks/bookshelf/30.opds" title="In Detective Fiction…"/>
+<link type="application/atom+xml;profile=opds-catalog" rel="related" href="/ebooks/bookshelf/634.opds" title="In Category: Short Stories…"/>
+</entry>
+</feed>

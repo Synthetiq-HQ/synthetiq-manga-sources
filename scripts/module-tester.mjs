@@ -44,6 +44,8 @@ const MODULE_DEFAULT_QUERIES = {
   librivox: "sherlock",
   inkora: "solo leveling",
   mangaberri: "kagurabachi",
+  "anarchist-library": "kropotkin",
+  wikisource: "pride and prejudice",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -330,6 +332,38 @@ async function createRuntime(slug, mode) {
       fetchv2: async (url, headers, method, body, options) => {
         calls.push({ kind: "fetchv2", url: String(url) });
         const u = String(url);
+        if (slug === "wikibooks") {
+          // Wikibooks is a MediaWiki Action API source: every call is
+          // api.php?action=..., routed to a JSON fixture by its parameters.
+          const q = Object.fromEntries(new URL(u).searchParams);
+          const wb = async (name) => fixtureResponse(await fixture(name), 200, u);
+          if (q.list === "search") return wb("search.json");
+          if (q.list === "categorymembers") return wb(q.cmcontinue ? "members-page-2.json" : "members.json");
+          if (q.list === "allpages") return wb("allpages.json");
+          if (q.generator === "allpages") return wb("redirects.json");
+          if (q.action === "parse") return wb(q.page === "Fixture Python" ? "root.json" : "chapter.json");
+          if (q.titles && String(q.titles).includes("/")) {
+            return fixtureResponse(JSON.stringify({ query: { pages: [{ pageid: 201, ns: 0, title: q.titles, categories: [{ ns: 14, title: "Category:Books by completion status/all books" }] }] } }), 200, u);
+          }
+          if (q.titles === "Fixture Python") return wb(String(q.prop).includes("extracts") ? "verdicts-details.json" : "verdicts.json");
+          if (q.titles) return wb("verdicts.json");
+        }
+        if (slug === "unglueit") {
+          // Unglue.it OPDS: every catalogue/work request returns the shared feed
+          // fixture; /download_ebook/<id>/ answers with the fixture redirect.
+          const feedXml = await fixture("feed.xml");
+          const redirects = JSON.parse((await fixture("redirects.json")) || "{}");
+          if (/^https:\/\/(?:archive\.org|github\.com)\//.test(u)) {
+            return { ...fixtureResponse("", 302, u), ok: false, headers: { location: "https://ia800000.us.archive.org/fixture.pdf" } };
+          }
+          const download = u.match(/\/download_ebook\/(\d+)\//);
+          if (download) {
+            const location = redirects[download[1]];
+            if (!location) return fixtureResponse("", 404, u);
+            return { ...fixtureResponse("", 302, u), ok: false, headers: { location } };
+          }
+          if (feedXml && /\/api\/opds\//.test(u)) return fixtureResponse(feedXml, 200, u);
+        }
         if (slug === "dynasty-scans") {
           // Dynasty Reader: search is server-rendered HTML; everything else is
           // the site's own .json endpoints.
@@ -368,6 +402,11 @@ async function createRuntime(slug, mode) {
           if (/\/collections\/manga\/documents\/search/i.test(u) && home) return fixtureResponse(home);
           if (/\/manga\//i.test(u) && details) return fixtureResponse(details);
           if (home) return fixtureResponse(home);
+        }
+        if (slug === "internet-archive-magazines") {
+          // Collection-scoped Internet Archive search + metadata API.
+          if (/\/metadata\//i.test(u) && special.metadataOpen) return fixtureResponse(special.metadataOpen);
+          if (/\/advancedsearch\.php/i.test(u) && search) return fixtureResponse(search);
         }
         if (slug === "internet-archive") {
           if (/\/metadata\/open-fixture/i.test(u) && special.metadataOpen) return fixtureResponse(special.metadataOpen);
@@ -417,6 +456,14 @@ if (slug === "novelfire") {
           if (/\/title-detail\//i.test(u) && details) return fixtureResponse(details);
           if (/\/chapter-detail\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (home) return fixtureResponse(home);
+        }
+        if (slug === "ccel") {
+          // CCEL: format indexes define the catalogue, /ccel/<author>/<work>/
+          // is the work page, /search is the site search.
+          if (/\/index\/format\/epub/.test(u)) return fixtureResponse(await fixture("format-epub.html"), 200, u);
+          if (/\/index\/format\/pdf/.test(u)) return fixtureResponse(await fixture("format-pdf.html"), 200, u);
+          if (/\/search\?/.test(u)) return fixtureResponse(await fixture("search.html"), 200, u);
+          if (/\/ccel\//.test(u) && details) return fixtureResponse(details, 200, u);
         }
         if (slug === "fanfox") {
           // Search and directory share one grid fixture; the mobile roll
@@ -599,6 +646,16 @@ if (slug === "novelfire") {
           if (/\/read\/[^/]+\/\d+/i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
         }
+        if (slug === "anarchist-library") {
+          // The Anarchist Library: OPDS search, an HTML listing for the latest feed
+          // and the per-text JSON header that gates details and file URLs.
+          const opds = await fixture("search.xml");
+          const latest = await fixture("latest.html");
+          const header = await fixture("details.json");
+          if (/\/opds\/search/i.test(u) && opds) return fixtureResponse(opds, 200, u);
+          if (/\/search\?/i.test(u) && latest) return fixtureResponse(latest, 200, u);
+          if (/\/json$/i.test(u) && header) return fixtureResponse(header, 200, u);
+        }
         if (slug === "mangapill") {
           // Mangapill: the genre filter form and filter listings (content-gate
           // blocklist), search / feed listings, reader pages and the title page.
@@ -678,6 +735,15 @@ if (slug === "novelfire") {
           if (/\/chapter\//i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
           if (details) return fixtureResponse(details, 200, u);
         }
+        if (slug === "gutenberg") {
+          // Project Gutenberg OPDS: bookshelf/subject feeds feed the adult
+          // blocklist, search.opds lists books and /ebooks/<id>.opds is the
+          // per-book catalogue record.
+          if (/\/ebooks\/bookshelf\/(?:703|33)\.opds/i.test(u)) return fixtureResponse(await fixture(/start_index=26/.test(u) ? "shelf-page-2.xml" : "shelf-page-1.xml"), 200, u);
+          if (/\/ebooks\/subject\/\d+\.opds/i.test(u)) return fixtureResponse(await fixture("subject.xml"), 200, u);
+          if (/\/ebooks\/search\.opds\//i.test(u)) return fixtureResponse(await fixture("search.xml"), 200, u);
+          if (/\/ebooks\/\d+\.opds$/i.test(u)) return fixtureResponse((await fixture("details.xml")).replaceAll("90001", (u.match(/\/ebooks\/(\d+)\.opds$/) || [])[1]), 200, u);
+        }
         if (slug === "librivox") {
           // LibriVox fetchBook hits api/feed/audiobooks/?...&id=<n>; the
           // catalogue calls use limit/offset, searches use /advanced_search,
@@ -699,6 +765,21 @@ if (slug === "novelfire") {
           if (/\/manga\?/i.test(u) && search) return fixtureResponse(search);
           if (/\/at-home\/server\//i.test(u) && special.imagesJSON) return fixtureResponse(special.imagesJSON);
           if (search) return fixtureResponse(search);
+        }
+        if (slug === "wikisource") {
+          // Wikisource: every call is the MediaWiki Action API; route by its parameters.
+          const p = Object.fromEntries(new URL(u).searchParams);
+          const lookup = JSON.parse(await fixture("lookup.json"));
+          if (p.list === "search") return fixtureResponse(await fixture(p.srsearch.startsWith("intitle:") ? "search-title.json" : "search-text.json"));
+          if (p.list === "categorymembers") return fixtureResponse(await fixture("members.json"));
+          if (p.generator === "allpages") return fixtureResponse(await fixture(p.gapprefix === "Fixture Voyage/" ? "allpages-voyage.json" : "allpages-empty.json"));
+          if (p.action === "parse") return fixtureResponse(await fixture("parse-chapter.json"));
+          if (p.action === "query" && /links/.test(p.prop || "")) return fixtureResponse(await fixture("links.json"));
+          if (p.action === "query" && p.prop === "revisions") return fixtureResponse(await fixture("wikitext-voyage.json"));
+          if (p.action === "query" && p.titles) {
+            const pages = p.titles.split("|").map((title) => lookup.query.pages.find((page) => page.title === title) || { ns: 0, title, missing: true });
+            return fixtureResponse(JSON.stringify({ batchcomplete: true, query: { pages } }));
+          }
         }
         if (slug === "inkora") {
           // Inkora serves its catalogue from the spacely.tech JSON API:

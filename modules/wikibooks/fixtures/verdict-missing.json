@@ -1,0 +1,11 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "title": "Fixture Missing",
+        "missing": true
+      }
+    ]
+  }
+}

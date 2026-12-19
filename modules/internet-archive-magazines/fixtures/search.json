@@ -1,0 +1,289 @@
+{
+  "responseHeader": {
+    "status": 0
+  },
+  "response": {
+    "numFound": 120,
+    "start": 0,
+    "docs": [
+      {
+        "identifier": "open-magazine-1",
+        "title": "Fixture Computer Magazine Issue 1",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "byte-magazine",
+          "computermagazines",
+          "magazine_rack"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "description": "<p>An issue about <b>home computers</b>.</p>",
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "open-magazine-2",
+        "title": "Fixture Rack Magazine May 1962",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF"
+        ],
+        "collection": [
+          "magazine_rack",
+          "fav-someone"
+        ],
+        "subject": [
+          "travel"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "french-fixture",
+        "title": "Hebdogiciel Fixture Issue 7",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF"
+        ],
+        "collection": [
+          "hebdogiciel-french",
+          "computermagazines",
+          "magazine_rack"
+        ],
+        "subject": [
+          "logiciel"
+        ],
+        "description": "oui oui, des programmes pour vous",
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "mens-fixture",
+        "title": "Fixture Quarterly",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "mensmagazines_post70s",
+          "magazine_rack"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "deemphasize-fixture",
+        "title": "Fixture Digest",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack",
+          "deemphasize"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "erotic-fixture",
+        "title": "Fixture Stories",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack"
+        ],
+        "subject": [
+          "Erotic fiction"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "brand-fixture",
+        "title": "Swank Magazine 1962",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "nocollection-fixture",
+        "title": "Fixture Unfiled",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "unclassifiable-fixture",
+        "title": "Volume_10_Issue_9",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack"
+        ],
+        "subject": [],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "lending-fixture",
+        "title": "Fixture Lending Magazine",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "inlibrary",
+          "magazine_rack"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "restricted-fixture",
+        "title": "Fixture Restricted Magazine",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10,
+        "access-restricted-item": "true"
+      },
+      {
+        "identifier": "wrongscope-fixture",
+        "title": "Fixture Other Collection Item",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "opensource"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "nopdf-fixture",
+        "title": "Fixture Images Only",
+        "mediatype": "texts",
+        "format": [
+          "JPEG",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      },
+      {
+        "identifier": "adultcol-fixture",
+        "title": "Fixture Weekly",
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "EPUB",
+          "Metadata"
+        ],
+        "collection": [
+          "magazine_rack",
+          "adultgamemagazinesmisc"
+        ],
+        "subject": [
+          "magazine",
+          "computers"
+        ],
+        "language": "eng",
+        "date": "1984-03-01T00:00:00Z",
+        "downloads": 10
+      }
+    ]
+  }
+}

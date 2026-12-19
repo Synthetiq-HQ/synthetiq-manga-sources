@@ -1,0 +1,106 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "1001",
+        "href": "https://unglue.it/work/1001/",
+        "url": "https://unglue.it/work/1001/",
+        "title": "Fixture Epub Book",
+        "author": "Ada Fixture",
+        "description": "Ruth’s fixture & friends.",
+        "genres": [
+          "Fiction",
+          "Classic Literature"
+        ],
+        "status": "Completed",
+        "image": "https://files.unglue.it/c1001-large.jpg",
+        "language": "en"
+      },
+      {
+        "id": "1005",
+        "href": "https://unglue.it/work/1005/",
+        "url": "https://unglue.it/work/1005/",
+        "title": "Fixture Archive Pdf",
+        "author": "Ed Fixture",
+        "description": "A fixture description.",
+        "genres": [
+          "Nonfiction"
+        ],
+        "status": "Completed",
+        "language": "en"
+      },
+      {
+        "id": "1006",
+        "href": "https://unglue.it/work/1006/",
+        "url": "https://unglue.it/work/1006/",
+        "title": "Fixture Two Formats",
+        "author": "Flo Fixture",
+        "description": "A fixture description.",
+        "genres": [
+          "Science Fiction"
+        ],
+        "status": "Completed",
+        "image": "https://files.unglue.it/c1006-large.jpg",
+        "language": "en"
+      },
+      {
+        "id": "1009",
+        "href": "https://unglue.it/work/1009/",
+        "url": "https://unglue.it/work/1009/",
+        "title": "Fixture Dark Archive",
+        "author": "Ivy Fixture",
+        "description": "A fixture description.",
+        "genres": [
+          "History"
+        ],
+        "status": "Completed",
+        "language": "en"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "1001",
+    "href": "https://unglue.it/work/1001/",
+    "url": "https://unglue.it/work/1001/",
+    "title": "Fixture Epub Book",
+    "author": "Ada Fixture",
+    "description": "Ruth’s fixture & friends.",
+    "genres": [
+      "Fiction",
+      "Classic Literature"
+    ],
+    "status": "Completed",
+    "image": "https://files.unglue.it/c1001-large.jpg",
+    "language": "en",
+    "authors": [
+      "Ada Fixture"
+    ],
+    "publisher": "Fixture Press",
+    "published": "2009-Octo",
+    "license": "CC BY",
+    "formats": [
+      "epub"
+    ]
+  },
+  "resources": [
+    {
+      "format": "epub",
+      "url": "https://unglue.it/download_ebook/9006/?feed=opds",
+      "fileName": "Fixture-Two-Formats.epub",
+      "size": null,
+      "headers": {
+        "Referer": "https://unglue.it/work/1006/"
+      }
+    },
+    {
+      "format": "pdf",
+      "url": "https://unglue.it/download_ebook/9007/?feed=opds",
+      "fileName": "Fixture-Two-Formats.pdf",
+      "size": null,
+      "headers": {
+        "Referer": "https://unglue.it/work/1006/"
+      }
+    }
+  ]
+}

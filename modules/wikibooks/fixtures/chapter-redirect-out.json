@@ -1,0 +1,13 @@
+{
+  "parse": {
+    "title": "Fixture Other Book/Intro",
+    "pageid": 300,
+    "redirects": [
+      {
+        "from": "Fixture Python/Away",
+        "to": "Fixture Other Book/Intro"
+      }
+    ],
+    "text": "<p>Elsewhere.</p>"
+  }
+}

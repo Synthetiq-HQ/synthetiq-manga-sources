@@ -24,7 +24,20 @@
   "internet-archive": {
    "chapterScope": "resource-derived"
   },
+  "internet-archive-magazines": {
+   "chapterScope": "resource-derived"
+  },
+  "anarchist-library": {
+   "chapterScope": "resource-derived"
+  },
+  "unglueit": {
+   "chapterScope": "resource-derived",
+   "requiredCodeFragments": ["function isAdult(entry)", "function hostAllowed(host)"]
+  },
   "internet-archive-publications": {
+   "chapterScope": "resource-derived"
+  },
+  "gutenberg": {
    "chapterScope": "resource-derived"
   },
   "dynasty-scans": {
@@ -35,6 +48,14 @@
    "requiredCodeFragments": [
     "function parseChaptersHTML(html, seriesURL)",
     "seriesPrefix"
+   ]
+  },
+  "wikibooks": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "function tocLinks(html, rootTitle)",
+    "!title.startsWith(`${rootTitle}/`)",
+    "apprefix: `${prefix}/`"
    ]
   },
   "xcomic": {
@@ -93,6 +114,10 @@
   },
   "comicfury": {
    "chapterScope": "external-archive"
+  },
+  "wikisource": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["async function listSubpages(root)", "gapprefix: `${key}/`", "owner.title !== root"]
   },
   "lnori": {
    "chapterScope": "selected-series-dom",
@@ -308,6 +333,10 @@
     "function parseChaptersHTML(html, seriesURL)",
     "seriesPrefix"
    ]
+  },
+  "ccel": {
+   "chapterScope": "resource-derived",
+   "requiredCodeFragments": ["function parseWorkPage(html, workID)", "does not offer a free EPUB or PDF"]
   },
   "fanfox": {
    "chapterScope": "selected-series-dom",

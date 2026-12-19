@@ -4630,3 +4630,222 @@ test("ReadManga parses search, listings, series-owned chapters and page images, 
   mode = "empty";
   await assert.rejects(async () => (await fresh()).extractDetails("https://readmanga.cc/manga/fixture-alpha"), /empty response/i);
 });
+
+test("The Anarchist Library parses OPDS search, listings, details and file resources, and excludes sexual content fail-closed", async () => {
+  const dir = "modules/anarchist-library/fixtures";
+  const fixtures = {
+    search: await text(`${dir}/search.xml`),
+    empty: await text(`${dir}/search-empty.xml`),
+    latest: await text(`${dir}/latest.html`),
+    details: await text(`${dir}/details.json`),
+    blocked: await text(`${dir}/details-blocked.json`),
+    malformed: await text(`${dir}/details-malformed.json`),
+  };
+  const manifest = await json("modules/anarchist-library/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["theanarchistlibrary.org"]);
+  assert.equal(manifest.contentType, "publication");
+  assert.equal(manifest.releaseTrack, "beta");
+  assert.equal(manifest.version, "0.1.0");
+  const calls = [];
+  let mode = "ok";
+  const make = () => loadModule("modules/anarchist-library/index.js", {
+    ANARCHIST_LIBRARY_MIN_INTERVAL_MS: 0,
+    fetchv2: async (url) => {
+      calls.push(url);
+      assert.equal(new URL(url).hostname, "theanarchistlibrary.org");
+      if (mode === "challenge") return response("<html><title>Just a moment...</title></html>");
+      if (mode === "missing") return response("nope", 404);
+      if (url.includes("/opds/search")) return response(url.includes("nothing") ? fixtures.empty : fixtures.search);
+      if (url.includes("/search?")) return response(fixtures.latest);
+      if (url.endsWith("/blocked-text/json")) return response(fixtures.blocked);
+      if (url.endsWith("/malformed-text/json")) return response(fixtures.malformed);
+      if (url.endsWith("/json")) return response(fixtures.details);
+      return response("unexpected", 500);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  let module = await make();
+
+  const search = plain(await module.searchResults("mutual aid", 2));
+  assert.deepEqual(search.items.map((item) => item.id), ["fixture-author-mutual-aid", "two-authors-joint-essay"]);
+  assert.equal(search.hasMore, true);
+  assert.equal(search.items[0].href, "https://theanarchistlibrary.org/library/fixture-author-mutual-aid");
+  assert.equal(search.items[0].author, "Fixture Author");
+  assert.equal(search.items[1].author, "First Author, Second Author");
+  const searchURL = new URL(calls[0]);
+  assert.equal(searchURL.pathname, "/opds/search");
+  assert.equal(searchURL.searchParams.get("page"), "2");
+  const sent = searchURL.searchParams.get("query");
+  assert.match(sent, /^\(mutual aid\) AND NOT \(topic:sex OR topic:sexual\*/);
+  assert.match(sent, /title:porn\*/);
+
+  await module.searchResults('x) OR (topic:history" ', 1);
+  const injected = new URL(calls[calls.length - 1]).searchParams.get("query");
+  assert.match(injected, /^\(x OR topic history\) AND NOT \(/);
+  await module.searchResults("", 1);
+  assert.match(new URL(calls[calls.length - 1]).searchParams.get("query"), /^\(the OR and OR of OR a\) AND NOT \(/);
+
+  assert.deepEqual(plain(await module.searchResults("nothing", 1)), { items: [], hasMore: false });
+
+  const details = plain(await module.extractDetails("fixture-author-mutual-aid"));
+  assert.equal(details.id, "fixture-author-mutual-aid");
+  assert.equal(details.title, "Mutual Aid");
+  assert.deepEqual(details.authors, ["Fixture Author", "Second Author"]);
+  assert.deepEqual(details.genres, ["mutual aid", "evolution", "anarcho-communism"]);
+  assert.equal(details.releaseDate, "1902");
+  assert.equal(details.description, "A Factor of Evolution\n\nFixture Journal, 25 (1), pp. 1-10.\n\nDigitised by the archive.\nFree to share.");
+  assert.equal((await module.extractDetails("https://theanarchistlibrary.org/library/fixture-author-mutual-aid.epub")).id, "fixture-author-mutual-aid");
+
+  const resources = plain(await module.extractResources("fixture-author-mutual-aid"));
+  assert.deepEqual(resources.map((resource) => resource.format), ["epub", "pdf"]);
+  assert.equal(resources[0].url, "https://theanarchistlibrary.org/library/fixture-author-mutual-aid.epub");
+  assert.equal(resources[1].url, "https://theanarchistlibrary.org/library/fixture-author-mutual-aid.pdf");
+  assert.ok(resources.every((resource) => resource.headers.Referer === "https://theanarchistlibrary.org/library/fixture-author-mutual-aid"));
+
+  const latest = plain(await module.discoveryFeed("latest", 1));
+  assert.deepEqual(latest.items.map((item) => item.id), ["black-rose-the-platform-at-100", "laura-hall-indigenist-intersectionality"]);
+  assert.equal(latest.items[0].title, "The Platform at 100: Voices & Interviews");
+  assert.equal(latest.items[0].author, "Black Rose Anarchist Federation");
+  assert.equal(latest.hasMore, true);
+  const latestURL = new URL(calls[calls.length - 1]);
+  assert.equal(latestURL.pathname, "/search");
+  assert.equal(latestURL.searchParams.get("sort"), "pubdate_desc");
+  const topic = plain(await module.discoveryFeed("anarchism", 1));
+  assert.equal(topic.items.length, 2);
+  assert.match(decodeURIComponent(calls[calls.length - 1]), /\(topic anarchism\) AND NOT/);
+  const home = plain(await module.discoveryHome());
+  assert.deepEqual(home.sections.map((section) => section.id), ["latest", "anarchism", "history"]);
+  assert.ok(home.sections.every((section) => section.items.length > 0));
+
+  // Sexual content: refused at details and at file URLs, even for a harmless-looking title.
+  await assert.rejects(() => module.extractDetails("blocked-text"), /sexual content is excluded/);
+  await assert.rejects(() => module.extractResources("blocked-text"), /sexual content is excluded/);
+  await assert.rejects(() => module.extractDetails("malformed-text"), /incomplete/);
+  await assert.rejects(() => module.extractResources("malformed-text"), /incomplete/);
+  await assert.rejects(() => module.extractDetails("../etc/passwd"), /Invalid Anarchist Library text identifier/);
+  await assert.rejects(() => module.extractResources("https://example.com/x"), /Invalid Anarchist Library text identifier/);
+
+  mode = "challenge";
+  module = await make();
+  await assert.rejects(() => module.searchResults("x", 1), /did not return an OPDS feed/);
+  await assert.rejects(() => module.extractDetails("fixture-author-mutual-aid"), /unreadable text header/);
+  mode = "missing";
+  module = await make();
+  await assert.rejects(() => module.extractDetails("fixture-author-mutual-aid"), /HTTP 404/);
+});
+
+test("Unglue.it lists only safe EPUB/PDF titles on allowed file hosts, falls back when search is busy, and fails closed", async () => {
+  const fixtures = {
+    feed: await text("modules/unglueit/fixtures/feed.xml"),
+    last: await text("modules/unglueit/fixtures/feed-last.xml"),
+    empty: await text("modules/unglueit/fixtures/empty.xml"),
+    busy: await text("modules/unglueit/fixtures/busy.txt"),
+    redirects: await json("modules/unglueit/fixtures/redirects.json"),
+    expected: await json("modules/unglueit/fixtures/expected.json"),
+  };
+  const manifest = await json("modules/unglueit/manifest.json");
+  assert.equal(manifest.contentType, "publication");
+  assert.deepEqual(manifest.allowedHosts, [
+    "unglue.it", "files.unglue.it", "archive.org", "*.archive.org",
+    "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com",
+  ]);
+  const requested = [];
+  let overrides = {};
+  const module = await loadModule("modules/unglueit/index.js", {
+    // Skip the module's 1 request/second spacing inside tests.
+    setTimeout: (callback) => { callback(); return 0; },
+    fetchv2: async (url, headers, method, body, options) => {
+      assert.equal(typeof url, "string");
+      assert.equal(method, "GET");
+      requested.push({ url, options });
+      for (const [needle, reply] of Object.entries(overrides)) if (url.includes(needle)) return reply;
+      if (url.startsWith("https://archive.org/download/dark")) return response("", 403, { "Content-Type": "text/html" });
+      if (url.startsWith("https://archive.org/download/")) return response("", 302, { Location: "https://ia800000.us.archive.org/fixture.pdf" });
+      if (url.startsWith("https://github.com/")) return response("", 302, { Location: "https://release-assets.githubusercontent.com/fixture" });
+      const download = url.match(/\/download_ebook\/(\d+)\//);
+      if (download) {
+        assert.equal(options.followRedirects, false, "download probes must not follow redirects");
+        const location = fixtures.redirects[download[1]];
+        return location ? response("", 302, { Location: location }) : response("", 404);
+      }
+      if (/\/api\/opds\/s\.busy/.test(url) || /\/api\/opds\/kw\.busy/.test(url)) return response(fixtures.busy, 503);
+      if (/\/api\/opds\/s\.fallback/.test(url)) return response(fixtures.busy, 503);
+      if (/\/api\/opds\/s\.none/.test(url) || /\/api\/opds\/kw\.none/.test(url)) return response(fixtures.empty);
+      if (url.includes("page=1")) return response(fixtures.last);
+      if (/\/api\/opds\//.test(url)) return response(fixtures.feed);
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(plain(search), fixtures.expected.search);
+  assert.ok(requested[0].url.startsWith("https://unglue.it/api/opds/s.fixture/?order_by=popular&page=0"));
+  // Hidden: OAPEN host, adult keyword, adult description, mobi-only, unknown publisher host.
+  assert.deepEqual(plain(search.items.map((item) => item.id)), ["1001", "1005", "1006", "1009"]);
+  assert.equal(search.items.some((item) => /oapen|Erotica|Mobi|Unknown|Quiet/.test(item.title)), false);
+  // Google cover hosts are not allowed, so that item has no image.
+  assert.equal("image" in search.items[1], false);
+  assert.equal(search.items[0].image, "https://files.unglue.it/c1001-large.jpg");
+  assert.equal(search.hasMore, true);
+
+  const page2 = await module.searchResults("fixture", 2);
+  assert.ok(requested.some((call) => call.url.includes("page=1")));
+  assert.equal(page2.hasMore, false);
+
+  const details = await module.extractDetails("1001");
+  assert.deepEqual(plain(details), fixtures.expected.details);
+  const resources = await module.extractResources("1006");
+  assert.deepEqual(plain(resources), fixtures.expected.resources);
+  assert.ok(resources.every((resource) => resource.url.startsWith("https://unglue.it/download_ebook/")));
+
+  // Titles outside the host allowlist or flagged adult are refused by id too.
+  assert.deepEqual(plain(await module.extractResources("1002")), []);
+  await assert.rejects(() => module.extractDetails("1002"), /supported host/);
+  await assert.rejects(() => module.extractDetails("1003"), /adult/);
+  await assert.rejects(() => module.extractResources("1008"), /adult/);
+  assert.deepEqual(plain(await module.extractResources("1004")), []);
+  // A dark/removed Internet Archive item (403 one hop further) is only caught when opened.
+  assert.deepEqual(plain(await module.extractResources("1009")), []);
+  await assert.rejects(() => module.extractDetails("1009"), /supported host/);
+  await assert.rejects(() => module.extractDetails("9999"), /not available/);
+  await assert.rejects(() => module.extractDetails("../1001"), /Invalid Unglue.it work id/);
+  await assert.rejects(() => module.extractResources("https://evil.example/work/1001/"), /Invalid Unglue.it work id/);
+
+  // Busy title search falls back to the keyword facet, then to an empty result.
+  const fallback = await module.searchResults("fallback query", 1);
+  assert.ok(requested.some((call) => call.url.includes("/api/opds/kw.fallback%20query/")));
+  // 1009 was proven dark by the details call above, so the cached verdict now hides it.
+  assert.deepEqual(plain(fallback.items.map((item) => item.id)), ["1001", "1005", "1006"]);
+  assert.deepEqual(plain(await module.searchResults("busy", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("none", 1)), { items: [], hasMore: false });
+  // Query characters are stripped/encoded; nothing can escape the OPDS path.
+  await module.searchResults("a/b?c#d'(e)", 1);
+  assert.ok(requested.some((call) => call.url.includes("/api/opds/s.a%20b%20c%20d%27%28e%29/")));
+
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["popular", "latest"]);
+  assert.ok(home.sections.every((section) => section.items.length > 0));
+  assert.ok(requested.some((call) => call.url.includes("/api/opds/all/?order_by=newest")));
+  const latest = await module.discoveryFeed("latest", 2);
+  assert.equal(latest.hasMore, false);
+
+  // Challenge pages, HTTP errors, malformed feeds and unprobeable files fail closed.
+  overrides = { "/api/opds/s.error": response("", 500) };
+  await assert.rejects(() => module.searchResults("error", 1), /HTTP 500/);
+  overrides = { "/api/opds/s.challenge": response("<html><title>Just a moment...</title>challenge-platform</html>") };
+  await assert.rejects(() => module.searchResults("challenge", 1), /bot-check/);
+  overrides = { "/api/opds/s.garbage": response("<html>hello</html>") };
+  await assert.rejects(() => module.searchResults("garbage", 1), /malformed/);
+  const afterProbeFailure = await loadModule("modules/unglueit/index.js", {
+    setTimeout: (callback) => { callback(); return 0; },
+    fetchv2: async (url) => {
+      if (url.includes("/download_ebook/9001/")) return response("", 500);
+      if (url.includes("/download_ebook/")) return response("", 302, { location: "https://files.unglue.it/x.epub" });
+      return response(fixtures.feed);
+    },
+  });
+  const survivors = await afterProbeFailure.searchResults("fixture", 1);
+  assert.equal(survivors.items.some((item) => item.id === "1001"), false, "an unprobeable file is hidden, not guessed");
+  assert.ok(survivors.items.length > 0);
+});

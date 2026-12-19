@@ -1,0 +1,62 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "90001",
+        "href": "https://www.gutenberg.org/ebooks/90001",
+        "url": "https://www.gutenberg.org/ebooks/90001",
+        "title": "The Fixture Chronicles",
+        "image": "https://www.gutenberg.org/cache/epub/90001/pg90001.cover.small.jpg",
+        "author": "Ada Example",
+        "genres": [],
+        "status": "Completed"
+      },
+      {
+        "id": "90002",
+        "href": "https://www.gutenberg.org/ebooks/90002",
+        "url": "https://www.gutenberg.org/ebooks/90002",
+        "title": "Second Fixture Tale (French)",
+        "image": "https://www.gutenberg.org/cache/epub/90002/pg90002.cover.small.jpg",
+        "author": "B. Sample",
+        "genres": [],
+        "status": "Completed"
+      }
+    ],
+    "hasMore": true
+  },
+  "details": {
+    "id": "90001",
+    "href": "https://www.gutenberg.org/ebooks/90001",
+    "url": "https://www.gutenberg.org/ebooks/90001",
+    "title": "The Fixture Chronicles",
+    "description": "A made-up summary for the fixture book.",
+    "image": "https://www.gutenberg.org/cache/epub/90001/pg90001.cover.medium.jpg",
+    "author": "Example, Ada",
+    "authors": [
+      "Example, Ada"
+    ],
+    "genres": [
+      "Fixture stories -- Fiction",
+      "Invented detectives"
+    ],
+    "status": "Completed",
+    "language": "en",
+    "rights": "Public domain in the USA."
+  },
+  "resources": [
+    {
+      "format": "epub",
+      "url": "https://www.gutenberg.org/cache/epub/90001/pg90001-images-3.epub",
+      "fileName": "pg90001-images-3.epub",
+      "size": 2000,
+      "label": "EPUB3 with images"
+    },
+    {
+      "format": "epub",
+      "url": "https://www.gutenberg.org/cache/epub/90001/pg90001.epub",
+      "fileName": "pg90001.epub",
+      "size": 1000,
+      "label": "EPUB without images"
+    }
+  ]
+}

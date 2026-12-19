@@ -1,0 +1,48 @@
+{
+  "allowedHosts": [
+    "en.wikisource.org",
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+    "website": "https://en.wikisource.org"
+  },
+  "baseURL": "https://en.wikisource.org",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/wikisource/index.js",
+    "sha256": "6d40733339211ccb57280275a87e6fdac30d4bff5e340d416d8e02fa400b5e6c"
+  },
+  "familyID": "wikisource",
+  "icon": {
+    "path": "modules/wikisource/icon.png",
+    "sha256": "295e85d82dde062d8255a4d2fbe78099d1b16083ebc6abdabf4f153c1b4f62e8"
+  },
+  "id": "wikisource",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Wikisource",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://en.wikisource.org",
+  "version": "0.1.0"
+}

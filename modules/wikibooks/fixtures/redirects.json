@@ -1,0 +1,18 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "redirects": [
+      {
+        "from": "Fixture Python/old name",
+        "to": "Fixture Python/New name"
+      }
+    ],
+    "pages": [
+      {
+        "pageid": 209,
+        "ns": 0,
+        "title": "Fixture Python/New name"
+      }
+    ]
+  }
+}

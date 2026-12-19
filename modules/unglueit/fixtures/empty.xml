@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns:dcterms="http://purl.org/dc/terms/"
+      xmlns:opds="http://opds-spec.org/"
+      xmlns="http://www.w3.org/2005/Atom"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:schema="http://schema.org/">
+      <title>
+ Unglue.it Free eBooks - sorted by popular
+</title><id>
+ https://unglue.it/api/opds/all/?order_by=popular
+</id><updated>
+ 2026-12-19T12:40:18.430886+00:00
+</updated><author>
+ <name>
+  unglue.it
+ </name>
+ <uri>
+  https://unglue.it
+ </uri>
+</author><link href="https://unglue.it/api/opds/all/?order_by=popular" rel="start" title="First 10" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+</feed>

@@ -1,0 +1,54 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 21,
+    "ns": 0,
+    "title": "Fixture Voyage/Chapter 1",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Proofread texts"
+     }
+    ]
+   },
+   {
+    "pageid": 22,
+    "ns": 0,
+    "title": "Fixture Voyage/Chapter 10"
+   },
+   {
+    "pageid": 23,
+    "ns": 0,
+    "title": "Fixture Voyage/Chapter 2"
+   },
+   {
+    "pageid": 24,
+    "ns": 0,
+    "title": "Fixture Voyage/Preface"
+   },
+   {
+    "pageid": 25,
+    "ns": 0,
+    "title": "Fixture Voyage/Volume 1"
+   },
+   {
+    "pageid": 26,
+    "ns": 0,
+    "title": "Fixture Voyage/Volume 1/Chapter 3"
+   },
+   {
+    "pageid": 27,
+    "ns": 0,
+    "title": "Fixture Voyage/Interlude",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Erotica"
+     }
+    ]
+   }
+  ]
+ }
+}

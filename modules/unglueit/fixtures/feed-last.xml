@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns:dcterms="http://purl.org/dc/terms/"
+      xmlns:opds="http://opds-spec.org/"
+      xmlns="http://www.w3.org/2005/Atom"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:schema="http://schema.org/">
+      <title>
+ Unglue.it Free eBooks - sorted by popular
+</title><id>
+ https://unglue.it/api/opds/all/?order_by=popular
+</id><updated>
+ 2026-12-19T12:40:18.430886+00:00
+</updated><author>
+ <name>
+  unglue.it
+ </name>
+ <uri>
+  https://unglue.it
+ </uri>
+</author><link href="https://unglue.it/api/opds/all/?order_by=popular" rel="start" title="First 10" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+<entry>
+ <title>
+  Fixture Epub Book
+ </title>
+ <id>
+  https://unglue.it/api/id/work/1001/
+ </id>
+ <updated>
+  2020-06-20T16:40:44
+ </updated>
+ <link dcterms:rights="CC BY" href="https://unglue.it/download_ebook/9001/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
+ <link href="https://files.unglue.it/c1001.jpg" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://files.unglue.it/c1001-large.jpg" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<dcterms:issued>
+  2009-Octo
+ </dcterms:issued>
+ <author>
+  <name>
+   Ada Fixture
+  </name>
+ </author>
+ <dcterms:publisher>
+  Fixture Press
+ </dcterms:publisher>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  &lt;p&gt;Ruth&amp;rsquo;s fixture &amp;amp; friends.&lt;/p&gt;
+ </content>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Classic Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classic%20Literature/?order_by=popular&amp;page=0" rel="related" title="Classic Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+</entry>
+</feed>

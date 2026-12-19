@@ -1,0 +1,11 @@
+{
+ "9001": "https://files.unglue.it/ebf/fixture1.epub",
+ "9002": "https://library.oapen.org/bitstream/handle/fixture2.pdf",
+ "9003": "https://files.unglue.it/ebf/fixture3.epub",
+ "9005": "https://archive.org/download/fixture5/fixture5.pdf",
+ "9006": "https://github.com/example/fixture/releases/download/v1/fixture6.epub",
+ "9007": "https://files.unglue.it/ebf/fixture7.pdf",
+ "9008": "https://publisher.example.org/fixture8.epub",
+ "9009": "https://files.unglue.it/ebf/fixture9.epub",
+ "9010": "https://archive.org/download/dark-fixture/dark.pdf"
+}

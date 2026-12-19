@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T00:46:34Z",
+  "generatedAt": "2026-12-19T13:53:08Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1337,6 +1337,139 @@
       "releaseTrack": "beta",
       "status": "active",
       "version": "0.1.1"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "publication",
+      "familyID": "gutenberg",
+      "icon": {
+        "path": "modules/gutenberg/icon.png",
+        "sha256": "77d42f301c4249dbbc126510a2bbf67c40d49b14475b8b7126e11f6796c1faea"
+      },
+      "id": "gutenberg",
+      "language": "multi",
+      "manifest": {
+        "path": "modules/gutenberg/manifest.json",
+        "sha256": "96b9a8de9cd9384bd2c0558b7f72235a8d7191460c68ab24a8487a2f6f66b38d"
+      },
+      "name": "Project Gutenberg",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "wikisource",
+      "icon": {
+        "path": "modules/wikisource/icon.png",
+        "sha256": "295e85d82dde062d8255a4d2fbe78099d1b16083ebc6abdabf4f153c1b4f62e8"
+      },
+      "id": "wikisource",
+      "language": "en",
+      "manifest": {
+        "path": "modules/wikisource/manifest.json",
+        "sha256": "e5f13e512d202d146ce10034b7b0164a031ccecae80d02045c59bf5173f5af36"
+      },
+      "name": "Wikisource",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "publication",
+      "familyID": "unglueit",
+      "icon": {
+        "path": "modules/unglueit/icon.png",
+        "sha256": "976a3ab79513f572cdf6f43b968f25f487b4ca7df11adb4b7ac2c0f2e76b0959"
+      },
+      "id": "unglueit",
+      "language": "multi",
+      "manifest": {
+        "path": "modules/unglueit/manifest.json",
+        "sha256": "a7493c8abe828a1082a42d2c39e0bf5a28632f72bdb3df934ddc046901b4ffa8"
+      },
+      "name": "Unglue.it",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "id": "anarchist-library",
+      "familyID": "anarchist-library",
+      "name": "The Anarchist Library",
+      "version": "0.1.0",
+      "language": "multi",
+      "contentType": "publication",
+      "contentRating": "unknown",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/anarchist-library/manifest.json",
+        "sha256": "396e4c052f41e8c60b56e4f701b43cdb919abedd301f1509d8db578d747be065"
+      },
+      "icon": {
+        "path": "modules/anarchist-library/icon.png",
+        "sha256": "308322c449e1eb63d6765ec839479338da5adca3b71dcbc13e2807b333858814"
+      }
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "wikibooks",
+      "icon": {
+        "path": "modules/wikibooks/icon.png",
+        "sha256": "b2e42cad03c4dbbc43c6a043db3d7333edd4cf6c3fc43d983a5b890aca4dfcc1"
+      },
+      "id": "wikibooks",
+      "language": "en",
+      "manifest": {
+        "path": "modules/wikibooks/manifest.json",
+        "sha256": "94b47eabfd4d381a88800f5290ef5d61519e5377a2102db518044f3b7f1e3cae"
+      },
+      "name": "Wikibooks",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "safe",
+      "contentType": "publication",
+      "familyID": "ccel",
+      "icon": {
+        "path": "modules/ccel/icon.png",
+        "sha256": "0816d37127e758f658eaf2ba1a6f9a626ae578c2565cc8bc8ccbb56a75a917dd"
+      },
+      "id": "ccel",
+      "language": "multi",
+      "manifest": {
+        "path": "modules/ccel/manifest.json",
+        "sha256": "4cb258a9f05b7fc901af453da8664a051c30f3bc09876ae74c1501b786e0f697"
+      },
+      "name": "Christian Classics Ethereal Library",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "publication",
+      "familyID": "internet-archive-magazines",
+      "icon": {
+        "path": "modules/internet-archive-magazines/icon.png",
+        "sha256": "8c5ddb7fba27a8d7b46a727f41e8c7bb14cbb6542a1bca8b35660c6caadff3a9"
+      },
+      "id": "internet-archive-magazines",
+      "language": "multi",
+      "manifest": {
+        "path": "modules/internet-archive-magazines/manifest.json",
+        "sha256": "d8a1ab1bf565bd99aa5edec1cded735e9f039f003089fdeb1285521deda553e8"
+      },
+      "name": "Internet Archive Magazines",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
     }
   ],
   "repository": {

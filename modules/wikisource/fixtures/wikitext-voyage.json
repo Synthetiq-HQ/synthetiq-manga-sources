@@ -1,0 +1,21 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 1,
+    "ns": 0,
+    "title": "Fixture Voyage",
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title      = Fixture Voyage\n | author     = [[Author:A. Writer|A. Writer]]\n | translator =\n | section    =\n | year       = 1901\n | illustrator = [[Author:B. Painter|B. Painter]]\n | notes      = An invented sea story used for tests. {{media|key=y}}\n}}\n{{AuxTOC|title=Contents|\n*[[/Preface|Preface]]\n*[[/Chapter 1|Chapter I]]\n*[[/Chapter 2|Chapter II]]\n*[[/Volume 1/Chapter 3|Chapter III]]\n*[[Other Work/Chapter 1|An unrelated link]]\n*[[Fixture Voyage/Missing Page|Not a real page]]\n}}\n"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

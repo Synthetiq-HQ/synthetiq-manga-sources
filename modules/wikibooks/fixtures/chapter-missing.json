@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "missingtitle",
+    "info": "The page you specified doesn't exist.",
+    "*": "x"
+  }
+}
