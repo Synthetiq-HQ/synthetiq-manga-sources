@@ -1,0 +1,12 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "categorymembers": [
+      {
+        "ns": 0,
+        "title": "Fixture Python",
+        "type": "page"
+      }
+    ]
+  }
+}

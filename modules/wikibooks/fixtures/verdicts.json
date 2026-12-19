@@ -1,0 +1,83 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "normalized": [],
+    "pages": [
+      {
+        "pageid": 101,
+        "ns": 0,
+        "title": "Fixture Python",
+        "fullurl": "https://en.wikibooks.org/wiki/Fixture_Python",
+        "thumbnail": {
+          "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Fixture.svg/330px-Fixture.svg.png?utm_source=en.wikibooks.org&utm_campaign=api",
+          "width": 330,
+          "height": 330
+        },
+        "categories": [
+          {
+            "ns": 14,
+            "title": "Category:Book:Fixture Python"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Fixture studies"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Fixture studies/all books"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Examples/all books"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Books by completion status/all books"
+          }
+        ]
+      },
+      {
+        "pageid": 102,
+        "ns": 0,
+        "title": "Fixture Sexual Studies",
+        "categories": [
+          {
+            "ns": 14,
+            "title": "Category:Book:Fixture Sexual Studies"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Fixture studies"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Fixture studies/all books"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Subject:Examples/all books"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Books by completion status/all books"
+          }
+        ]
+      },
+      {
+        "pageid": 103,
+        "ns": 110,
+        "title": "Wikijunior:Fixture Animals",
+        "categories": [
+          {
+            "ns": 14,
+            "title": "Category:Book:Wikijunior:Fixture Animals"
+          },
+          {
+            "ns": 14,
+            "title": "Category:Featured books"
+          }
+        ]
+      }
+    ]
+  }
+}

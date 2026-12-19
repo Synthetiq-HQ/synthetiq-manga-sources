@@ -1,0 +1,52 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "allpages": [
+      {
+        "pageid": 200,
+        "ns": 0,
+        "title": "Fixture Python/Appendix"
+      },
+      {
+        "pageid": 201,
+        "ns": 0,
+        "title": "Fixture Python/Basics"
+      },
+      {
+        "pageid": 202,
+        "ns": 0,
+        "title": "Fixture Python/Basics/Numbers"
+      },
+      {
+        "pageid": 203,
+        "ns": 0,
+        "title": "Fixture Python/Basics/Strings"
+      },
+      {
+        "pageid": 204,
+        "ns": 0,
+        "title": "Fixture Python/Lists & Tuples"
+      },
+      {
+        "pageid": 205,
+        "ns": 0,
+        "title": "Fixture Python/New name"
+      },
+      {
+        "pageid": 206,
+        "ns": 0,
+        "title": "Fixture Python/Nude Gallery"
+      },
+      {
+        "pageid": 207,
+        "ns": 0,
+        "title": "Fixture Python/Print version"
+      },
+      {
+        "pageid": 208,
+        "ns": 0,
+        "title": "Fixture Python/Print version/Part 1"
+      }
+    ]
+  }
+}

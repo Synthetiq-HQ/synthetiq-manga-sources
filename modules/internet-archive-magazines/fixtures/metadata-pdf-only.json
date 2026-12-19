@@ -1,0 +1,34 @@
+{
+  "created": 1,
+  "d1": "ia0.us.archive.org",
+  "dir": "/0/items/open-magazine-2",
+  "files": [
+    {
+      "name": "Rack Mag.pdf",
+      "source": "original",
+      "format": "Image Container PDF",
+      "size": "3000000"
+    },
+    {
+      "name": "Rack Mag_text.pdf",
+      "source": "derivative",
+      "format": "Text PDF",
+      "size": "3500000"
+    }
+  ],
+  "metadata": {
+    "identifier": "open-magazine-2",
+    "mediatype": "texts",
+    "title": "Fixture Computer Magazine Issue 1",
+    "description": "<p>An issue about <b>home computers</b>.</p>",
+    "subject": [
+      "magazine",
+      "computers"
+    ],
+    "creator": "Fixture Press",
+    "date": "1984-03",
+    "collection": [
+      "magazine_rack"
+    ]
+  }
+}

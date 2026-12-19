@@ -1,0 +1,56 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "sroffset": 40,
+  "continue": "-||"
+ },
+ "query": {
+  "searchinfo": {
+   "totalhits": 12
+  },
+  "search": [
+   {
+    "ns": 0,
+    "title": "Fixture Voyage/Chapter 2",
+    "pageid": 12,
+    "size": 400
+   },
+   {
+    "ns": 0,
+    "title": "Fixture Versions",
+    "pageid": 3,
+    "size": 120
+   },
+   {
+    "ns": 0,
+    "title": "Fixture Garden",
+    "pageid": 4,
+    "size": 120
+   },
+   {
+    "ns": 0,
+    "title": "Erotic Fixture Tales/Part 1",
+    "pageid": 15,
+    "size": 120
+   },
+   {
+    "ns": 0,
+    "title": "Fixture Encyclopaedia/Aa",
+    "pageid": 16,
+    "size": 120
+   },
+   {
+    "ns": 0,
+    "title": "Fixture Manual",
+    "pageid": 7,
+    "size": 120
+   },
+   {
+    "ns": 0,
+    "title": "Fixture Poem (1850)",
+    "pageid": 2,
+    "size": 120
+   }
+  ]
+ }
+}

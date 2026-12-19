@@ -1,0 +1,49 @@
+{
+  "allowedHosts": [
+    "gutenberg.org",
+    "www.gutenberg.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://www.gutenberg.org/policy/permission.html",
+    "licenseName": "Project Gutenberg ebooks (public domain in the USA)",
+    "website": "https://www.gutenberg.org"
+  },
+  "baseURL": "https://www.gutenberg.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "resources",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "publication",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/gutenberg/index.js",
+    "sha256": "0e8c0efd250d4aff73f5b2ec0c018f54a0ce248bde7d16bc18eed9b675ec34e6"
+  },
+  "familyID": "gutenberg",
+  "icon": {
+    "path": "modules/gutenberg/icon.png",
+    "sha256": "77d42f301c4249dbbc126510a2bbf67c40d49b14475b8b7126e11f6796c1faea"
+  },
+  "id": "gutenberg",
+  "language": "multi",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 131072,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Project Gutenberg",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/gutenberg",
+  "version": "0.1.0"
+}

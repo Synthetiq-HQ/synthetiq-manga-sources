@@ -1,0 +1,18 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "pageid": 301,
+        "ns": 0,
+        "title": "Fixture Other Book",
+        "categories": [
+          {
+            "ns": 14,
+            "title": "Category:Some other category"
+          }
+        ]
+      }
+    ]
+  }
+}

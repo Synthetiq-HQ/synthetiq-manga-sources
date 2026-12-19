@@ -1,0 +1,6 @@
+{
+ "error": {
+  "code": "ratelimited",
+  "info": "too fast"
+ }
+}

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://theanarchistlibrary.org/opds/search?query=fixture&amp;page=1</id>
+  <link rel="self" href="https://theanarchistlibrary.org/opds/search?query=fixture&amp;page=1" type="application/atom+xml;profile=opds-catalog;kind=acquisition" title="Search results"/>
+  <link rel="next" href="https://theanarchistlibrary.org/opds/search?query=fixture&amp;page=2" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <title>Search results</title>
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">25</opensearch:totalResults>
+  <opensearch:startIndex xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">1</opensearch:startIndex>
+  <opensearch:itemsPerPage xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">10</opensearch:itemsPerPage>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/fixture-author-mutual-aid</id>
+    <title>Mutual Aid</title>
+    <updated>2019-08-12T20:29:11+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author>
+      <name>Fixture Author</name>
+      <uri>https://theanarchistlibrary.org/category/author/fixture-author</uri>
+    </author>
+    <summary>A Factor of Evolution</summary>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml"><div>Fixture source line &amp; notes.</div></div>
+    </content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/fixture-author-mutual-aid.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/two-authors-joint-essay</id>
+    <title>Joint Essay</title>
+    <updated>2020-01-01T00:00:00+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">de</dc:language>
+    <author><name>First Author</name></author>
+    <author><name>Second Author</name></author>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><div>x</div></div></content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/two-authors-joint-essay.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/someone-explicit-pornography-stories</id>
+    <title>Pornography Stories</title>
+    <updated>2020-01-02T00:00:00+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author><name>Someone</name></author>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/someone-explicit-pornography-stories.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/someone-quiet-essay</id>
+    <title>Quiet Essay</title>
+    <updated>2020-01-03T00:00:00+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author><name>Someone</name></author>
+    <summary>Erotic fiction collected from the archive</summary>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/someone-quiet-essay.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://elsewhere.example/library/not-ours</id>
+    <title>Foreign Entry</title>
+    <link rel="http://opds-spec.org/acquisition" href="https://elsewhere.example/library/not-ours.epub" type="application/epub+zip"/>
+  </entry>
+</feed>

@@ -1,0 +1,55 @@
+{
+  "allowedHosts": [
+    "unglue.it",
+    "files.unglue.it",
+    "archive.org",
+    "*.archive.org",
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://unglue.it/api/help",
+    "licenseName": "Per-title Creative Commons / public domain licences",
+    "licenseURL": null,
+    "website": "https://unglue.it"
+  },
+  "baseURL": "https://unglue.it",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "resources",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "publication",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/unglueit/index.js",
+    "sha256": "7c93bc83da7491eaa1d2714ddc55ab4226a9efb4e54cb2cb5a8d10b3adcdd9ad"
+  },
+  "familyID": "unglueit",
+  "icon": {
+    "path": "modules/unglueit/icon.png",
+    "sha256": "976a3ab79513f572cdf6f43b968f25f487b4ca7df11adb4b7ac2c0f2e76b0959"
+  },
+  "id": "unglueit",
+  "language": "multi",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Unglue.it",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/unglueit",
+  "version": "0.1.0"
+}

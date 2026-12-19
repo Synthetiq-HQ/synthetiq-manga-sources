@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:relevance="http://a9.com/-/opensearch/extensions/relevance/1.0/">
+<id>http://www.gutenberg.org/ebooks/search.opds/?query=fixture</id>
+<updated>2026-12-19T12:00:00Z</updated>
+<title>Books: fixture</title>
+<link rel="self" title="This Page" type="application/atom+xml;profile=opds-catalog" href="/ebooks/search.opds/?query=fixture"/>
+<entry>
+<updated>2026-12-19T12:00:00Z</updated>
+<id>https://www.gutenberg.org/ebooks.opds/</id>
+<title>No records found.</title>
+<link type="application/atom+xml;profile=opds-catalog" rel="subsection" href="/ebooks.opds/"/>
+</entry>
+</feed>

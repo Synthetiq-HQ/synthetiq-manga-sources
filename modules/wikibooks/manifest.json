@@ -1,0 +1,47 @@
+{
+  "allowedHosts": [
+    "en.wikibooks.org",
+    "upload.wikimedia.org",
+    "thumb.wikimedia.org"
+  ],
+  "attribution": {
+    "author": "Wikibooks contributors (CC BY-SA 4.0)",
+    "website": "https://en.wikibooks.org"
+  },
+  "baseURL": "https://en.wikibooks.org",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/wikibooks/index.js",
+    "sha256": "934cc73b9c47285096899d42ebfc5e533dbdc901cbf8b1484a827d97a919ac3d"
+  },
+  "familyID": "wikibooks",
+  "icon": {
+    "path": "modules/wikibooks/icon.png",
+    "sha256": "b2e42cad03c4dbbc43c6a043db3d7333edd4cf6c3fc43d983a5b890aca4dfcc1"
+  },
+  "id": "wikibooks",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Wikibooks",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://en.wikibooks.org",
+  "version": "0.1.0"
+}

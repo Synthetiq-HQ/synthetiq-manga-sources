@@ -1,0 +1,18 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "pageid": 105,
+        "ns": 0,
+        "title": "Fixture Orphan",
+        "categories": [
+          {
+            "ns": 14,
+            "title": "Category:Some other category"
+          }
+        ]
+      }
+    ]
+  }
+}

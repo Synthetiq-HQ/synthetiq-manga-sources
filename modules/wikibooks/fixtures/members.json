@@ -1,0 +1,26 @@
+{
+  "batchcomplete": true,
+  "continue": {
+    "cmcontinue": "page|FIXTURE|103",
+    "continue": "-||"
+  },
+  "query": {
+    "categorymembers": [
+      {
+        "ns": 0,
+        "title": "Fixture Python",
+        "type": "page"
+      },
+      {
+        "ns": 110,
+        "title": "Wikijunior:Fixture Animals",
+        "type": "page"
+      },
+      {
+        "ns": 0,
+        "title": "Fixture Sexual Studies",
+        "type": "page"
+      }
+    ]
+  }
+}

@@ -1,0 +1,248 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 1,
+    "ns": 0,
+    "title": "Fixture Voyage",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:1901 works"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Adventure novels"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Novels"
+     },
+     {
+      "ns": 14,
+      "title": "Category:PD-old"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Proofread texts"
+     }
+    ],
+    "thumbnail": {
+     "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Fixture_cover.jpg/320px-Fixture_cover.jpg",
+     "width": 214,
+     "height": 320
+    },
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "contentformat": "text/x-wiki",
+        "content": "{{header\n | title      = Fixture Voyage\n | author     = [[Author:A. Writer|A. Writer]]\n | translator =\n | section    =\n | year       = 1901\n | illustrator = [[Author:B. Painter|B. Painter]]\n | notes      = An invented sea story used for tests. {{media|key=y}}\n}}\n{{AuxTOC|title=Contents|\n*[[/Preface|Preface]]\n*[[/Chapter 1|Chapter I]]\n*[[/Chapter 2|Chapter II]]\n*[[/Volume 1/Chapter 3|Chapter III]]\n*[[Other Work/Chapter 1|An unrelated link]]\n*[[Fixture Voyage/Missing Page|Not a real page]]\n}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 2,
+    "ns": 0,
+    "title": "Fixture Poem (1850)",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:1850 works"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Poetry"
+     },
+     {
+      "ns": 14,
+      "title": "Category:PD-old"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Fixture Poem\n | author = A. Writer\n | year = 1850\n | notes =\n}}\n<pages index=\"Fixture.djvu\" from=1 to=1 />"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 3,
+    "ns": 0,
+    "title": "Fixture Versions",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Versions pages"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{disambiguation}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 4,
+    "ns": 0,
+    "title": "Fixture Garden",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:1890 works"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Erotica"
+     },
+     {
+      "ns": 14,
+      "title": "Category:PD-old"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Fixture Garden\n | author = C. Author\n}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 5,
+    "ns": 0,
+    "title": "Erotic Fixture Tales",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:1895 works"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Short stories"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Erotic Fixture Tales\n | author = C. Author\n}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 6,
+    "ns": 0,
+    "title": "Fixture Encyclopaedia",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Encyclopedias"
+     },
+     {
+      "ns": 14,
+      "title": "Category:1920 works"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Fixture Encyclopaedia\n}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 7,
+    "ns": 0,
+    "title": "Fixture Manual",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Sex manuals"
+     },
+     {
+      "ns": 14,
+      "title": "Category:1900 works"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Fixture Manual\n}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 8,
+    "ns": 0,
+    "title": "Fixture Voyage Extended",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:1902 works"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Novels"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Fixture Voyage Extended\n | author = A. Writer\n}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 9,
+    "ns": 0,
+    "title": "Fixture Hugefolio",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:1900 works"
+     }
+    ],
+    "revisions": [
+     {
+      "slots": {
+       "main": {
+        "content": "{{header\n | title = Fixture Hugefolio\n}}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 0,
+    "ns": 0,
+    "title": "Fixture Missing",
+    "missing": true
+   }
+  ]
+ }
+}

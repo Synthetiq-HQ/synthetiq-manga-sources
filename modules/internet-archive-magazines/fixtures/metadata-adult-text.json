@@ -1,0 +1,79 @@
+{
+  "created": 1,
+  "d1": "ia0.us.archive.org",
+  "dir": "/0/items/erotic-fixture",
+  "files": [
+    {
+      "name": "Fixture Mag 1.pdf",
+      "source": "original",
+      "format": "Text PDF",
+      "size": "5242880"
+    },
+    {
+      "name": "Fixture Mag 1.epub",
+      "source": "derivative",
+      "format": "EPUB",
+      "size": "2097152"
+    },
+    {
+      "name": "Fixture Mag 1_text.pdf",
+      "source": "derivative",
+      "format": "Additional Text PDF",
+      "size": "4096"
+    },
+    {
+      "name": "Private Copy.pdf",
+      "source": "derivative",
+      "format": "Text PDF",
+      "size": "5000",
+      "private": "true"
+    },
+    {
+      "name": "tiny.pdf",
+      "source": "derivative",
+      "format": "Text PDF",
+      "size": "12"
+    },
+    {
+      "name": "old.pdf",
+      "source": "derivative",
+      "format": "PDF",
+      "size": "5000",
+      "old_version": "true"
+    },
+    {
+      "name": "Fixture Mag 1_jp2.zip",
+      "source": "derivative",
+      "format": "Single Page Processed JP2 ZIP",
+      "size": "99999"
+    },
+    {
+      "name": "sub/dir.pdf",
+      "source": "derivative",
+      "format": "PDF",
+      "size": "5000"
+    },
+    {
+      "name": "Fixture Mag 1_meta.xml",
+      "source": "derivative",
+      "format": "Metadata",
+      "size": "2000"
+    }
+  ],
+  "metadata": {
+    "identifier": "erotic-fixture",
+    "mediatype": "texts",
+    "title": "Fixture Computer Magazine Issue 1",
+    "description": "<p>An issue about <b>home computers</b>.</p>",
+    "subject": [
+      "Erotic fiction"
+    ],
+    "creator": "Fixture Press",
+    "date": "1984-03",
+    "collection": [
+      "byte-magazine",
+      "computermagazines",
+      "magazine_rack"
+    ]
+  }
+}
