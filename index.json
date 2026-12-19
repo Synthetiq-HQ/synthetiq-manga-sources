@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T13:53:08Z",
+  "generatedAt": "2026-12-19T18:31:11Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1467,6 +1467,159 @@
         "sha256": "d8a1ab1bf565bd99aa5edec1cded735e9f039f003089fdeb1285521deda553e8"
       },
       "name": "Internet Archive Magazines",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "audio",
+      "familyID": "fulllengthaudiobooks",
+      "icon": {
+        "path": "modules/fulllengthaudiobooks/icon.png",
+        "sha256": "c7141c4214023eed6d714a2431ec1f8fe38c8b8e9d97e461b0dce71a4f297a6d"
+      },
+      "id": "fulllengthaudiobooks",
+      "language": "en",
+      "manifest": {
+        "path": "modules/fulllengthaudiobooks/manifest.json",
+        "sha256": "c367e07547c8d4266116f69641a01ad6293888ad0a0681bd4d37bc25b810ea07"
+      },
+      "name": "Full Length Audiobooks",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0",
+      "sortPriority": 101
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "audio",
+      "familyID": "bookaudiobooks",
+      "icon": {
+        "path": "modules/bookaudiobooks/icon.png",
+        "sha256": "0cec5b9e3c56405666e9210aa0ce6effe60c19ee1630e9b4c997b7fa3846ee4a"
+      },
+      "id": "bookaudiobooks",
+      "language": "en",
+      "manifest": {
+        "path": "modules/bookaudiobooks/manifest.json",
+        "sha256": "21f331e9638113a024d620636c4be5eb60071fb60b2834a28eda4284de887205"
+      },
+      "name": "BookAudiobooks",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "safe",
+      "contentType": "audio",
+      "familyID": "freeclassicaudiobooks",
+      "icon": {
+        "path": "modules/freeclassicaudiobooks/icon.png",
+        "sha256": "1d9e24df0cf8c8d2342fe21ffa92b62e8a63d4da65bdea34541e55ff5777fe87"
+      },
+      "id": "freeclassicaudiobooks",
+      "language": "en",
+      "manifest": {
+        "path": "modules/freeclassicaudiobooks/manifest.json",
+        "sha256": "9872c601e467a24023a1919184f8a2cf0ac361e048fba19330826f6825fe56b6"
+      },
+      "name": "Free Classic AudioBooks",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "novelcool",
+      "icon": {
+        "path": "modules/novelcool/icon.png",
+        "sha256": "46593db8536e4308d0e48f2a27d957394ec8198e9c665f2f2596e5143e1f637d"
+      },
+      "id": "novelcool",
+      "language": "en",
+      "manifest": {
+        "path": "modules/novelcool/manifest.json",
+        "sha256": "b3e2d7c6fbbce22c066b0534538904f1c485be9e02571f6d0cbf105ba89376a0"
+      },
+      "name": "NovelCool",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "id": "readnovelfull",
+      "familyID": "readnovelfull",
+      "name": "ReadNovelFull",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "text",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/readnovelfull/manifest.json",
+        "sha256": "4424ac449ac7ae13fbd093c835c0d85f0b69c754af245cae51f418fbf37f05ea"
+      },
+      "icon": {
+        "path": "modules/readnovelfull/icon.png",
+        "sha256": "533bff389a2692afc7e8735e39f5d350e1efcb5ba23770befc0c48f2b02205ab"
+      }
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "scp-wiki",
+      "icon": {
+        "path": "modules/scp-wiki/icon.png",
+        "sha256": "bb429b907ca457be0553b7356be9cd2626180b66d30843b0655edbe4aee7b749"
+      },
+      "id": "scp-wiki",
+      "language": "en",
+      "manifest": {
+        "path": "modules/scp-wiki/manifest.json",
+        "sha256": "14457b3ad81842a2527c398900d5b210197a1997d4ae6be6ae6d0327770f9cac"
+      },
+      "name": "SCP Foundation",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "id": "webtoons",
+      "familyID": "webtoons",
+      "name": "WEBTOON",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/webtoons/manifest.json",
+        "sha256": "ee5d5ca2cbc92ac0588f662d49038aebebb490476f61388d8bc320602c7592e0"
+      },
+      "icon": {
+        "path": "modules/webtoons/icon.png",
+        "sha256": "5d85d8294a8c88af9531b7a9c914fa71c3bc6b0a78ac3b879f0f665f9dff17c7"
+      }
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "mangahere",
+      "icon": {
+        "path": "modules/mangahere/icon.png",
+        "sha256": "1bded494cd6b2d71d1e7655bb6cc562793955ee5f2b64ce2045e13c846ebb2b3"
+      },
+      "id": "mangahere",
+      "language": "en",
+      "manifest": {
+        "path": "modules/mangahere/manifest.json",
+        "sha256": "91f4f06195b171c232eef84d44d4d1502133c60d036a2f91482835a30497a12d"
+      },
+      "name": "MangaHere",
       "releaseTrack": "beta",
       "status": "active",
       "version": "0.1.0"

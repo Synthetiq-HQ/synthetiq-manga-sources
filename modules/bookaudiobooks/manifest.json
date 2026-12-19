@@ -1,0 +1,50 @@
+{
+  "allowedHosts": [
+    "bookaudiobooks.com",
+    "*.bookaudiobooks.com",
+    "ipaudio6.com",
+    "*.ipaudio6.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://bookaudiobooks.com/",
+    "licenseName": "Source-provided public web audio; rights unverified",
+    "website": "https://bookaudiobooks.com/"
+  },
+  "baseURL": "https://bookaudiobooks.com",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "audio",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "audio",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/bookaudiobooks/index.js",
+    "sha256": "862060f3dea5ee26dd42c79b85bb3af7d94638d6493fbab309067a285bd10cd1"
+  },
+  "familyID": "bookaudiobooks",
+  "icon": {
+    "path": "modules/bookaudiobooks/icon.png",
+    "sha256": "0cec5b9e3c56405666e9210aa0ce6effe60c19ee1630e9b4c997b7fa3846ee4a"
+  },
+  "id": "bookaudiobooks",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 300,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.7.0",
+  "name": "BookAudiobooks",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/bookaudiobooks",
+  "version": "0.1.0"
+}

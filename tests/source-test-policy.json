@@ -1,6 +1,10 @@
 {
  "schemaVersion": 1,
  "modules": {
+  "novelcool": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChapters(html, id)", "chapter-item-list", "function isAllowed(title, genres, description)"]
+  },
   "books-owned-pi-qa-v1": {
    "chapterScope": "endpoint-scoped",
    "requiredCodeFragments": ["data.seriesId !== matches[0].seriesId", "options.language !== edition.language", "encoded(details.workID) + \"/editions/\" + encoded(edition.editionID)"]
@@ -126,6 +130,13 @@
     "sourcePath(id, \"series\")"
    ]
   },
+  "readnovelfull": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function chaptersFromHTML(html, slug)",
+    "directories.has(directory)"
+   ]
+  },
   "novelfire": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": [
@@ -225,11 +236,17 @@
   "librivox": {
    "chapterScope": "api"
   },
+  "bookaudiobooks": {
+   "chapterScope": "api"
+  },
   "goldenaudiobooks": {
    "chapterScope": "source-page-dom"
   },
   "hot-audiobooks": {
    "chapterScope": "source-page-dom"
+  },
+  "fulllengthaudiobooks": {
+   "chapterScope": "api"
   },
   "chikari": {
    "chapterScope": "api",
@@ -238,6 +255,9 @@
     "data.series_slug !== slug",
     "Number(data.number) !== number"
    ]
+  },
+  "freeclassicaudiobooks": {
+   "chapterScope": "source-page-dom"
   },
   "audioaz": {
    "chapterScope": "source-page-dom"
@@ -344,6 +364,24 @@
     "function parseChaptersHTML(html, seriesURLValue)",
     "const prefix = `/manga/${seriesSlug(seriesURLValue).toLowerCase()}/`;"
    ]
+  },
+  "mangahere": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURLValue)",
+    "const prefix = `/manga/${seriesSlug(seriesURLValue).toLowerCase()}/`;"
+   ]
+  },
+  "webtoons": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function episodeRefFor(ref, href, number)",
+    "chapter.titleNo === ref.titleNo"
+   ]
+  },
+  "scp-wiki": {
+   "chapterScope": "api",
+   "requiredCodeFragments": ["function loadSeriesChapters(number)", "crom:series-${number}"]
   }
  }
 }

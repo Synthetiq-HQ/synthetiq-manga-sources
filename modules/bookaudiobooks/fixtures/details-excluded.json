@@ -1,0 +1,69 @@
+{
+ "id": 580,
+ "date": "2019-06-18T16:07:07",
+ "date_gmt": "2019-06-18T16:07:07",
+ "modified": "2019-09-07T17:11:30",
+ "modified_gmt": "2019-09-07T17:11:30",
+ "slug": "the-night-circus-audiobook",
+ "status": "publish",
+ "type": "post",
+ "link": "https://bookaudiobooks.com/the-night-circus-audiobook/",
+ "title": {
+  "rendered": "Erin Morgenstern &#8211; The Night Circus Audiobook"
+ },
+ "content": {
+  "rendered": "<p style=\"text-align: center;\"><strong>Erin Morgenstern &#8211; The Night Circus Audiobook</strong></p>\n<figure style=\"width: 241px\" class=\"wp-caption aligncenter\"><img decoding=\"async\" id=\"imgBlkFront\" class=\"a-dynamic-image image-stretch-vertical frontImage lazyload\" data-src=\"https://bookaudiobooks.com/wp-content/uploads/2019/06/518f-dysfqL._SX322_BO1204203200.jpg\" alt=\"Erin Morgenstern - The Night Circus Audio Book Free\" width=\"241\" height=\"371\" data-a-dynamic-image=\"{&quot;https://images-na.ssl-images-amazon.com/images/I/518f-dysfqL._SY344_BO1,204,203,200_.jpg&quot;:[225,346],&quot;https://bookaudiobooks.com/wp-content/uploads/2019/06/518f-dysfqL._SX322_BO1204203200.jpg&quot;:[324,499]}\" src=\"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPg==\" style=\"--smush-placeholder-width: 241px; --smush-placeholder-aspect-ratio: 241/371;\" /><figcaption class=\"wp-caption-text\">The Night Circus Audiobook Online</figcaption></figure><audio class=\"wp-audio-shortcode\" id=\"audio-1992-1\" preload=\"none\" style=\"width: 100%;\" controls=\"controls\"><source type=\"audio/mpeg\" src=\"https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/01.mp3?_=1\" /><a href=\"https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/01.mp3\">https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/01.mp3</a></audio>\n<audio class=\"wp-audio-shortcode\" id=\"audio-1992-2\" preload=\"none\" style=\"width: 100%;\" controls=\"controls\"><source type=\"audio/mpeg\" src=\"https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/02.mp3?_=2\" /><a href=\"https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/02.mp3\">https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/02.mp3</a></audio>\n<audio class=\"wp-audio-shortcode\" id=\"audio-1992-3\" preload=\"none\" style=\"width: 100%;\" controls=\"controls\"><source type=\"audio/mpeg\" src=\"https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/03.mp3?_=3\" /><a href=\"https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/03.mp3\">https://ipaudio6.com/wp-content/uploads/BOOKAUDIO/Night%20Circus/03.mp3</a></audio>\n<span class=\"collapseomatic \" id=\"id6b26be72b8098\"  tabindex=\"0\" title=\"text\"    >text</span><div id=\"target-id6b26be72b8098\" class=\"collapseomatic_content \">\n<p>The Evening Circus begins in 1873 as Prospero the Enchanter finds out that he has a little girl to be left in his treatment; a child with a special magical ability. It is this capability that causes a mystical meeting and the beginning of a video game. As the years go by, Prospero meticulously educates his daughter Celia in the art of illusion, while the man in the grey match, from the mysterious meeting, trains his trainee Marco. Both are bound with each other to play an unknown game with unknown regulations till a winner is judged. The Evening Circus ends up being the sector for this video game, as well as the steps made by Celia and Marco impact everyone associated with the circus. As the years pass, the two start to fall in love, discovering it harder to maintain playing the game. An option has to be made, to finish the video game in any way expenses, or to succumb to enjoy and let the circus end.</p></div>",
+  "protected": false
+ },
+ "author": 1,
+ "featured_media": 1993,
+ "comment_status": "closed",
+ "ping_status": "closed",
+ "sticky": false,
+ "template": "",
+ "format": "standard",
+ "meta": {
+  "footnotes": ""
+ },
+ "categories": [
+  1
+ ],
+ "tags": [
+  410
+ ],
+ "class_list": [
+  "post-1992",
+  "post",
+  "type-post",
+  "status-publish",
+  "format-standard",
+  "has-post-thumbnail",
+  "hentry",
+  "category-uncategorized",
+  "tag-erin-morgenstern"
+ ],
+ "_embedded": {
+  "wp:featuredmedia": [
+   {
+    "id": 1993,
+    "source_url": "https://bookaudiobooks.com/wp-content/uploads/2019/06/518f-dysfqL._SX322_BO1204203200.jpg"
+   }
+  ],
+  "wp:term": [
+   [
+    {
+     "id": 1,
+     "name": "Audiobook",
+     "taxonomy": "category"
+    }
+   ],
+   [
+    {
+     "id": 410,
+     "name": "Erin Morgenstern",
+     "taxonomy": "post_tag"
+    }
+   ]
+  ]
+ }
+}

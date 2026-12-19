@@ -1,0 +1,33 @@
+{
+ "data": {
+  "pages": {
+   "edges": [
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-9010",
+      "wikidotInfo": {
+       "title": "SCP-9010",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 300,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Second Page Entry"
+       }
+      ]
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": null
+   }
+  }
+ }
+}

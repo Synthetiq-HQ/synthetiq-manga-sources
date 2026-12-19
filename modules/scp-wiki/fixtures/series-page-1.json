@@ -1,0 +1,91 @@
+{
+ "data": {
+  "pages": {
+   "edges": [
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-002",
+      "wikidotInfo": {
+       "title": "SCP-002",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 10,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "The Living Room"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-001",
+      "wikidotInfo": {
+       "title": "SCP-001",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 10,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Proposal"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-004",
+      "wikidotInfo": {
+       "title": "SCP-004",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1",
+        "sexual"
+       ],
+       "rating": 10,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Hidden"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/not-an-scp",
+      "wikidotInfo": {
+       "title": "Other",
+       "tags": [
+        "tale",
+        "crom:series-1"
+       ],
+       "rating": 10,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": []
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": true,
+    "endCursor": "S-CURSOR"
+   }
+  }
+ }
+}

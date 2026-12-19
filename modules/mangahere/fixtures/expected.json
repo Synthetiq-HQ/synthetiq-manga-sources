@@ -1,0 +1,108 @@
+{
+  "search": {
+    "items": [
+      {
+        "id": "https://www.mangahere.cc/manga/fixture_alpha",
+        "href": "https://www.mangahere.cc/manga/fixture_alpha",
+        "title": "Fixture Alpha",
+        "image": "https://fmcdn.mangahere.com/store/manga/1/cover.jpg?token=fixture&ttl=1&v=1"
+      },
+      {
+        "id": "https://www.mangahere.cc/manga/fixture_beta",
+        "href": "https://www.mangahere.cc/manga/fixture_beta",
+        "title": "Fixture & Beta",
+        "image": "https://fmcdn.mangahere.com/store/manga/2/cover.jpg?token=fixture&ttl=1&v=1"
+      }
+    ],
+    "hasMore": true
+  },
+  "directory": {
+    "items": [
+      {
+        "id": "https://www.mangahere.cc/manga/fixture_gamma",
+        "href": "https://www.mangahere.cc/manga/fixture_gamma",
+        "title": "Fixture Gamma",
+        "image": "https://fmcdn.mangahere.com/store/manga/3/cover.jpg?token=fixture&ttl=1&v=1"
+      }
+    ],
+    "hasMore": false
+  },
+  "details": {
+    "id": "https://www.mangahere.cc/manga/fixture_alpha",
+    "href": "https://www.mangahere.cc/manga/fixture_alpha",
+    "url": "https://www.mangahere.cc/manga/fixture_alpha",
+    "title": "Fixture Alpha",
+    "description": "A deterministic parser fixture for MangaHere with a longer summary.",
+    "image": "https://fmcdn.mangahere.com/store/manga/1/cover.jpg?token=fixture&ttl=1&v=1",
+    "authors": [
+      "Fixture Author"
+    ],
+    "author": "Fixture Author",
+    "genres": [
+      "Action",
+      "Drama"
+    ],
+    "status": "Ongoing"
+  },
+  "chapters": [
+    {
+      "id": "https://www.mangahere.cc/manga/fixture_alpha/v02/c003/1.html",
+      "href": "https://www.mangahere.cc/manga/fixture_alpha/v02/c003/1.html",
+      "url": "https://www.mangahere.cc/manga/fixture_alpha/v02/c003/1.html",
+      "title": "Vol.02 Ch.003 - Third",
+      "number": 3,
+      "releaseDate": "2026-12-04",
+      "language": "en"
+    },
+    {
+      "id": "https://www.mangahere.cc/manga/fixture_alpha/c002.5/1.html",
+      "href": "https://www.mangahere.cc/manga/fixture_alpha/c002.5/1.html",
+      "url": "https://www.mangahere.cc/manga/fixture_alpha/c002.5/1.html",
+      "title": "Ch.002.5",
+      "number": 2.5,
+      "releaseDate": "2022-05-27",
+      "language": "en"
+    },
+    {
+      "id": "https://www.mangahere.cc/manga/fixture_alpha/v01/c002/1.html",
+      "href": "https://www.mangahere.cc/manga/fixture_alpha/v01/c002/1.html",
+      "url": "https://www.mangahere.cc/manga/fixture_alpha/v01/c002/1.html",
+      "title": "Vol.01 Ch.002",
+      "number": 2,
+      "releaseDate": "2020-01-05",
+      "language": "en"
+    },
+    {
+      "id": "https://www.mangahere.cc/manga/fixture_alpha/v01/c001/1.html",
+      "href": "https://www.mangahere.cc/manga/fixture_alpha/v01/c001/1.html",
+      "url": "https://www.mangahere.cc/manga/fixture_alpha/v01/c001/1.html",
+      "title": "Vol.01 Ch.001",
+      "number": 1,
+      "releaseDate": null,
+      "language": "en"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://zjcdn.mangahere.org/store/manga/1/01-001.0/compressed/ufixture_v001-000.jpg?token=aaa&ttl=1",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://www.mangahere.cc/"
+      }
+    },
+    {
+      "url": "https://zjcdn.mangahere.org/store/manga/1/01-001.0/compressed/ufixture_v001-001.jpg?token=bbb&ttl=1",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://www.mangahere.cc/"
+      }
+    },
+    {
+      "url": "https://zjcdn.mangahere.org/store/manga/1/01-001.0/compressed/ufixture_v001-002.jpg?token=ccc&ttl=1",
+      "headers": {
+        "Accept": "image/avif,image/webp,image/*,*/*",
+        "Referer": "https://www.mangahere.cc/"
+      }
+    }
+  ]
+}

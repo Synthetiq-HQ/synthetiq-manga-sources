@@ -46,6 +46,8 @@ const MODULE_DEFAULT_QUERIES = {
   mangaberri: "kagurabachi",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
+  novelcool: "fixture",
+  freeclassicaudiobooks: "huckleberry",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -332,6 +334,36 @@ async function createRuntime(slug, mode) {
       fetchv2: async (url, headers, method, body, options) => {
         calls.push({ kind: "fetchv2", url: String(url) });
         const u = String(url);
+        if (slug === "scp-wiki") {
+          // SCP Foundation: Crom GraphQL (POST) for lists/search, wiki HTML for pages.
+          const scp = async (name) => fixtureResponse(await fixture(name), 200, u);
+          if (u === "https://api.crom.avn.sh/graphql") {
+            const payload = JSON.parse(body);
+            if (payload.query.includes("searchPages")) return scp(/zzz/.test(payload.variables.q) ? "search-empty.json" : "search.json");
+            if (payload.query.includes("page(url:")) return scp("page.json");
+            if (payload.variables.tag) return scp(payload.variables.after ? "series-page-2.json" : "series-page-1.json");
+            return scp(payload.variables.after ? "feed-page-2.json" : "feed.json");
+          }
+          return scp("chapter.html");
+        }
+        if (slug === "novelcool") {
+          // NovelCool is server-rendered HTML: listings, one details page that also
+          // carries the chapter list, and a chapter page that links back to its novel.
+          if (/\/chapter\//.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/\/novel\//.test(u) && details) return fixtureResponse(details, 200, u);
+          if (/\/category\//.test(u) && (await fixture("category.html"))) return fixtureResponse(await fixture("category.html"), 200, u);
+          if (/\/category\/popular\.html/.test(u) && (await fixture("popular.html"))) return fixtureResponse(await fixture("popular.html"), 200, u);
+          if (search) return fixtureResponse(search, 200, u);
+        }
+        if (slug === "freeclassicaudiobooks") {
+          // Free Classic AudioBooks: the catalogue is three static list pages;
+          // every title page is a plain HTML listing of mp3 files.
+          if (/\/page2\.htm$/.test(u)) return fixtureResponse(await fixture("page2.html"), 200, u);
+          if (/\/page3\.htm$/.test(u)) return fixtureResponse(await fixture("page3.html"), 200, u);
+          if (/^https:\/\/www\.freeclassicaudiobooks\.com\/?$/.test(u)) return fixtureResponse(await fixture("home.html"), 200, u);
+          if (/\/audiobooks\/Adult\//.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (/\/audiobooks\/Huck\/mp3\/?$/.test(u)) return fixtureResponse(await fixture("details.html"), 200, u.replace(/\/?$/, "/"));
+        }
         if (slug === "wikibooks") {
           // Wikibooks is a MediaWiki Action API source: every call is
           // api.php?action=..., routed to a JSON fixture by its parameters.
@@ -423,6 +455,15 @@ if (slug === "novelfire") {
           if (/\/book\//.test(u) && details) return fixtureResponse(details);
           if (home) return fixtureResponse(home);
         }
+        if (slug === "readnovelfull") {
+          // ReadNovelFull: listings carry no genres, so every title page is read for the adult gate.
+          if (/\/ajax\/chapter-archive/.test(u) && chapterList) return fixtureResponse(chapterList);
+          if (/\/fixture-adult\.html/.test(u)) return fixtureResponse(await fixture("details-unsafe.html"));
+          if (/\/fixture-sequel\.html/.test(u)) return fixtureResponse(await fixture("details-sequel.html"));
+          if (/\/[a-z0-9-]+\/chapter-[a-z0-9-]+\.html/.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/novel-list\//.test(u) && search) return fixtureResponse(search);
+          if (details) return fixtureResponse(details);
+        }
         if (slug === "poseidon-scans") {
           // Poseidon Scans is a JSON/Next-flight API source: /api/search and
           // /api/manga/lastchapters for feeds, /serie/<slug> (flight data) for
@@ -465,7 +506,22 @@ if (slug === "novelfire") {
           if (/\/search\?/.test(u)) return fixtureResponse(await fixture("search.html"), 200, u);
           if (/\/ccel\//.test(u) && details) return fixtureResponse(details, 200, u);
         }
-        if (slug === "fanfox") {
+        if (slug === "webtoons") {
+          // WEBTOON: genre / ranking / day listings share one card fixture; the
+          // reader page carries images and the episode strip, the list page
+          // carries details and the newest episodes.
+          // The fixture title/episode numbers are swapped for the requested ones
+          // (the module checks that a page belongs to the requested series).
+          const requestedTitle = (u.match(/title_no=(\d+)/i) || [])[1];
+          const requestedEpisode = (u.match(/episode_no=(\d+)/i) || [])[1];
+          const forTitle = (body) => (requestedTitle ? body.replaceAll("9001", requestedTitle) : body);
+          if (/\/viewer\?/i.test(u) && chapter) {
+            return fixtureResponse(forTitle(requestedEpisode ? chapter.replace("episodeNo: 1,", `episodeNo: ${requestedEpisode},`) : chapter), 200, u);
+          }
+          if (/\/list\?title_no=/i.test(u) && details) return fixtureResponse(forTitle(details), 200, u);
+          if (search) return fixtureResponse(search, 200, u);
+        }
+        if (slug === "fanfox" || slug === "mangahere") {
           // Search and directory share one grid fixture; the mobile roll
           // reader serves page images, the series page serves details and
           // the chapter list.
@@ -563,6 +619,11 @@ if (slug === "novelfire") {
           if (/\/browse(?:\/|\?|$)/i.test(u) && search) return fixtureResponse(search);
           if (/\/read\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (/\/manga\//i.test(u) && details) return fixtureResponse(details);
+        }
+        if (slug === "bookaudiobooks") {
+          // BookAudiobooks: WordPress REST API. /posts/<id> is a single post, /posts?... a listing.
+          if (/\/wp\/v2\/posts\/\d+/i.test(u) && details) return fixtureResponse(details);
+          if (/\/wp\/v2\/posts\?/i.test(u) && search) return fixtureResponse(search);
         }
         if (slug === "oriyami") {
           // OriYami is a JSON API source on api.oriyami.com: /search/ for
@@ -755,6 +816,15 @@ if (slug === "novelfire") {
           if (/advanced_search/i.test(u) && search) return fixtureResponse(search);
           if (/[?&]id=\d+/.test(u) && details) return fixtureResponse(details);
           if (home) return fixtureResponse(home);
+        }
+        if (slug === "fulllengthaudiobooks") {
+          // WordPress REST API: /posts/<id> is a single post, /posts?... a listing.
+          const single = /\/wp-json\/wp\/v2\/posts\/(\d+)/.exec(u);
+          if (single) {
+            const body = await fixture(single[1] === "103" ? "details-excluded.json" : "details.json");
+            if (body) return fixtureResponse(body);
+          }
+          if (search) return fixtureResponse(search);
         }
         if (slug === "mangadex-es") {
           // MangaDex is a JSON API source: /manga for search and discovery,

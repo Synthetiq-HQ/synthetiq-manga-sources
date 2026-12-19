@@ -13,7 +13,9 @@ const expectedHandlers = {
   unglueit: ["searchResults", "extractDetails", "extractResources"],
   gutenberg: ["searchResults", "extractDetails", "extractResources"],
   "internet-archive-text": ["searchResults", "extractDetails", "extractChapters", "extractText"],
+  novelcool: ["searchResults", "extractDetails", "extractChapters", "extractText"],
   lnori: ["searchResults", "extractDetails", "extractChapters", "extractText"],
+  readnovelfull: ["searchResults", "extractDetails", "extractChapters", "extractText"],
   wikibooks: ["searchResults", "extractDetails", "extractChapters", "extractText"],
   wikisource: ["searchResults", "extractDetails", "extractChapters", "extractText"],
   witchculttranslation: ["searchResults", "extractDetails", "extractChapters", "extractText"],
@@ -26,6 +28,7 @@ const expectedHandlers = {
   mangapill: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangade: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   fanfox: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangahere: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mgread: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   xcomic: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangaread: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
@@ -46,6 +49,7 @@ const expectedHandlers = {
   "one-punch-man": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "kingdom": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangadoom: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  webtoons: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
 };
 
 function fail(message) {

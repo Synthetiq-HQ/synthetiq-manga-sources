@@ -1,0 +1,69 @@
+{
+ "data": {
+  "searchPages": [
+   {
+    "url": "http://scp-wiki.wikidot.com/scp-9001",
+    "wikidotInfo": {
+     "title": "SCP-9001",
+     "tags": [
+      "scp",
+      "euclid",
+      "_licensebox",
+      "crom:series-1"
+     ],
+     "rating": 900,
+     "thumbnailUrl": null
+    },
+    "alternateTitles": [
+     {
+      "title": "The Fixture Lantern"
+     }
+    ]
+   },
+   {
+    "url": "http://scp-wiki.wikidot.com/scp-9002",
+    "wikidotInfo": {
+     "title": "SCP-9002",
+     "tags": [
+      "scp",
+      "euclid",
+      "_licensebox",
+      "crom:series-1",
+      "_adult"
+     ],
+     "rating": 10,
+     "thumbnailUrl": null
+    },
+    "alternateTitles": [
+     {
+      "title": "Hidden Adult Entry"
+     }
+    ]
+   },
+   {
+    "url": "http://scp-wiki.wikidot.com/fixture-tale",
+    "wikidotInfo": {
+     "title": "A Fixture Tale",
+     "tags": [
+      "tale"
+     ],
+     "rating": 10,
+     "thumbnailUrl": null
+    },
+    "alternateTitles": []
+   },
+   {
+    "url": "http://scp-wiki.wikidot.com/fixture-forum",
+    "wikidotInfo": {
+     "title": "Forum Thread",
+     "tags": [
+      "admin"
+     ],
+     "rating": 10,
+     "thumbnailUrl": null
+    },
+    "alternateTitles": []
+   }
+  ]
+ }
+}
