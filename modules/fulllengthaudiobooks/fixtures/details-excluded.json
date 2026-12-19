@@ -1,0 +1,46 @@
+{
+ "id": 103,
+ "link": "https://fulllengthaudiobooks.com/adult-fixture-audiobook/",
+ "title": {
+  "rendered": "Ann Lee &#8211; Adult Fixture Audiobook Free"
+ },
+ "excerpt": {
+  "rendered": "<p>A fixture audiobook.</p>"
+ },
+ "content": {
+  "rendered": "<p>&nbsp;</p><div class=\"wp-caption\"><img src=\"https://fulllengthaudiobooks.com/wp-content/uploads/2021/02/adult-fixture-audiobook.jpg\" alt=\"x\" /></div> <audio class=\"wp-audio-shortcode\" id=\"audio-103-11\" preload=\"none\" controls=\"controls\"><source type=\"audio/mpeg\" src=\"https://ipaudio4.com/wp-content/uploads/AUDIO/Adult Fixture/01.mp3?_=1\" /><a href=\"https://ipaudio4.com/wp-content/uploads/AUDIO/Adult Fixture/01.mp3\">https://ipaudio4.com/wp-content/uploads/AUDIO/Adult Fixture/01.mp3</a></audio> <audio class=\"wp-audio-shortcode\" id=\"audio-103-12\" preload=\"none\" controls=\"controls\"><source type=\"audio/mpeg\" src=\"https://ipaudio4.com/wp-content/uploads/AUDIO/Adult Fixture/02.mp3?_=2\" /><a href=\"https://ipaudio4.com/wp-content/uploads/AUDIO/Adult Fixture/02.mp3\">https://ipaudio4.com/wp-content/uploads/AUDIO/Adult Fixture/02.mp3</a></audio> "
+ },
+ "categories": [
+  2,
+  2305,
+  2297
+ ],
+ "_embedded": {
+  "wp:term": [
+   [
+    {
+     "id": 2,
+     "taxonomy": "category",
+     "name": "Audio Books"
+    },
+    {
+     "id": 2305,
+     "taxonomy": "category",
+     "name": "Adults"
+    },
+    {
+     "id": 2297,
+     "taxonomy": "category",
+     "name": "Fantasy"
+    }
+   ],
+   [
+    {
+     "id": 9000,
+     "taxonomy": "post_tag",
+     "name": "Ann Lee"
+    }
+   ]
+  ]
+ }
+}

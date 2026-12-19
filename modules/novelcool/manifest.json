@@ -1,0 +1,47 @@
+{
+  "allowedHosts": [
+    "novelcool.com",
+    "www.novelcool.com",
+    "*.novelcool.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://www.novelcool.com"
+  },
+  "baseURL": "https://www.novelcool.com",
+  "capabilities": [
+    "popular",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/novelcool/index.js",
+    "sha256": "d76ca24c293f3c98a9d9f5934a5bb6f58757dfb875452990b9a447904d64155a"
+  },
+  "familyID": "novelcool",
+  "icon": {
+    "path": "modules/novelcool/icon.png",
+    "sha256": "46593db8536e4308d0e48f2a27d957394ec8198e9c665f2f2596e5143e1f637d"
+  },
+  "id": "novelcool",
+  "language": "en",
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "NovelCool",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://www.novelcool.com",
+  "version": "0.1.0"
+}

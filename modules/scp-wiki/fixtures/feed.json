@@ -1,0 +1,143 @@
+{
+ "data": {
+  "pages": {
+   "edges": [
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-9001",
+      "wikidotInfo": {
+       "title": "SCP-9001",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 900,
+       "thumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-9001/lantern.jpg"
+      },
+      "alternateTitles": [
+       {
+        "title": "The Fixture Lantern"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-9002",
+      "wikidotInfo": {
+       "title": "SCP-9002",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1",
+        "_adult"
+       ],
+       "rating": 800,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Hidden Adult Entry"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-9003",
+      "wikidotInfo": {
+       "title": "SCP-9003",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1",
+        "sexual"
+       ],
+       "rating": 700,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Hidden Sexual Entry"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-9004",
+      "wikidotInfo": {
+       "title": "SCP-9004",
+       "tags": [],
+       "rating": 600,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Untagged Entry"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/fixture-tale",
+      "wikidotInfo": {
+       "title": "A Fixture Tale",
+       "tags": [
+        "tale",
+        "_licensebox"
+       ],
+       "rating": 500,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": []
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/fixture-hub",
+      "wikidotInfo": {
+       "title": "Fixture Hub",
+       "tags": [
+        "hub"
+       ],
+       "rating": 400,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": []
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-9001",
+      "wikidotInfo": {
+       "title": "SCP-9001",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 900,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "The Fixture Lantern"
+       }
+      ]
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": true,
+    "endCursor": "CURSOR-1"
+   }
+  }
+ }
+}

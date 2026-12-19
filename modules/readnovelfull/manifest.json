@@ -1,0 +1,47 @@
+{
+  "allowedHosts": [
+    "readnovelfull.com",
+    "*.readnovelfull.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://readnovelfull.com"
+  },
+  "baseURL": "https://readnovelfull.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/readnovelfull/index.js",
+    "sha256": "568f8676a82b7fc908cd5d5e49969c8dd39047191ca57e153e96418071edfea5"
+  },
+  "familyID": "readnovelfull",
+  "icon": {
+    "path": "modules/readnovelfull/icon.png",
+    "sha256": "533bff389a2692afc7e8735e39f5d350e1efcb5ba23770befc0c48f2b02205ab"
+  },
+  "id": "readnovelfull",
+  "language": "en",
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "ReadNovelFull",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://readnovelfull.com",
+  "version": "0.1.0"
+}

@@ -1,0 +1,54 @@
+{
+  "allowedHosts": [
+    "www.mangahere.cc",
+    "m.mangahere.cc",
+    "fmcdn.mangahere.com",
+    "zjcdn.mangahere.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mangahere.cc"
+  },
+  "baseURL": "https://www.mangahere.cc",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangahere/index.js",
+    "sha256": "c617c65ae64aef12e8cd679994b773b4a40b8ca5351d9df8ad4011bc5f4dfff0"
+  },
+  "familyID": "mangahere",
+  "icon": {
+    "path": "modules/mangahere/icon.png",
+    "sha256": "1bded494cd6b2d71d1e7655bb6cc562793955ee5f2b64ce2045e13c846ebb2b3"
+  },
+  "id": "mangahere",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaHere",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangahere",
+  "version": "0.1.0"
+}

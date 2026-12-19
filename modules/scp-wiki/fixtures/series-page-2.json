@@ -1,0 +1,54 @@
+{
+ "data": {
+  "pages": {
+   "edges": [
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-003",
+      "wikidotInfo": {
+       "title": "SCP-003",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 10,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Biological Motherboard"
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "url": "http://scp-wiki.wikidot.com/scp-003-j",
+      "wikidotInfo": {
+       "title": "SCP-003-J",
+       "tags": [
+        "scp",
+        "euclid",
+        "_licensebox",
+        "crom:series-1"
+       ],
+       "rating": 10,
+       "thumbnailUrl": null
+      },
+      "alternateTitles": [
+       {
+        "title": "Joke Variant"
+       }
+      ]
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": null
+   }
+  }
+ }
+}

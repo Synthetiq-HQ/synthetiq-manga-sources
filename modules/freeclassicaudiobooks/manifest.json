@@ -1,0 +1,49 @@
+{
+  "allowedHosts": [
+    "freeclassicaudiobooks.com",
+    "www.freeclassicaudiobooks.com",
+    "*.freeclassicaudiobooks.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://www.freeclassicaudiobooks.com/",
+    "licenseName": "Public-domain audiobooks offered as free downloads by the source; rights unverified",
+    "website": "https://www.freeclassicaudiobooks.com/"
+  },
+  "baseURL": "https://www.freeclassicaudiobooks.com",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "audio",
+    "discovery"
+  ],
+  "contentRating": "safe",
+  "contentType": "audio",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/freeclassicaudiobooks/index.js",
+    "sha256": "06aef6259cc1b9025db3f7c0df0a93fccbb4d7dbf0937e101b3b2985e1796395"
+  },
+  "familyID": "freeclassicaudiobooks",
+  "icon": {
+    "path": "modules/freeclassicaudiobooks/icon.png",
+    "sha256": "1d9e24df0cf8c8d2342fe21ffa92b62e8a63d4da65bdea34541e55ff5777fe87"
+  },
+  "id": "freeclassicaudiobooks",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 300,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.7.0",
+  "name": "Free Classic AudioBooks",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/freeclassicaudiobooks",
+  "version": "0.1.0"
+}

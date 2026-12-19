@@ -1,0 +1,49 @@
+{
+  "allowedHosts": [
+    "scp-wiki.wikidot.com",
+    "api.crom.avn.sh",
+    "scp-wiki.wdfiles.com"
+  ],
+  "attribution": {
+    "author": "SCP Foundation wiki authors (CC BY-SA 3.0); index data via Crom (api.crom.avn.sh)",
+    "website": "https://scp-wiki.wikidot.com"
+  },
+  "baseURL": "https://scp-wiki.wikidot.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/scp-wiki/index.js",
+    "sha256": "d4d775f18a83e90124e112e6ad2a71a63db9c8c39da8f4d6648397d385aa3ba2"
+  },
+  "familyID": "scp-wiki",
+  "icon": {
+    "path": "modules/scp-wiki/icon.png",
+    "sha256": "bb429b907ca457be0553b7356be9cd2626180b66d30843b0655edbe4aee7b749"
+  },
+  "id": "scp-wiki",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "SCP Foundation",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://scp-wiki.wikidot.com",
+  "version": "0.1.0"
+}

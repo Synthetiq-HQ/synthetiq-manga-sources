@@ -1,0 +1,54 @@
+{
+  "allowedHosts": [
+    "www.webtoons.com",
+    "webtoons.com",
+    "webtoon-phinf.pstatic.net",
+    "swebtoon-phinf.pstatic.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.webtoons.com/en/"
+  },
+  "baseURL": "https://www.webtoons.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/webtoons/index.js",
+    "sha256": "abba2a31b9e705b1bec5830e9b62b44cf590f50a72519bab9fda10a39564dc48"
+  },
+  "familyID": "webtoons",
+  "icon": {
+    "path": "modules/webtoons/icon.png",
+    "sha256": "5d85d8294a8c88af9531b7a9c914fa71c3bc6b0a78ac3b879f0f665f9dff17c7"
+  },
+  "id": "webtoons",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "WEBTOON",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/webtoons",
+  "version": "0.1.0"
+}

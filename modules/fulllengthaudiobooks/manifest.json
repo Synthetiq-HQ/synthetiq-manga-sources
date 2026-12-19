@@ -1,0 +1,54 @@
+{
+  "allowedHosts": [
+    "fulllengthaudiobooks.com",
+    "*.fulllengthaudiobooks.com",
+    "ipaudio.club",
+    "ipaudio4.com",
+    "ipaudio5.com",
+    "ipaudio6.com",
+    "images-na.ssl-images-amazon.com",
+    "images-eu.ssl-images-amazon.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://fulllengthaudiobooks.com/",
+    "licenseName": "Source-provided public web audio; rights unverified",
+    "website": "https://fulllengthaudiobooks.com/"
+  },
+  "baseURL": "https://fulllengthaudiobooks.com",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "audio",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "audio",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/fulllengthaudiobooks/index.js",
+    "sha256": "174b92d59ecd35fff8c0dcc323209c771f4a0df2ee2aa703db1b048dbfa7005b"
+  },
+  "familyID": "fulllengthaudiobooks",
+  "icon": {
+    "path": "modules/fulllengthaudiobooks/icon.png",
+    "sha256": "c7141c4214023eed6d714a2431ec1f8fe38c8b8e9d97e461b0dce71a4f297a6d"
+  },
+  "id": "fulllengthaudiobooks",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 300,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.7.0",
+  "name": "Full Length Audiobooks",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/fulllengthaudiobooks",
+  "version": "0.1.0"
+}
