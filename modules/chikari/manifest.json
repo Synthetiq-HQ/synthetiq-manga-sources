@@ -4,7 +4,7 @@
   "familyID": "chikari",
   "legacyIDs": [],
   "name": "Chikari",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimumAppVersion": "1.0.0",
   "language": "en",
   "contentType": "pageImages",
@@ -26,7 +26,7 @@
   ],
   "entry": {
     "path": "modules/chikari/index.js",
-    "sha256": "acb7635dbeb7f1a3a56a15cd83751bb88ccd47709b64807277b1e1e1b05b932b"
+    "sha256": "ca8a3c3b4a0e41e94849a3960a83d1ae825c0be304dacdcf64e8dd349695708a"
   },
   "icon": {
     "path": "modules/chikari/icon.png",
@@ -34,7 +34,8 @@
   },
   "allowedHosts": [
     "chikari.moe",
-    "cdn.chikari.moe"
+    "cdn.chikari.moe",
+    "cdn.irakich.st"
   ],
   "limits": {
     "timeoutMilliseconds": 30000,

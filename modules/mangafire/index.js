@@ -16,6 +16,8 @@
   const MIN_REQUEST_SPACING = 500;
   let lastRequestAt = 0;
   let protectionRequired = false;
+  let headlessUnsupported = false;
+  let apiV2Required = false;
   let signerPromise = null;
 
   function sleep(milliseconds) {
@@ -92,7 +94,7 @@
     for (const [rawKey, rawValue] of target.searchParams.entries()) {
       const isArray = rawKey.endsWith("[]");
       const key = isArray ? rawKey.slice(0, -2) : rawKey;
-      const value = protectionValue(rawValue);
+      const value = key === "keyword" || key === "q" ? rawValue : protectionValue(rawValue);
       if (!Object.prototype.hasOwnProperty.call(params, key)) {
         params[key] = isArray ? [value] : value;
       } else {
@@ -109,64 +111,17 @@
   }
 
   function protectedFetchActionScript(requests) {
-    const specs = requests.map((value) => {
-      const request = protectionRequest(value);
+    const specs = requests.map((entry) => {
+      const isObj = entry && typeof entry === "object";
+      const request = protectionRequest(isObj ? entry.url : entry);
       return {
-        path: request.path.replace(/^\/api/, ""),
+        path: request.path.replace(/^\/api(?:\/v2)?/, ""),
         params: request.params,
+        paginate: Boolean(isObj && entry.paginate),
+        maxPages: isObj && Number.isInteger(entry.maxPages) ? entry.maxPages : 1,
       };
     });
-    return `(() => {
-      const resultKey = '__synthetiqMangaFireProtectedResult';
-      const markerID = 'synthetiq-mangafire-protected-complete';
-      globalThis[resultKey] = null;
-      const finish = () => {
-        let marker = document.getElementById(markerID);
-        if (!marker) {
-          marker = document.createElement('div');
-          marker.id = markerID;
-          marker.hidden = true;
-          document.body.appendChild(marker);
-        }
-      };
-      void (async () => {
-      try {
-      const moduleURL = Array.from(document.querySelectorAll('link[rel="modulepreload"]'))
-        .map((link) => link.href)
-        .find((href) => href.includes('/polyfill-') && href.endsWith('.js'));
-      if (!moduleURL) throw new Error('MangaFire protection module was not found.');
-      const protection = await import(moduleURL);
-      if (typeof protection.a !== 'function') throw new Error('MangaFire protection module changed.');
-      const interceptors = [];
-      protection.a({ interceptors: { request: { use(handler) { interceptors.push(handler); } } } });
-      if (!interceptors.length) throw new Error('MangaFire request interceptor was not registered.');
-      const output = [];
-      for (const spec of ${JSON.stringify(specs)}) {
-        const config = await interceptors[0]({ url: spec.path, params: spec.params, headers: {} });
-        const queryParams = new URLSearchParams();
-        for (const [key, value] of Object.entries(config.params || {})) {
-          if (Array.isArray(value)) value.forEach((entry) => queryParams.append(key + '[]', String(entry)));
-          else queryParams.append(key, String(value));
-        }
-        const query = queryParams.toString();
-        const response = await fetch('/api' + spec.path + (query ? '?' + query : ''), {
-          headers: { Accept: 'application/json,text/plain,*/*', 'X-Requested-With': 'XMLHttpRequest' }
-        });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.message || ('MangaFire HTTP ' + response.status));
-        output.push(payload);
-      }
-      globalThis[resultKey] = JSON.stringify({ ok: true, payloads: output });
-      } catch (error) {
-        globalThis[resultKey] = JSON.stringify({
-          ok: false,
-          error: String(error && error.message ? error.message : error)
-        });
-      } finally {
-        finish();
-      }
-      })();
-    })()`;
+    return "(() => {\n  const resultKey = '__synthetiqMangaFireProtectedResult';\n  const markerID = 'synthetiq-mangafire-protected-complete';\n  globalThis[resultKey] = null;\n  const finish = () => {\n    let marker = document.getElementById(markerID);\n    if (!marker) {\n      marker = document.createElement('div');\n      marker.id = markerID;\n      marker.hidden = true;\n      const rootEl = document.body || document.documentElement;\n      if (rootEl) rootEl.appendChild(marker);\n    }\n  };\n  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n  const hasMoreFromMeta = (meta, page) => {\n    if (!meta || typeof meta !== 'object') return false;\n    if (typeof meta.has_more === 'boolean') return meta.has_more;\n    if (typeof meta.hasNext === 'boolean') return meta.hasNext;\n    const last = Number(meta.lastPage !== undefined ? meta.lastPage : meta.last_page);\n    return Number.isFinite(last) ? page < last : false;\n  };\n  const cloneParams = (params, extraPage) => {\n    const out = {};\n    for (const [k, v] of Object.entries(params || {})) {\n      if (k === 'vrf') continue;\n      out[k] = Array.isArray(v) ? v.slice() : v;\n    }\n    if (extraPage !== undefined) out.page = extraPage;\n    return out;\n  };\n  const runSpec = async (spec, fetchOne) => {\n    const first = await fetchOne(spec.path, cloneParams(spec.params));\n    if (!spec.paginate) return first;\n    const pages = [first];\n    let page = Number((first && first.meta && first.meta.page) || (spec.params && spec.params.page) || 1);\n    while (page < spec.maxPages && hasMoreFromMeta(pages[pages.length - 1] && pages[pages.length - 1].meta, page)) {\n      page += 1;\n      await wait(120);\n      pages.push(await fetchOne(spec.path, cloneParams(spec.params, page)));\n    }\n    if (hasMoreFromMeta(pages[pages.length - 1] && pages[pages.length - 1].meta, page)) {\n      throw new Error('MangaFire chapter list exceeds the ' + spec.maxPages + '-page safety limit.');\n    }\n    return { __paged: true, pages };\n  };\n  void (async () => {\n    try {\n      const moduleURL = Array.from(document.querySelectorAll('link[rel=\"modulepreload\"], link[rel=\"preload\"], script[src]'))\n        .map((el) => el.href || el.src || '')\n        .find((href) => href.includes('/polyfill-') && href.split('?')[0].endsWith('.js'));\n      if (!moduleURL) throw new Error('MangaFire protection module was not found.');\n      const protection = await import(moduleURL);\n      if (typeof protection.a !== 'function') throw new Error('MangaFire protection module changed.');\n      const specs = __SPECS__;\n      let fetchOne;\n      if (typeof protection.c === 'function' && typeof protection.c.create === 'function') {\n        const client = protection.c.create({\n          baseURL: '/api/v2',\n          withCredentials: true,\n          headers: { Accept: 'application/json', 'Content-Type': 'application/json' }\n        });\n        client.interceptors.request.use((cfg) => protection.a(cfg, (c) => client.getUri(c)));\n        client.interceptors.response.use(\n          (res) => (typeof protection.r === 'function' ? protection.r(res) : res),\n          (err) => {\n            try { if (typeof protection.i === 'function') protection.i(err); } catch (_) {}\n            try { if (typeof protection.o === 'function') protection.o(err); } catch (_) {}\n            return Promise.reject(err);\n          }\n        );\n        const decodeBody = (data) => {\n          if (data instanceof ArrayBuffer) return JSON.parse(new TextDecoder().decode(new Uint8Array(data)));\n          if (ArrayBuffer.isView(data)) return JSON.parse(new TextDecoder().decode(data));\n          if (typeof data === 'string') return JSON.parse(data);\n          return data;\n        };\n        fetchOne = async (reqPath, params, retried) => {\n          try {\n            const res = await client.request({ method: 'GET', url: reqPath, params });\n            const payload = decodeBody(res && res.data);\n            if (!payload || typeof payload !== 'object') throw new Error('MangaFire API v2 returned no JSON.');\n            return payload;\n          } catch (err) {\n            const status = err && err.response && err.response.status;\n            let errData = err && err.response && err.response.data;\n            try { errData = decodeBody(errData); } catch (_) {}\n            const msg = (errData && (errData.message || errData.error)) || (err && err.message) || ('MangaFire HTTP ' + (status || 'error'));\n            if (!retried && (String(msg).toLowerCase().includes('token') || status === 401 || status === 403)) {\n              await wait(150);\n              return fetchOne(reqPath, cloneParams(params), true);\n            }\n            throw new Error(String(msg));\n          }\n        };\n      } else {\n        const interceptors = [];\n        protection.a({ interceptors: { request: { use(handler) { interceptors.push(handler); } } } });\n        if (!interceptors.length) throw new Error('MangaFire request interceptor was not registered.');\n        fetchOne = async (reqPath, params) => {\n          const config = await interceptors[0]({ url: reqPath, params, headers: {} });\n          const queryParams = new URLSearchParams();\n          for (const [key, value] of Object.entries(config.params || {})) {\n            if (Array.isArray(value)) value.forEach((entry) => queryParams.append(key + '[]', String(entry)));\n            else queryParams.append(key, String(value));\n          }\n          const query = queryParams.toString();\n          const response = await fetch('/api' + reqPath + (query ? '?' + query : ''), {\n            headers: { Accept: 'application/json,text/plain,*/*', 'X-Requested-With': 'XMLHttpRequest' }\n          });\n          const payload = await response.json();\n          if (!response.ok) throw new Error(payload.message || ('MangaFire HTTP ' + response.status));\n          return payload;\n        };\n      }\n      const output = [];\n      for (let idx = 0; idx < specs.length; idx += 1) {\n        if (idx > 0) await wait(100);\n        output.push(await runSpec(specs[idx], fetchOne));\n      }\n      globalThis[resultKey] = JSON.stringify({ ok: true, payloads: output });\n    } catch (error) {\n      globalThis[resultKey] = JSON.stringify({\n        ok: false,\n        error: String(error && error.message ? error.message : error)\n      });\n    } finally {\n      finish();\n    }\n  })();\n})()".replace("__SPECS__", () => JSON.stringify(specs));
   }
 
   async function protectedPageJSON(requests) {
@@ -348,10 +303,32 @@
     }
   }
 
+  function assertSignerAssetURL(rawURL, baseURL = BASE_URL + "/") {
+    const resolved = new URL(String(rawURL || ""), baseURL);
+    const host = resolved.hostname.toLowerCase();
+    const allowed = host === "mangafire.to"
+      || host.endsWith(".mangafire.to")
+      || host === "mfcdn.nl"
+      || host.endsWith(".mfcdn.nl");
+    if (resolved.protocol !== "https:" || !allowed || resolved.port || resolved.username || resolved.password) {
+      throw new Error("MangaFire protection module host is not allowed.");
+    }
+    return resolved.toString();
+  }
+
+  async function ensureProtectionMode() {
+    if (protectionRequired || headlessUnsupported || signerPromise) return;
+    if (typeof globalThis.fetchv2 !== "function" || typeof globalThis.pagev2 !== "function") return;
+    try {
+      await loadSigner();
+    } catch (_) {
+      // Actual request handles fallback via pageJSON.
+    }
+  }
+
   async function loadSigner(forceRefresh = false) {
     if (signerPromise && !forceRefresh) return signerPromise;
     signerPromise = (async () => {
-      ensureSandboxGlobals();
       const homeResponse = await globalThis.fetchv2(`${BASE_URL}/`, {
         Accept: "text/html,application/xhtml+xml",
         Referer: `${BASE_URL}/`,
@@ -361,19 +338,37 @@
       }
       if (!homeResponse.ok) throw new Error(`MangaFire home page returned HTTP ${homeResponse.status || "error"}.`);
       const html = String(homeResponse.body || "");
-      const configMatch = html.match(/window\.__config\s*=\s*"([^"]+)"/);
-      const buildMatch = html.match(/window\.__build\s*=\s*"([^"]+)"/);
       const polyfillMatch = html.match(/href="([^"]*\/polyfill-[^"]+\.js)"/);
-      if (!configMatch || !buildMatch || !polyfillMatch) {
+      if (!polyfillMatch) {
         throw new Error("MangaFire protection configuration was not found on the home page.");
       }
-      const polyfillResponse = await globalThis.fetchv2(polyfillMatch[1], { Accept: "*/*" });
+      const polyfillURL = assertSignerAssetURL(polyfillMatch[1], `${BASE_URL}/`);
+      const polyfillResponse = await globalThis.fetchv2(polyfillURL, { Accept: "*/*" });
       if (!polyfillResponse || polyfillResponse.error || !polyfillResponse.ok) {
         throw new Error("MangaFire protection module could not be downloaded.");
       }
       const polyfillSource = String(polyfillResponse.body || "");
       const exportsMatch = polyfillSource.match(/export\s*\{([^}]*)\}/);
+      const isESMImport = /^\s*import\s*[\s{*'"]/m.test(polyfillSource);
+      const hasAxiosClientExport = Boolean(exportsMatch && exportsMatch[1].split(",").some((pair) => {
+        const parts = pair.trim().split(/\s+as\s+/);
+        return (parts.length === 2 ? parts[1] : parts[0]).trim() === "c";
+      }));
+      if (isESMImport || hasAxiosClientExport) {
+        // API v2 delivers encrypted binary payloads (x-enc: 1) which require
+        // WKWebView's native ArrayBuffer transport through pagev2.
+        apiV2Required = true;
+        protectionRequired = true;
+        headlessUnsupported = true;
+        throw new Error("MangaFire API v2 requires the interactive pagev2 browser bridge.");
+      }
+      const configMatch = html.match(/window\.__config\s*=\s*"([^"]+)"/);
+      const buildMatch = html.match(/window\.__build\s*=\s*"([^"]+)"/);
+      if (!configMatch || !buildMatch) {
+        throw new Error("MangaFire protection configuration was not found on the home page.");
+      }
       if (!exportsMatch) throw new Error("MangaFire protection module changed.");
+      ensureSandboxGlobals();
       const bindings = exportsMatch[1].split(",").map((pair) => {
         const parts = pair.trim().split(/\s+as\s+/);
         return parts.length === 2 ? `${parts[1].trim()}: ${parts[0].trim()}` : parts[0].trim();
@@ -452,10 +447,10 @@
 
   async function pagev2JSON(url, options = {}) {
     let target = assertAPIURL(url);
+    if (protectionRequired) return (await protectedPageJSON([target]))[0];
     let lastError = null;
-    // The API answers bursts and cold WebKit sessions with 429/challenge
-    // bodies; retry with backoff instead of failing the whole stage.
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    // Outer pageJSON() owns retry attempts so pagev2 stays within the 30s limit.
+    for (let attempt = 1; attempt <= 1; attempt += 1) {
       if (attempt > 1) await sleep(1200 * (attempt - 1));
       const spacingWait = lastRequestAt + MIN_REQUEST_SPACING - Date.now();
       if (spacingWait > 0) await sleep(spacingWait);
@@ -506,18 +501,19 @@
 
   async function pageJSON(url, options = {}) {
     const target = assertAPIURL(url);
-    // Prefer signing plain fetchv2 requests with the site's own polyfill;
-    // fall back to the interactive browser bridge when that is unavailable
-    // or rejected (e.g. WebKit CSP forbids the Function constructor).
-    const transports = [headlessPageJSON];
+    const transports = [];
+    if (typeof globalThis.fetchv2 === "function" && !headlessUnsupported) transports.push(headlessPageJSON);
     if (typeof globalThis.pagev2 === "function") transports.push(pagev2JSON);
+    if (!transports.length) throw new Error("MangaFire requires the fetchv2 or pagev2 bridge.");
     let lastError = null;
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    const maxTries = transports.length === 1 && transports[0] === pagev2JSON ? 2 : MAX_ATTEMPTS;
+    for (let attempt = 1; attempt <= maxTries; attempt += 1) {
       if (attempt > 1) await sleep(1200 * (attempt - 1));
       const spacingWait = lastRequestAt + MIN_REQUEST_SPACING - Date.now();
       if (spacingWait > 0) await sleep(spacingWait);
       lastRequestAt = Date.now();
       for (const transport of transports) {
+        if (transport === headlessPageJSON && headlessUnsupported) continue;
         try {
           const payload = await transport(target, options);
           const APIMessage = String((payload && (payload.error || payload.message)) || "");
@@ -528,6 +524,12 @@
           return payload;
         } catch (error) {
           lastError = error instanceof Error ? error : new Error(String(error));
+          if (
+            transport === headlessPageJSON
+            && /interactive pagev2 browser bridge|content security policy|unsafe-eval|code generation from strings|cannot use import|\bis not defined\b/i.test(lastError.message)
+          ) {
+            headlessUnsupported = true;
+          }
         }
       }
     }
@@ -536,7 +538,7 @@
 
   function readerChapterURL(value) {
     const input = String(value || "").trim();
-    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/([^/?#]+)\/chapter\/([0-9]+)/i);
+    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/([^/?#]+)\/chapter\/([a-z0-9][a-z0-9_-]*)/i);
     return match ? `${BASE_URL}/title/${match[1]}/chapter/${match[2]}` : "";
   }
 
@@ -555,7 +557,7 @@
         }
       };
       const readImages = (pages) => {
-        for (const image of document.querySelectorAll('img.reader-img, img')) {
+        for (const image of document.querySelectorAll('img.reader-img, img.reader-page__image, img')) {
           const pageMatch = String(image.alt || '').match(/page\\s+([0-9]+)/i);
           const source = image.currentSrc || image.src || '';
           if (!pageMatch || !/^https:\/\//i.test(source)) continue;
@@ -568,7 +570,7 @@
         try {
           let controls = [];
           for (let attempt = 0; attempt < 80 && !controls.length; attempt += 1) {
-            controls = Array.from(document.querySelectorAll('button[aria-label^="Page "]'));
+            controls = Array.from(document.querySelectorAll('button[aria-label^="Page "], button[aria-label^="Pages "]'));
             if (!controls.length) await wait(125);
           }
           if (!controls.length) throw new Error('MangaFire reader page controls were not found.');
@@ -650,10 +652,10 @@
 
   function chapterID(value) {
     const input = String(value || "").trim();
-    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/[^/?#]+\/chapter\/([0-9]+)/i)
-      || input.match(/(?:https:\/\/mangafire\.to)?\/?chapter\/([0-9]+)/i);
+    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/[^/?#]+\/chapter\/([a-z0-9][a-z0-9_-]*)/i)
+      || input.match(/(?:https:\/\/mangafire\.to)?\/?chapter\/([a-z0-9][a-z0-9_-]*)/i);
     if (match) return match[1];
-    if (/^[0-9]+$/.test(input)) return input;
+    if (/^[a-z0-9][a-z0-9_-]*$/i.test(input)) return input;
     throw new Error("Invalid MangaFire chapter identifier.");
   }
 
@@ -738,6 +740,8 @@
   }
 
   function isExplicitlyExcluded(item) {
+    const rating = String((item && (item.content_rating || item.contentRating)) || "").trim().toLowerCase();
+    if (rating === "erotica" || rating === "pornographic" || rating === "nsfw" || rating === "adult") return true;
     const groups = [item && item.genres, item && item.themes, item && item.demographics];
     return groups.some((group) => Array.isArray(group) && group.some((entry) => EXCLUDED_GENRE_IDS.includes(Number(entry && entry.id))));
   }
@@ -745,14 +749,33 @@
   function isUnavailableAccess(item) {
     if (!item || typeof item !== "object") return false;
     const booleanFlags = [
-      "locked", "isLocked", "paid", "isPaid", "premium", "isPremium",
-      "requiresPurchase", "requiresSubscription", "requiresLogin", "loginRequired",
+      "locked", "isLocked", "is_locked", "paid", "isPaid", "is_paid",
+      "premium", "isPremium", "is_premium", "requiresPurchase", "requires_purchase",
+      "requiresSubscription", "requires_subscription", "requiresLogin", "requires_login",
+      "loginRequired", "login_required",
     ];
     if (booleanFlags.some((key) => item[key] === true)) return true;
-    if (item.canRead === false || item.readable === false || item.isFree === false) return true;
+    if (item.canRead === false || item.can_read === false || item.readable === false || item.isFree === false || item.is_free === false) return true;
     const blockedStates = new Set(["locked", "paid", "premium", "members", "members-only", "login", "login-required", "unavailable"]);
     return [item.access, item.availability, item.state, item.status]
       .some((value) => blockedStates.has(String(value || "").trim().toLowerCase()));
+  }
+
+  function payloadItems(payload) {
+    if (Array.isArray(payload && payload.items)) return payload.items;
+    if (Array.isArray(payload && payload.data)) return payload.data;
+    if (payload && payload.data && Array.isArray(payload.data.items)) return payload.data.items;
+    return [];
+  }
+
+  function payloadHasMore(payload, count, limit) {
+    const meta = payload && payload.meta;
+    if (meta && typeof meta.hasNext === "boolean") return meta.hasNext;
+    if (meta && typeof meta.has_more === "boolean") return meta.has_more;
+    if (meta && Number.isFinite(Number(meta.page)) && Number.isFinite(Number(meta.lastPage ?? meta.last_page))) {
+      return Number(meta.page) < Number(meta.lastPage ?? meta.last_page);
+    }
+    return count >= limit;
   }
 
   function mapSearchItem(item) {
@@ -773,7 +796,7 @@
   async function searchResults(query, page = 1) {
     const normalized = normalizeSearchQuery(query);
     const payload = await pageJSON(searchURL(query, page));
-    let items = (Array.isArray(payload.items) ? payload.items : [])
+    let items = payloadItems(payload)
       .map(mapSearchItem)
       .filter(Boolean);
     // Client-side exclude pass when the API only accepts keyword search.
@@ -786,9 +809,7 @@
     }
     return {
       items,
-      hasMore: payload.meta
-        ? Boolean(payload.meta.hasNext)
-        : items.length >= 30,
+      hasMore: payloadHasMore(payload, items.length, 30),
     };
   }
 
@@ -805,18 +826,18 @@
     const href = `${BASE_URL}${path}`;
     const poster = item.poster || {};
     const groupTitles = (group) => Array.isArray(group)
-      ? group.map((entry) => String((entry && entry.title) || "")).filter(Boolean)
+      ? group.map((entry) => (typeof entry === "string" ? entry : String((entry && (entry.title || entry.name)) || ""))).filter(Boolean)
       : [];
     const genres = [...groupTitles(item.genres), ...groupTitles(item.themes), ...groupTitles(item.demographics)];
     const authors = Array.isArray(item.authors)
-      ? item.authors.map((author) => String((author && author.title) || "")).filter(Boolean)
+      ? item.authors.map((author) => (typeof author === "string" ? author : String((author && (author.title || author.name)) || ""))).filter(Boolean)
       : [];
     return {
       id: href,
       href,
       url: href,
       title: String(item.title),
-      description: stripHTML(item.synopsisHtml || item.description || ""),
+      description: stripHTML(item.synopsisHtml || item.synopsis_html || item.description || ""),
       image: String(poster.large || poster.medium || poster.small || ""),
       author: authors.join(", "),
       authors,
@@ -857,25 +878,50 @@
   async function extractChapters(id) {
     const hid = titleHID(id);
     const path = await canonicalTitlePath(id, hid);
-    const first = await pageJSON(chapterURL(hid, 1));
-    const lastPage = Math.max(1, Number(first.meta && first.meta.lastPage) || 1);
-    if (lastPage > MAX_CHAPTER_PAGES) {
-      throw new Error(`MangaFire chapter list exceeds the ${MAX_CHAPTER_PAGES}-page safety limit.`);
-    }
-
-    const responses = [first];
-    const remainingURLs = [];
-    for (let page = 2; page <= lastPage; page += 1) remainingURLs.push(chapterURL(hid, page));
-    if (protectionRequired && remainingURLs.length) {
-      responses.push(...await protectedPageJSON(remainingURLs));
+    await ensureProtectionMode();
+    let responses;
+    if (protectionRequired && typeof globalThis.pagev2 === "function") {
+      const [batched] = await protectedPageJSON([{ url: chapterURL(hid, 1), paginate: true, maxPages: MAX_CHAPTER_PAGES }]);
+      responses = batched && batched.__paged && Array.isArray(batched.pages) ? batched.pages : [batched];
       if (typeof globalThis.reportProgress === "function") {
-        await globalThis.reportProgress({ stage: "chapters", completed: lastPage, total: lastPage });
+        await globalThis.reportProgress({ stage: "chapters", completed: responses.length, total: responses.length });
       }
     } else {
-      for (let page = 2; page <= lastPage; page += 1) {
-        responses.push(await pageJSON(chapterURL(hid, page)));
-        if (typeof globalThis.reportProgress === "function") {
-          await globalThis.reportProgress({ stage: "chapters", completed: page, total: lastPage });
+      const first = await pageJSON(chapterURL(hid, 1));
+      responses = [first];
+      const declaredLast = Number(first.meta && (first.meta.lastPage ?? first.meta.last_page));
+      if (Number.isFinite(declaredLast) && declaredLast > 1) {
+        if (declaredLast > MAX_CHAPTER_PAGES) {
+          throw new Error(`MangaFire chapter list exceeds the ${MAX_CHAPTER_PAGES}-page safety limit.`);
+        }
+        const remainingURLs = [];
+        for (let page = 2; page <= declaredLast; page += 1) remainingURLs.push(chapterURL(hid, page));
+        if (protectionRequired && remainingURLs.length) {
+          responses.push(...await protectedPageJSON(remainingURLs));
+          if (typeof globalThis.reportProgress === "function") {
+            await globalThis.reportProgress({ stage: "chapters", completed: declaredLast, total: declaredLast });
+          }
+        } else {
+          for (let page = 2; page <= declaredLast; page += 1) {
+            responses.push(await pageJSON(chapterURL(hid, page)));
+            if (typeof globalThis.reportProgress === "function") {
+              await globalThis.reportProgress({ stage: "chapters", completed: page, total: declaredLast });
+            }
+          }
+        }
+      } else {
+        let page = Number((first.meta && first.meta.page) || 1);
+        let current = first;
+        while (current && current.meta && (current.meta.has_more === true || current.meta.hasNext === true)) {
+          if (page >= MAX_CHAPTER_PAGES) {
+            throw new Error(`MangaFire chapter list exceeds the ${MAX_CHAPTER_PAGES}-page safety limit.`);
+          }
+          page += 1;
+          current = await pageJSON(chapterURL(hid, page));
+          responses.push(current);
+          if (typeof globalThis.reportProgress === "function") {
+            await globalThis.reportProgress({ stage: "chapters", completed: page, total: page });
+          }
         }
       }
     }
@@ -883,10 +929,10 @@
     const seen = new Set();
     const chapters = [];
     for (const response of responses) {
-      for (const item of Array.isArray(response.items) ? response.items : []) {
+      for (const item of payloadItems(response)) {
         if (isUnavailableAccess(item)) continue;
         const remoteID = String((item && item.id) || "");
-        if (!/^[0-9]+$/.test(remoteID) || seen.has(remoteID)) continue;
+        if (!/^[a-z0-9][a-z0-9_-]*$/i.test(remoteID) || seen.has(remoteID)) continue;
         const number = Number(item.number);
         const chapterName = String(item.name || "").trim();
         const label = Number.isFinite(number) ? `Chapter ${number}` : "Chapter";
@@ -898,7 +944,7 @@
           url: href,
           title,
           number: Number.isFinite(number) ? number : null,
-          releaseDate: ISODate(item.createdAt),
+          releaseDate: ISODate(item.createdAt ?? item.created_at),
           language: String(item.language || "en"),
           type: String(item.type || ""),
         });
@@ -945,27 +991,75 @@
 
   async function extractImages(id) {
     const readerURL = readerChapterURL(id);
-    if (readerURL && typeof globalThis.pagev2 === "function") {
+    const remoteID = chapterID(id);
+    if (!/^[0-9]+$/.test(remoteID) && typeof globalThis.pagev2 === "function") {
+      apiV2Required = true;
+      protectionRequired = true;
+      headlessUnsupported = true;
+    } else {
+      await ensureProtectionMode();
+    }
+    const preferAPI = apiV2Required || protectionRequired || Boolean(signerPromise) || !readerURL || typeof globalThis.pagev2 !== "function";
+    if (!preferAPI) {
       try {
         return await readerPageImages(readerURL);
       } catch (_) {
-        // Some app/runtime versions expose only fetchv2. Retain the API
-        // reader fallback for those clients and for numeric chapter IDs.
+        // Retain the API reader fallback when page scraping is unavailable.
       }
     }
-    const remoteID = chapterID(id);
-    const payload = await pageJSON(`${BASE_URL}/api/chapters/${encodeURIComponent(remoteID)}`);
-    const chapter = payload && payload.data ? payload.data : payload;
-    if (isUnavailableAccess(chapter)) throw new Error("MangaFire chapter is locked or requires paid access.");
-    const pages = (chapter && Array.isArray(chapter.pages) ? chapter.pages : [])
-      .map(pageDescriptor)
-      .filter(Boolean);
-    if (!pages.length) throw new Error("MangaFire chapter returned no readable image entries.");
-    return pages;
+    try {
+      const payload = await pageJSON(`${BASE_URL}/api/chapters/${encodeURIComponent(remoteID)}`);
+      const chapter = payload && payload.data ? payload.data : payload;
+      if (isUnavailableAccess(chapter)) throw new Error("MangaFire chapter is locked or requires paid access.");
+      const rawPages = Array.isArray(chapter && chapter.pages)
+        ? chapter.pages
+        : (chapter && chapter.pages && Array.isArray(chapter.pages.items) ? chapter.pages.items : []);
+      const pages = rawPages.map(pageDescriptor).filter(Boolean);
+      if (!pages.length) throw new Error("MangaFire chapter returned no readable image entries.");
+      return pages;
+    } catch (apiError) {
+      if (preferAPI && readerURL && typeof globalThis.pagev2 === "function" && !/locked or requires paid access/i.test(String(apiError && apiError.message))) {
+        try {
+          return await readerPageImages(readerURL);
+        } catch (_) {
+          // Surface the primary API error below.
+        }
+      }
+      throw apiError;
+    }
   }
 
   async function discoveryHome() {
+    await ensureProtectionMode();
+    const mapList = (payload) => payloadItems(payload).map(mapSearchItem).filter(Boolean);
+    if (protectionRequired && typeof globalThis.pagev2 === "function") {
+      const [pop, lat, nic] = await protectedPageJSON([
+        searchURL("__feed:popular", 1),
+        searchURL("__feed:latest", 1),
+        searchURL("__feed:niche", 1),
+      ]);
+      return {
+        sections: [
+          { id: "popular", title: "Popular", items: mapList(pop) },
+          { id: "latest", title: "Latest", items: mapList(lat) },
+          { id: "niche", title: "Niche Gems", items: mapList(nic) },
+        ],
+      };
+    }
     const popular = await searchResults("__feed:popular", 1);
+    if (protectionRequired && typeof globalThis.pagev2 === "function") {
+      const [lat, nic] = await protectedPageJSON([
+        searchURL("__feed:latest", 1),
+        searchURL("__feed:niche", 1),
+      ]);
+      return {
+        sections: [
+          { id: "popular", title: "Popular", items: popular.items },
+          { id: "latest", title: "Latest", items: mapList(lat) },
+          { id: "niche", title: "Niche Gems", items: mapList(nic) },
+        ],
+      };
+    }
     const latest = await searchResults("__feed:latest", 1);
     const niche = await searchResults("__feed:niche", 1);
     return {
