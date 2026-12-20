@@ -321,6 +321,10 @@
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
   },
+  "anime-sama": {
+   "chapterScope": "endpoint-scoped",
+   "requiredCodeFragments": ["function parseChapterID(value)", "owned.oeuvres.includes(chapter.oeuvre)", "async function readReaderPage(slug, readerPath)", "function buildChapterList(steps, counts)"]
+  },
   "aniverse": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function chaptersFrom(rows, seriesURL)", "does not belong to the selected title"]
