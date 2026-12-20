@@ -23,7 +23,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/poseidon-scans/index.js",
-    "sha256": "9bb1a40074b3c5ad95490cf9acfbecdd8845a2b8f3b3b9443193eb537510cdee"
+    "sha256": "9d3d27725cdec8f752e6fe9633a3bee58b04318e98dba55063614e56c425c6c7"
   },
   "familyID": "poseidon-scans",
   "icon": {
@@ -42,9 +42,9 @@
     "timeoutMilliseconds": 30000
   },
   "minimumAppVersion": "1.0.0",
-  "name": "Poseidon Scans (Retired)",
+  "name": "Poseidon Scans",
   "releaseTrack": "beta",
-  "status": "retired",
+  "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/poseidon-scans",
-  "version": "1.0.4"
+  "version": "1.0.5"
 }

@@ -52,9 +52,9 @@ function pageURL(value, expectedChapterNumber) {
   if (
     parts.length !== 5
     || parts[0] !== "asura-images"
-    || !new Set(["chapters", "chapters-restored"]).has(parts[1])
-    || !/^[^/]+$/i.test(parts[2])
-    || Number(parts[3]) !== Number(expectedChapterNumber)
+    || !/^chapters[a-z0-9_-]*$/i.test(parts[1])
+    || !/^[a-z0-9][a-z0-9._-]*$/i.test(parts[2])
+    || !/^[a-z0-9][a-z0-9._-]*$/i.test(parts[3])
     || !/^[a-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(parts[4])
   ) {
     throw new Error("page path is not an Asura Scans chapter image: " + url.pathname);

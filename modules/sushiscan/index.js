@@ -1,0 +1,4865 @@
+"use strict";
+
+(() => {
+  const NAME = "SushiScan";
+  const BASE_URL = "https://sushiscan.net";
+  const HOST_PATTERN = "(?:www\\.)?sushiscan\\.net";
+  const DEFAULT_HEADERS = {
+    Accept: "text/html,application/xhtml+xml",
+    Referer: `${BASE_URL}/`,
+  };
+  // The image CDN answers 403 unless the request carries the site Referer.
+  const IMAGE_HEADERS = {
+    Accept: "image/avif,image/webp,image/*,*/*",
+    Referer: `${BASE_URL}/`,
+  };
+  const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
+  const MAX_ATTEMPTS = 3;
+  const MIN_REQUEST_SPACING = 1000;
+  const GET_CACHE_TTL = 45_000;
+  const getCache = new Map();
+  const VERDICT_TTL = 6 * 60 * 60 * 1000;
+  const MAX_UNKNOWN_LOOKUPS = 6;
+  const verdicts = new Map();
+  const searchSeenByQuery = new Map();
+  let lastRequestAt = 0;
+
+  function sleep(milliseconds) {
+    return new Promise((resolve) => {
+      if (typeof globalThis.setTimeout === "function") globalThis.setTimeout(resolve, milliseconds);
+      else Promise.resolve().then(resolve);
+    });
+  }
+
+  function decodeEntities(value) {
+    const named = { amp: "&", apos: "'", gt: ">", lt: "<", nbsp: " ", quot: '"', rsquo: "\u2019", lsquo: "\u2018", hellip: "\u2026" };
+    return String(value || "")
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+      .replace(/&#([0-9]+);/g, (_, decimal) => String.fromCodePoint(parseInt(decimal, 10)))
+      .replace(/&([a-z]+);/gi, (match, name) => named[name.toLowerCase()] || match);
+  }
+
+  function stripHTML(value) {
+    return decodeEntities(
+      String(value || "")
+        .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+        .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+        .replace(/<br\s*\/?\s*>/gi, "\n")
+        .replace(/<\/p>/gi, "\n")
+        .replace(/<[^>]+>/g, " "),
+    )
+      .replace(/[ \t]+/g, " ")
+      .replace(/\s*\n\s*/g, "\n")
+      .trim();
+  }
+
+  async function responseText(response) {
+    if (!response) return "";
+    if (typeof response.text === "function") {
+      const value = await response.text();
+      if (typeof value === "string") return value;
+    }
+    if (typeof response.body === "string") return response.body;
+    return "";
+  }
+
+  function assertNotChallenge(body) {
+    const head = String(body).slice(0, 6000);
+    if (
+      /<title>\s*(?:Just a moment|Attention Required|Access denied|Checking your browser)/i.test(head)
+      || /cf-challenge|challenge-platform|cf-turnstile|id="challenge-form"/i.test(head)
+    ) {
+      throw new Error(`${NAME} returned a bot-check page instead of content.`);
+    }
+  }
+
+  async function fetchDirect(url, options = {}) {
+    if (typeof globalThis.fetchv2 !== "function") {
+      throw new Error(`${NAME} requires the fetchv2 bridge.`);
+    }
+    const cacheKey = `GET ${url}`;
+    const cached = options.noCache ? null : getCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < GET_CACHE_TTL) return cached.body;
+
+    let lastError = null;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+      if (attempt > 1) await sleep(1500 * (attempt - 1));
+      const spacingWait = lastRequestAt + MIN_REQUEST_SPACING - Date.now();
+      if (spacingWait > 0) await sleep(spacingWait);
+      lastRequestAt = Date.now();
+      let response = null;
+      try {
+        response = await globalThis.fetchv2(url, { ...DEFAULT_HEADERS }, "GET", null, {
+          followRedirects: true,
+          maxBytesHint: options.maxBytesHint || null,
+          responseClass: "html",
+        });
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error(String(error));
+        continue;
+      }
+      const status = Number(response && response.status);
+      if (!response || response.ok === false || (status && (status < 200 || status >= 300))) {
+        lastError = new Error(`${NAME} request failed with HTTP ${status || "error"}.`);
+        if (status && !RETRYABLE_STATUS.has(status)) break;
+        continue;
+      }
+      if (response.bodyDropped) {
+        throw new Error(`${NAME} response was dropped: ${response.dropReason || "size policy"}.`);
+      }
+      const body = await responseText(response);
+      if (!body) {
+        lastError = new Error(`${NAME} returned an empty response.`);
+        continue;
+      }
+      assertNotChallenge(body);
+      if (!options.noCache) {
+        if (getCache.size >= 16) getCache.delete(getCache.keys().next().value);
+        getCache.set(cacheKey, { at: Date.now(), body });
+      }
+      return body;
+    }
+    throw lastError || new Error(`${NAME} request failed.`);
+  }
+
+  // Strict RFC 3986: characters outside the unreserved/reserved sets are
+  // percent-encoded; existing %XX escapes are kept, a stray % becomes %25.
+  function encodeStrict(value) {
+    return String(value)
+      .replace(/%(?![0-9A-Fa-f]{2})/g, "%25")
+      .replace(/[^A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]/gu, (character) => encodeURIComponent(character)
+        .replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`));
+  }
+
+  function queryValue(value) {
+    return encodeURIComponent(String(value)).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  }
+
+  function absoluteURL(value) {
+    const input = decodeEntities(String(value || "").trim());
+    if (!input) return "";
+    if (input.startsWith("https://")) return encodeStrict(input);
+    if (input.startsWith("//")) return encodeStrict(`https:${input}`);
+    if (input.startsWith("/")) return encodeStrict(`${BASE_URL}${input}`);
+    return "";
+  }
+
+  function normalizedSeriesURL(value) {
+    const input = String(value || "").trim();
+    const match = input.match(new RegExp(`^(?:https://${HOST_PATTERN})?/catalogue/([a-z0-9][a-z0-9._%-]*)/?(?:[?#].*)?$`, "i"));
+    if (match) return `${BASE_URL}/catalogue/${match[1].toLowerCase()}/`;
+    throw new Error(`Invalid ${NAME} series identifier.`);
+  }
+
+  function normalizedChapterURL(value) {
+    const input = String(value || "").trim();
+    const match = input.match(new RegExp(`^(?:https://${HOST_PATTERN})?/([a-z0-9][a-z0-9._%-]*)/?(?:[?#].*)?$`, "i"));
+    const slug = match ? match[1].toLowerCase() : "";
+    if (slug && /-(?:chapitre|volume|tome|chapter|vol|oneshot|one-shot|special|hors-serie)/.test(slug)
+      && !["catalogue", "genres", "page", "wp-content"].includes(slug)) {
+      return `${BASE_URL}/${slug}/`;
+    }
+    throw new Error(`Invalid ${NAME} chapter identifier.`);
+  }
+
+  function slugOf(seriesURL) {
+    return (String(seriesURL).match(/\/catalogue\/([^/?#]+)/) || [])[1] || "";
+  }
+
+  function chapterNumber(title) {
+    const match = String(title || "").match(/(?:chapitre|chapter|volume|tome|vol\.?|ch\.?)\s*([0-9]+(?:[.,][0-9]+)?)/i);
+    return match ? Number(match[1].replace(",", ".")) : null;
+  }
+
+  const FRENCH_MONTHS = {
+    janvier: 1, "f\u00e9vrier": 2, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7,
+    "ao\u00fbt": 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, "d\u00e9cembre": 12, decembre: 12,
+  };
+
+  function parseFrenchDate(value) {
+    const match = String(value || "").trim().toLowerCase().match(/^(\d{1,2})\s+([^\s\d]+)\s+(\d{4})$/);
+    if (!match || !FRENCH_MONTHS[match[2]]) return null;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${match[3]}-${pad(FRENCH_MONTHS[match[2]])}-${pad(match[1])}`;
+  }
+
+  // --- content gate -----------------------------------------------------------
+  // Adult / sexualised titles are excluded everywhere (search, feeds, details,
+  // chapters, images). The site mixes in Ecchi, Erotique, Mature and boys/girls
+  // love genres and its catalogue filter can only include genres, and cards
+  // carry no genres, so:
+  //  * the module ships a reviewed snapshot (taken from the site's own genre
+  //    filters) of titles in a blocked genre and of titles that have at least
+  //    one readable, non-blocked genre. Listings hide blocked titles and show
+  //    only snapshot-safe titles;
+  //  * a listed title the snapshot does not know (added since) is looked up on
+  //    its own title page and listed only if its genres are readable and none
+  //    is blocked; at most MAX_UNKNOWN_LOOKUPS per call, the rest are hidden;
+  //  * only the readable book types (manga, manhwa, manhua, comics, BD) are
+  //    listed; fanfiction, novels, artbooks and guidebooks are not;
+  //  * details and chapters check the genre tags and type on the title page,
+  //    and images resolve the chapter's series and check that verdict, always
+  //    live (never from the snapshot).
+  // Every step fails closed: unreadable genres or type, or an unrecognised
+  // page refuses the title.
+  const BLOCKED_GENRES = [
+    "adult", "mature", "smut", "ecchi", "erotique", "erotic", "hentai", "pornographique", "pornographic",
+    "r-18", "r18", "nsfw", "yaoi", "yuri", "shojo ai", "shonen ai", "boys love", "girls love",
+    "lemon", "lolicon", "shotacon", "doujinshi", "sexuel", "sexual", "harem", "gore",
+  ];
+  const ADULT_NAME_PATTERN = /adult|mature|smut|ecchi|erotic|hentai|porn|r-?18|nsfw|sexuel|sexual|yaoi|yuri|shojo.?ai|shonen.?ai|boys.?love|girls.?love|lemon|loli|shota|doujin|harem/i;
+  const ADULT_TITLE_PATTERN = /hentai|porn|\bsex(?:e|y|ual)?\b|erotic|\bnsfw\b|\br-?18\b|\becchi\b|lolicon|shotacon/i;
+  const ALLOWED_TYPES = new Set(["manga", "manhwa", "manhua", "comics", "comic", "bd", "bande dessinee", "global manga", "anime comics"]);
+
+  function normalizeName(value) {
+    return stripHTML(value)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+  const BLOCKED_GENRE_SET = new Set(BLOCKED_GENRES.map(normalizeName));
+
+  function isBlockedName(value) {
+    const name = normalizeName(value);
+    return BLOCKED_GENRE_SET.has(name) || ADULT_NAME_PATTERN.test(name);
+  }
+
+  // Returns {ok, reason}. Titles with no readable genre or type are refused.
+  function verdictFor(genres, type, title) {
+    const list = (genres || []).filter(Boolean);
+    if (!list.length) return { ok: false, reason: "its genres could not be read" };
+    const hit = list.find(isBlockedName);
+    if (hit) return { ok: false, reason: `it is tagged "${hit}"` };
+    if (!type || !ALLOWED_TYPES.has(normalizeName(type))) return { ok: false, reason: `its type "${type || "unknown"}" is not a readable comic type` };
+    if (title && ADULT_TITLE_PATTERN.test(normalizeName(title))) return { ok: false, reason: "its title is adult-themed" };
+    return { ok: true, reason: "" };
+  }
+
+  function refuse(verdict) {
+    return new Error(`${NAME} title is not available in this module (adult/mature content is excluded: ${verdict.reason}).`);
+  }
+
+  function rememberVerdict(slug, verdict) {
+    if (verdicts.size >= 2000) verdicts.delete(verdicts.keys().next().value);
+    verdicts.set(String(slug), { at: Date.now(), verdict });
+  }
+
+  function cachedVerdict(slug) {
+    const entry = verdicts.get(String(slug));
+    return entry && Date.now() - entry.at < VERDICT_TTL ? entry.verdict : null;
+  }
+
+  function catalogueURL(params, page) {
+    const parts = [];
+    for (const [key, value] of params) parts.push(`${key}=${queryValue(value)}`);
+    if (page > 1) parts.push(`page=${page}`);
+    return `${BASE_URL}/catalogue/${parts.length ? `?${parts.join("&")}` : ""}`;
+  }
+
+  function hasNextCatalogue(html, page) {
+    return new RegExp(`href=["'][^"']*[?&;]page=${page + 1}(?:[&"'#])`, "i").test(html);
+  }
+
+  // Reviewed snapshot (2026-12-20) read from the site's own genre filters:
+  // BLOCKED = titles in Ecchi, Erotique, Mature, Shojo-ai or Shonen-ai;
+  // SAFE = titles with at least one readable genre and none of those.
+  const SNAPSHOT_BLOCKED = new Set(`
+008-apprenti-espion
+1-innermost
+1-sexy-cosplay-doll
+1-the-ghost-in-the-shell-tribute
+15-ans-damour-a-devorer
+2-5-dimensional-seduction
+7th-garden
+a-fantasy-lazy-life
+adabana
+adachi-shimamura
+adam-et-eve
+aime-ton-prochain
+air-gear
+ajin
+all-you-need-is-kill
+amer-beton
+anemone-flamboyante
+ao-chan-cant-study
+aot-no-requiem
+aposimz-la-planete-des-marionnettes
+apres-avoir-regarde-le-ciel-etoile
+araragi-express
+asumi
+attache-moi
+au-coeur-du-vice
+autour-delles
+ax-anthologie
+ayakashi-triangle
+back-street-girls
+back-to-you
+bakemonogatari
+basilisk
+basilisk-the-oka-ninja-scrolls
+bastard
+battle-royale-perfect-edition
+be-my-slave
+beach-stars
+beast-complex
+beastars
+beauty-and-the-devil
+belladonna-costa
+bestiarius
+beyond-evil
+biorg-trinity
+bittersweet-sweetheart
+black-blood
+blanche-neige-rouge-sang-chronique-vampirique
+bless-you
+blood-crawling-princess
+blood-lad
+bloody-mary
+bloody-monday-saison-2-la-boite-de-pandore
+bloom-into-you
+blue-yamamoto
+boys-abyss
+brynhildr-in-the-darkness
+cage-of-eden
+ce-yakuza-na-rien-dun-gentleman
+chainsaw-man
+cherry-magic
+citrus
+city-hunter-ultime
+city-hunter-xyz
+coffee-vanilla
+color-collection
+confessions-dun-canard-sex-toy
+coq-de-combat
+cosplay-animal
+country-diary
+crueler-than-dead
+cutie-honey
+dans-labime-du-temps
+dans-lintimite-de-marie
+dark-goddess
+dark-sweet-nightmare
+darling-in-the-franxx
+de-nous-il-ne-restera-que-des-cendres
+dead-end-loop
+dead-tube
+deathtopia
+demon-slave
+devils-line
+die-wergelder
+dirty-pair-la-grande-aventure
+djinn
+dragons-crown
+dreaming-freedom
+drifters
+drug-drop
+druuna
+du-suicide
+eclats-dame
+ecoute-ton-coeur-atami
+elle-minami
+en-proie-au-silence
+ender-geister
+entre-nos-mains
+erased
+errances-demanon
+etudiantes-coquines
+ex-arm
+excuse-me-dentist-its-touching-me
+face-cachee
+failure-frame
+fairy-tail-city-hero
+fairytail
+family-compo-edition-deluxe
+fate-stay-night
+fire-punch
+fleurs-bleues
+food-wars
+food-wars-specialite-du-chef
+frankenstein
+from-end
+game-entre-nos-corps
+gangsta
+gangsta-cursed
+gannibal
+gantz-perfect-edition
+gantzg
+genesis
+gleipnir
+goblin-slayer
+goblin-slayer-year-one
+goddesses-cafe-terrace
+golgo-13
+grand-blue
+green-worldz
+gto-paradise-lost
+gun-frontier
+half-half
+hana-et-la-bete
+hana-no-breath
+happy-books
+happy-sex
+hare-kon
+harem-in-the-fantasy-world-dungeon
+hatsukoi-limited
+hentai-kamen-the-abnormal-super-hero
+high-school-samurai
+highschool-of-the-dead
+himizu
+hirano-et-kagiura
+hokuto-no-ken-la-legende-de-rei
+honey-x-honey
+hot-game
+how-i-married-an-amagami-sister
+hunt-beast-side
+hunt-le-jeu-du-loup-garou
+i-cannot-reach-you
+i-cant-believe-i-slept-with-you
+i-love-you-so-i-kill-you
+i-want-to-see-u-shy
+idolxidol-story
+il-faut-redresser-lempereur-eric
+ilegenes
+im-in-love-with-the-villainess
+infection
+inio-asano-anthology
+innocent
+innocent-rouge
+ino-head-gargoyle
+interspecies-reviewers
+is
+jagaaan
+justfriends
+kamen-teacher-black
+kasane-la-voleuse-de-visage
+kill-la-kill
+kill-logger
+killer-instinct
+king-of-eden
+kiruru-kill-me
+knights-of-sidonia
+la-bataille-de-shanghai-1937
+la-fille-de-la-plage
+la-mariee-du-roi-dragon
+la-pomme-prisonniere
+la-tour-fantome
+lamie-de-ma-fille
+lamour-entre-les-lignes-hirota
+lamour-est-au-menu
+lattaque-des-titans
+lattaque-des-titans-answers
+lattaque-des-titans-before-the-fall
+lattaque-des-titans-birth-of-livai
+lattaque-des-titans-inside
+lattaque-des-titans-lost-girls
+lattaque-des-titans-outside
+le-cedre-et-la-neige
+le-charme-de-luniforme
+le-coeur-de-thomas
+le-complexe-dinferiorite
+le-jeu-du-chat-et-de-la-souris
+le-labo-de-musubu
+le-molosse
+le-monde-de-ran
+le-secret-de-la-souris
+lecole-decomposee
+lenfer-en-bouteille
+les-brigades-immunitaires-black
+les-rives-rouges-de-ladultere
+les-sorcieres-de-la-fin-du-monde
+levius
+levius-est
+lile-panorama
+limperatrice-sanguinaire
+litchi-hikari-club
+liza
+love-fragrance
+love-hina
+love-instruction
+love-mix-up
+love-on-the-job
+love-x-dilemma
+lovey-dovey
+lunatic-lovers
+ma-premiere-fois-avec-le-prince-lion
+madame-dokkaebi
+made-in-heaven
+magical-girl-holy-shit
+magical-girl-of-the-end
+magical-task-force-asuka
+maiwai
+mako-lange-de-la-mort
+manchuria-opium-squad
+mara
+mashima-heros
+master-keaton-remaster
+master-piece
+master-slave
+medaka-box
+mes-cent-contes-mortels
+midnight-devil
+midnight-secretary
+midnight-wolf
+minimum
+miss-fantasmes
+miss-kobayashis-dragon-maid
+mitochon-armageddon-a-la-recherche-des-boules-du-dragon
+mob-shinigami
+mon-destin-entre-les-mains-des-femmes
+mon-homme-a-tout-faire
+monstrophobie
+mother-sarah
+mushoku-tensei
+mw
+my-capricorn-friend
+my-elder-sister
+my-home-hero
+nana
+nana-to-kaoru-black-label
+nana-to-kaoru-last-year
+naru-taru
+negima-le-maitre-magicien-edition-double
+new-york-new-york
+night-cafe-my-sweet-knights
+ninja-slayer
+nisekoi-kosaki-magical-patissiere
+nomi-shiba
+nos-differences-enlacees
+nos-rendez-vous-gourmands
+nosferatu
+not-my-fiance
+notre-hikari-club
+nous-irons-manger-du-crabe
+nozokiana
+nuisible
+octave
+old-fashion-cupcake
+oniria
+open-24-hours-a-day
+orange-lips
+origin
+partners-2-0
+peches-mignons
+perfect-crime
+pieges-charnels
+platinum-end
+pleure-pour-cette-fleur
+poison-quotidien
+police-in-a-pod
+pour-le-pire
+prison-school
+prison-school-les-dessous-de-meiko
+professional-desire
+pulsions-soudaines
+pumpkin-night
+punch-up
+ranpo-gekiga-lanthologie
+ratman
+raw-hero
+real-account
+remonster
+rent-a-girlfriend
+rent-a-really-shy-girlfriend
+requiem-chevalier-vampire
+reveries-demanon
+rhapsody-in-heaven
+riku-do
+robot
+romi-la-sorciere-aux-cornes-de-belier
+romio-vs-juliet
+room-paradise
+rosario-vampire
+rouge-eclipse
+s-a-s
+sacrificial-vote
+saltiness
+sanjis-food-wars
+sankarea-adorable-zombie
+sasaki-et-miyano
+sasaki-et-miyano-anthologie-officielle
+scramblues
+scums-wish
+search-and-destroy
+secret-sweetheart
+secretr
+secretr-en-rtt
+secretr-heures-supp
+sensual-love-affair
+sex-criminals
+she-wasnt-a-guy
+shigahime
+shikigami
+shoujo-sect
+si-nous-etions-adultes
+silent-love
+sirius-twin-stars
+sister-and-giant
+sister-and-vampire
+snegurochka
+solo-camping-for-two
+souvenirs-demanon
+spriggan
+starving-anonymous
+starving-revelation
+stravaganza-la-reine-au-casque-de-fer
+succubus-hitman
+sun-ken-rock
+sunstone
+sunstone-mercy
+super-hxeros
+suspect-alpha-%ce%b1-x-detective-omega-%ce%a9
+sweet-lovin-baby
+sweet-paprika
+switch-me-on
+tales-of-wedding-rings
+tanya-the-evil
+tao-heros-des-forces-occultes
+teach-me-love
+teach-me-more
+team-medical-dragon
+teenage-renaissance
+tenpuru
+terra-formars-rain-hard
+the-boys-edition-deluxe
+the-brave-wish-revenging
+the-idaten-deities-know-only-peace
+the-killer-inside
+the-qwaser-of-stigmata
+the-sound-of-magic
+the-summer-hikaru-died
+the-testament-of-sister-new-devil
+the-testament-of-sister-new-devil-storm
+the-tyrants-comfort-doll
+to-your-eternity
+today-she-is-not-here
+tokko
+tokyo-confidential
+tokyo-ghoul
+tokyo-ghoulre
+tokyo-killers
+triage-x
+trillion-game
+trop-jeune-pour-moi
+true-hiiro
+tsubaki-love
+tu-mappartiens
+umi-no-misaki
+un-monde-formidable
+un-parfum-de-scandale
+un-visage-a-ne-pas-montrer
+under-ninja
+une-femme-de-showa
+unlucky-young-men
+uq-holder
+uragiri-la-trahison-connait-mon-nom
+utsubora
+uzaki-chan-wants-to-hang-out
+vampeerz
+vampire-dormitory
+vampires
+vassalord
+velvet-kiss
+video-girl-ai
+viewfinder
+wallman
+we-never-learn
+welcome-to-the-chemistry-lab
+whos-next
+why-nobody-remembers-my-world
+wild-love
+words-from-the-past
+worlds-end-harem
+worlds-end-harem-fantasy
+yamada-kun-the-7-witches
+yoku-oni
+your-evil-past
+yuko-extraits-de-litterature-japonaise
+yuna-de-la-pension-yuragi
+yuri-is-my-job
+zetman
+zingnize
+zoe-carrington
+`.trim().split("\n"));
+  const SNAPSHOT_SAFE = new Set(`
+07-ghost
+1-a-quoi-tu-joues-ayumu
+1-a-sign-of-affection
+1-alice-in-borderland
+1-assassins-creed-blade-of-shao-jun
+1-assassins-creed-dynasty
+1-asterix
+1-astra-lost-in-space
+1-blissful-land
+1-blizzard-axel
+1-blue-lock
+1-blue-lock-episode-nagi
+1-burn-the-witch
+1-chihayafuru
+1-colocataires-a-leur-maniere
+1-criminelles-fiancailles
+1-crystal-girls
+1-dead-dead-demons-dededededestruction
+1-deadpool-samurai
+1-edens-zero
+1-fairy-tail-la-grande-aventure-de-happy
+1-gachiakuta
+1-ghost-in-the-shell-perfect-edition
+1-ghost-in-the-shell-stand-alone-complex
+1-jojos-bizarre-adventure-crazy-diamonds-demonic-heartbreak
+1-la-petite-princesse-sara
+1-latelier-des-sorciers
+1-le-mystere-des-pingouins
+1-le-roi-demon-et-moi-et-nos-10-enfants
+1-les-chaventures-de-tai-mamie-sue
+1-leviathan-kuroi-shiro
+1-loin-de-moi-pres-de-toi
+1-magi-the-labyrinth-of-magic
+1-meurtres-dans-le-decagone
+1-moi-quand-je-me-reincarne-en-slime
+1-radiant
+1-real
+1-shine
+1-soichi
+1-takane-hana
+1-tokyo-mew-mew
+1-train-de-nuit-dans-la-voie-lactee
+1-wakfu
+1-wolf-girl-black-prince
+1-yu-gi-oh-gx
+1-yuzu-la-petite-veterinaire
+100-bucket-list-of-the-dead
+100-bullets
+100-demons-of-love
+100-doubt
+100-jours-avant-ta-mort
+100-pope
+10th-a-couper-le-souffle
+12-ans
+12-nuits
+13-batailles-une-histoire-de-france
+1629-ou-leffrayante-histoire-des-naufrages-du-jakarta
+1661-koxinga-z
+17-21
+17-ans-une-chronique-du-mal
+1984-la-luciole
+2-card-captor-sakura-clear-card-arc
+2-expressos
+2-iruma-a-lecole-des-demons
+2-le-garcon-da-cote
+2001-nights-stories
+20th-century-boys-perfect-edition
+21st-century-boys-perfect-edition
+22-26
+25-histoires-dun-monde-en-4-dimensions
+2nd-love-once-upon-a-lie
+3-rue-des-mysteres-et-autres-histoires
+360-material
+404-love-not-found
+4life
+5-minutes-forward
+52
+5cm-per-second
+6-game
+666
+6666
+7fates-chakho
+7th-period-rhapsody
+7th-time-loop-the-villainess-enjoys-a-carefree-life
+80c
+a-bord-de-letoile-matutine
+a-certain-scientific-railgun
+a-contre-courant
+a-couple-of-cuckoos
+a-d-after-death
+a-doll-a
+a-fleur-de-peau
+a-game-of-thrones-la-bataille-des-rois
+a-game-of-thrones-le-trone-de-fer
+a-journey-beyond-heaven
+a-la-merci-de-son-ennemi
+a-lassaut-du-roi
+a-nos-amours
+a-nos-fleurs-eternelles
+a-returners-magic-should-be-special
+a-romantic-love-story
+a-silent-voice
+a-tes-cotes
+a-tire-daile
+a-toute-epreuve
+a-town-where-you-live
+a-vicious-circle
+a-x-e-judgment-day
+abaddon
+abara
+abenobashi-magical-shopping-street
+absolute-batman
+absolute-carnage-le-roi-de-sang
+absolute-carnage-mortelle-protection
+absolute-power
+absolute-superman
+absolute-wonder-woman
+abura
+academys-genius-swordmaster
+ace-of-diamond
+acheve-moi
+achille-talon
+act-age
+actes-de-vengeance
+ad-astra
+adam-lultime-robot
+adastra-in-africa
+adelia-le-joug-de-la-fleur
+adieu-eri
+adieu-midori
+adjugee-mariee
+adventure-time
+after-god
+age-of-ultron-must-have
+agenda-attraction
+agent-47-birth-of-the-hitman
+agent-of-my-heart
+ai-city
+ainsi-parlait-zarathoustra
+akane-banashi
+akari
+akatsuki
+akatsuki-jihen
+akira
+akira-edition-originale
+akira-toriyama-histoires-courtes
+aku-le-chasseur-maudit
+akuma-to-love-song
+alan-moore-presente-swamp-thing
+albert-roche-heros-de-guerre
+alchimia
+alcyon
+alea-drumman
+alex-ada
+algerie-une-guerre-francaise
+alice-19th
+alice-au-pays-des-comics
+alice-au-pays-des-merveilles-tamura-junko
+alice-in-borderland-retry
+alice-in-kyoto-forest
+alice-in-murderland
+alice-on-border-road
+alicia-keys-girl-on-fire
+alien
+alien-crash
+alien-ii
+alika
+all-free
+all-in-thats-poker
+all-new-amazing-spider-man
+all-new-ghost-rider-vengeance-mecanique
+all-new-x-men-marvel-now-2014
+all-out
+all-star-batman
+all-star-superman
+altair
+alter-ego
+amanchu
+amants-sous-condition
+amazing-spider-man-100-marvel
+amazing-spider-man-marvel-deluxe-2020
+amazonie
+american-gods
+american-vampire
+american-vampire-legacy
+americas-got-powers
+amour-eternel
+amour-luxe-et-capitalisme
+amour-placebo
+amour-scripte-les-lecons-romantiques-de-lacteur-vedette
+amoureuse-de-mon-petit-ami-de-location
+amours-blessantes
+an-hour-of-romance
+analog-drop
+and
+and-yet-you-are-so-sweet
+ange-leca
+ange-ou-demon
+angel-densetsu
+angel-heart-1st-season-edition-double
+angel-voice
+angel-wings
+angela-inestimable
+angelic-lady
+anguilles-demoniaques
+animal-man-renaissance
+animus
+anne-la-maison-aux-pignons-verts
+annihilation-omnibus
+annihilator
+anorexie-croci
+another
+anthologie-moto-hagio
+anyway-im-falling-in-love-with-you
+ao-ashi
+aphorismes-sur-la-sagesse-dans-la-vie
+aphrodisiac
+apocaline
+apogee
+apollo-11-comment-on-a-marche-sur-la-lune
+appare-jipangu
+appelez-moi-hotesse
+appleseed
+apprenti-criminel
+apres-la-pluie
+aquablue
+aquaman-andromeda
+aquaman-la-mort-du-prince
+aquaman-rebirth
+aquaman-renaissance
+aquaman-sub-diego
+arbos-anima
+arc-en-ciel-le-plus-beau-poisson-des-oceans
+arcanum
+arctica
+are-you-alice
+arena
+aria
+ariadne-lempire-celeste
+arifureta-de-zero-a-heros
+aromantic-love-story
+arrete-de-me-chauffer-nagatoro
+arreter-le-temps-et-devenir-coquins
+arrow-la-serie-tv
+arsene-lupin
+arthur-curry-aquaman
+artiste-un-chef-dexception
+asadora
+asana-nest-pas-hetero
+ascender
+ascension
+asgard
+ashen-memories
+ashidaka-the-iron-hero
+ashita-no-joe
+ashman
+asobi-asobase
+assassination-classroom
+assassins
+assassins-creed-valhalla
+assassins-creed-valhalla-les-mythes-oublies
+assistante-mangaka-le-blog
+astonishing-spider-man-wolverine
+astonishing-x-men-la-vie-en-x
+astonishing-x-men-surdoues-must-have
+astonishing-x-men-xenogenese
+astra-saga
+astral-pet-store
+astro-boy
+atlantid
+atlantis-attaque
+atom-the-beginning
+atomic-strip
+attrapez-moi-ce-milliardaire
+au-coeur-de-fukushima-journal-dun-travailleur-de-la-centrale-nucleaire
+au-coeur-de-la-terre
+au-coeur-du-desert
+au-coeur-du-donjon
+au-dela-de-lapparence
+au-diable-le-prince-charmant
+au-fil-de-leau
+au-grand-air
+au-revoir-mina
+aucune-tombe-assez-profonde
+audition-pour-une-dauphine
+autopsie
+avec-toi
+avengers-100-marvel-2020
+avengers-by-jonathan-hickman-the-complete-collection
+avengers-defenders-tarot
+avengers-defenders-war-must-have
+avengers-fantastic-four-empyre
+avengers-la-guerre-krees-skrulls-must-have
+avengers-la-separation
+avengers-legends-of-marvel
+avengers-les-origines
+avengers-lintegrale-1963-1964
+avengers-marvel-now-2014
+avengers-quete-celeste
+avengers-twilight-le-crepuscule-des-heros
+avengers-ultron-unlimited-must-have
+avengers-vs-x-men
+avengers-x-men-axis
+avoue-que-tu-maimes
+awa-koi
+aweto
+aya-tsu
+ayakashi-legendes-des-cinq-royaumes
+ayako
+ayako-lenfant-de-la-nuit
+ayanashi
+ayashi-no-ceres
+ayashimon
+ayati
+aza-koi
+babel-shigematsu-narumi
+baby-sitters
+backhome
+bad-boyfriend
+bad-luck-witch
+badass-cop-dolphin
+badducks
+badlands
+bakuman
+bakuon-retto
+ballad-opera
+banale-a-tout-prix
+banana-fish
+baptism
+barbara
+barbara-lentre-deux-mondes
+barrier
+basketful-of-heads
+bat-mad
+bat-man-first-knight
+batgirl-annee-un
+batgirl-renaissance
+bathtub-brothers
+batman-a-la-vie-a-la-mort
+batman-amere-victoire
+batman-anarky
+batman-and-the-justice-league
+batman-annee-100
+batman-annee-deux
+batman-annee-un
+batman-anthologie
+batman-arkham
+batman-arkham-asylum
+batman-arkham-knight
+batman-aventures
+batman-beyond
+batman-beyond-the-white-knight
+batman-black-and-white
+batman-cataclysme
+batman-cher-detective
+batman-chronicles-1987
+batman-chronicles-1988
+batman-cite-brisee-et-autres-histoires
+batman-city-of-madness
+batman-creature-de-la-nuit
+batman-curse-of-the-white-knight
+batman-damned
+batman-dark-city
+batman-dark-detective
+batman-dark-knight-iii
+batman-dark-knight-returns
+batman-dark-knight-returns-the-golden-child
+batman-dark-knight-the-last-crusade
+batman-dark-patterns
+batman-death-metal
+batman-des-cris-dans-la-nuit
+batman-des-ombres-dans-la-nuit
+batman-detective
+batman-detective-comics
+batman-detective-infinite
+batman-ego
+batman-empereur-pingouin
+batman-et-les-monstres
+batman-eternal
+batman-fortnite
+batman-gotham-by-gaslight
+batman-gotham-central
+batman-huntress-cry-for-blood
+batman-imposter
+batman-infinite
+batman-joker-deadly-duo
+batman-joker-war
+batman-jours-de-colere
+batman-judge-dredd
+batman-justice-buster
+batman-killing-joke
+batman-killing-time
+batman-knightfall
+batman-la-derniere-sentinelle
+batman-la-guerre-des-rires-et-des-enigmes
+batman-la-lame-dazrael
+batman-la-legende-jim-aparo
+batman-la-legende-neal-adams
+batman-la-malediction-qui-sabattit-sur-gotham
+batman-la-nouvelle-aube
+batman-la-nuit-des-monstres
+batman-la-proie-dhugo-strange
+batman-la-resurrection-de-ras-al-ghul
+batman-la-revanche-de-bane
+batman-la-saga-de-ras-al-ghul
+batman-la-splendeur-du-pingouin
+batman-lalliance-des-heros
+batman-lan-zero
+batman-last-knight-on-earth
+batman-le-chevalier-noir
+batman-le-culte
+batman-le-fils-prodigue
+batman-lenfant-des-reves
+batman-lenigme-de-red-hood
+batman-les-adaptation-animees
+batman-les-derniers-jours-du-chevalier-noir
+batman-les-patients-darkham
+batman-les-tortues-ninja
+batman-les-tourments-de-double-face
+batman-little-gotham
+batman-mad-love
+batman-metal
+batman-metal-le-multivers-noir
+batman-meurtrier-fugitif
+batman-mythology
+batman-new-gotham
+batman-no-mans-land
+batman-nocturne
+batman-noel
+batman-one-bad-day
+batman-one-dark-knight
+batman-rebirth
+batman-renaissance
+batman-robin
+batman-robin-dynamic-duo
+batman-robin-eternal
+batman-shadow-war
+batman-silence
+batman-sombre-reflet
+batman-spawn
+batman-spawn-1994
+batman-superman-worlds-finest
+batman-tales-of-the-demon
+batman-terre-un
+batman-the-dailies
+batman-the-dark-knight-strikes-again
+batman-the-knight
+batman-trois-jokers
+batman-un-deuil-dans-la-famille
+batman-un-long-halloween
+batman-universe
+batman-vampire
+batman-vs-deathstroke
+batman-wayne-family-adventures
+batman-white-knight
+batman-white-knight-generation-joker
+batman-white-knight-harley-quinn
+battle-through-the-heavens
+batwoman-renaissance
+bb-hell
+be-blues
+be-loved
+be-twin-you-and-me
+beast-master
+beauty-in-a-click
+beck
+becoming-you
+beelzebub
+beelzebub-et-autres-histoires-malefiques
+beet-the-vandel-buster
+before-watchmen
+bellatrix
+belleville-story
+ben-reilly-spider-man-en-quete-dhumanite
+benoit-saint-denis-god-of-war
+berry-dynamite
+berserk
+berserk-le-chevalier-du-dragon-des-flammes
+berserk-of-gluttony
+beyblade-metal-fusion
+beyblade-x
+beyond
+beyond-the-clouds-la-fillette-tombee-du-ciel
+bienvenue-a-aweon-mall
+bienvenue-a-pandemonia
+bienvenue-au-club
+bienvenue-dans-la-nhk
+big-game
+big-man-plans
+big-order
+billion-dogs
+billy-bat
+billy-the-kid-21
+biomega
+birdcage-castle
+birdking
+birdmen
+birds-of-prey-black-canary
+birds-of-prey-harley-quinn
+birds-of-prey-huntress
+birds-of-prey-rebirth
+black-beard-delitte
+black-box
+black-butler
+black-canary-new-killer-star
+black-cat
+black-cat-100-marvel-2020
+black-clover
+black-clover-quartet-knights
+black-et-mortamere
+black-fist-la-naissance-dune-legende
+black-guy-white-girl
+black-hammer
+black-hand-iron-head
+black-hole
+black-jack
+black-jack-le-medecin-en-noir
+black-lagoon
+black-marriage
+black-monday-murders
+black-panther-au-coeur-du-wakanda-next-gen
+black-panther-qui-est-la-panthere-noire-must-have
+black-paradox
+black-prince-white-prince
+black-rose-alice
+black-rose-alice-d-c-al-fine
+black-science
+black-shadow
+black-torch
+black-widow-100-marvel-2014
+black-widow-marvel-knights
+blackest-night
+blackfury
+blackjack-neo
+blacksad
+blade-100-marvel-2024
+blade-runner-2019
+blade-runner-2029
+blake-et-mortimer
+blame-edition-deluxe
+blankets
+blasfamous
+blazer-drive
+bleach
+bless
+blessures-nocturnes
+blood-blockade-battlefront
+blood-hunt
+blood-steel
+bloodborne
+bloodline-symphony
+bloodshot-bliss-comics-2013
+bloody-delinquent-girl-chainsaw
+bloody-monday
+bloody-monday-saison-3
+bloody-prince
+bloody-secret
+bloom
+blooming-girls
+blossom
+blotch
+blue
+blue-blood-gears
+blue-box
+blue-corner
+blue-exorcist
+blue-eyes-sword
+blue-flag
+blue-giant
+blue-giant-explorer
+blue-giant-supreme
+blue-heaven
+blue-hole
+blue-lock-egoist-bible-guide-officiel
+blue-period
+blue-phobia
+blue-spring-ride
+blue-wolves
+blue-world
+blues-46
+blush
+bobigny-1972
+bodycount
+boire-pour-fuir-ma-solitude
+bokko-stratege
+bokurano-notre-enjeu
+bomb-x
+bonbon-super
+bonne-nuit-punpun
+bootsleg
+borgia
+born-to-be-on-air
+boruto-naruto-next-generations
+boruto-two-blue-vortex
+boss-renoma
+bosse-ou-creve
+bouncer
+bounder
+boxers-blast
+boys-of-the-dead
+boys-run-the-riot
+brainstorm-seduction
+bravest-journey
+brian-azzarello-presente-hellblazer
+briar-la-rebelle-au-bois-dormant
+brigade-babylone
+brigade-doutre-tombe
+brightest-day
+brulant-souvenir
+brzrkr
+brzrkr-bloodlines
+btooom
+buddy-longway
+buffy-contre-les-vampires
+bug
+bully-wars
+bunza-linsouciant
+burn-the-house-down
+bus-for-spring
+buso-renkin
+buster-keel
+butterfly-beast
+butterfly-beast-ii
+by-the-grace-of-the-gods
+bye-bye-liberty
+c-o-w-l
+ca-reste-entre-nous
+cagaster
+call-of-duty-vanguard
+call-of-the-night
+called-game
+candy-flurry
+capeta
+capitaine-albator-dimension-voyage
+capitaine-albator-edition-integrale
+captain-america-100-marvel-2004
+captain-america-la-legende-vivante-deluxe-2018
+captain-america-marvel-now-2014
+captain-america-symbol-of-truth
+captain-britain
+captain-marvel-la-mort-de-captain-marvel
+captain-tsubasa
+captain-tsubasa-kids-dream
+carciphona
+card-captor-sakura-edition-nakayoshi-60th-anniversary
+carnage
+carnage-black-white-blood
+carnets-de-massacre
+carole-tuesday
+cartland
+casanova-au-service-de-le-m-p-i-r-e
+castan
+cat-street
+catastrophic-necromancer
+cats-eye-edition-deluxe
+catwoman-a-rome
+catwoman-eternal
+catwoman-le-dernier-braquage
+catwoman-lonely-city
+catwoman-renaissance
+catwoman-under-the-moon
+ce-printemps-remanent
+ce-quil-reste-de-nous
+ce-vide-au-fond-de-moi
+cedric
+celle-que
+celle-que-je-suis
+cellule-poison
+celui-qui-hantait-les-tenebres
+cendrillon-malgre-elle
+centaures
+centuria
+ces-jours-qui-disparaissent
+ces-nuances-entre-nous
+cest-de-lamour-crois-moi
+cest-mon-premier-amour-mais
+cest-un-oiseau
+cetait-nous
+ceux-qui-nexistaient-plus
+championze
+chandrahas-la-legende-de-limmortel
+charlotte-imperatrice
+chasse-au-cadavre
+cheat-skill-level-up
+check-me-up
+checkmate
+cheeky-love
+chere-maman-les-meres-aussi-peuvent-etre-toxiques
+cherish
+chi-une-vie-de-chat
+chi-une-vie-de-chat-en-france
+chiisako-garden
+chiisakobe
+childeath
+chillin-life-in-a-different-world
+chiruran
+chobits
+chocolate-girl
+chocolate-vampire
+chocotan
+chopperman
+chopperman-le-super-docteur-des-petits-et-des-grands
+choujin-x
+chroniques-de-la-lune-noire
+chroniques-de-la-lune-noire-lempire-de-la-negation
+chroniques-de-la-mariee-de-bretagne
+chroniques-de-lapicyan
+chroniques-des-7-cites
+chrononauts
+chronos-ruler
+cicatrices
+cigarette-cherry
+cinema-purgatorio
+cinq-avril
+city-hall
+city-hunter-rebirth
+civil-war-ii-must-have-2024
+civil-war-marvel-deluxe
+civil-war-must-have-2020
+cixi-de-troy
+claire-et-malou
+clarity-le-souffle-de-la-vie
+clark-kent-superman
+claymore
+claymore-ersel
+cleopatre-destinee-dune-reine-degypte
+clevatess
+close-to-heaven
+clown-doctor
+codebreaker
+codex-sanguinis
+coelacanth
+coeur-college
+coeur-de-herisson
+coffee-time
+collision
+colonisation
+colorless
+comanche
+come-to-me
+come-to-me-wedding
+comet-girl
+comic-cue
+commando-samourai-1549
+comme-les-autres
+comme-par-hasard
+comme-sur-un-nuage
+comme-un-adieu
+comment-aborder-les-filles-en-soirees
+comment-en-finir-avec-son-ex
+comment-jai-survecu-au-manoir-wynknight
+comment-je-lui-dis-adieu
+comment-ne-pas-taimer
+complainte-des-landes-perdues
+confession
+conquetes
+contagion-terreur-a-new-york
+contamination
+contes-du-japon-dautrefois
+contes-merveilleux-du-printemps
+contest-of-champions-le-tournoi-des-champions-must-have
+contrapaso
+contro-natura
+cooking-karine
+coppelion
+coq-de-baston
+corps-solitaires
+corps-vivante
+corso
+corvax-stigmata
+cosmic-ghost-rider-bebe-thanos-doit-mourir
+cosmic-ghost-rider-la-vengeance-du-ghost-rider-cosmique
+cosmic-ghost-rider-le-ghost-rider-cosmique-detruit-lhistoire-marvel
+cosplay-cops
+countrouble
+couple-breaker
+courage-nako
+cowboy-bebop
+coyotes
+crayon-shin-chan
+crazy-zoo
+creature-commandos-presente-frankenstein
+creepy-cat
+crime-et-chatiment
+criminal
+criminal-sale-week-end
+criminal-un-ete-cruel
+crimson-hero
+crimson-wolf
+crisis-compagnon
+crisis-on-infinite-earths
+croisade
+croquemitaines
+crown
+crows
+crows-zero-2
+crusaders
+crush-on-you
+crying-freeman
+cuisine-chinoise
+cul-de-sac
+cura-lesprit-de-dracula
+cyber-weapon-z
+cyberpunk-2077
+cyberwar
+cyborg-009
+cyfandir-chronicles
+d-gray-man
+daemon
+dai-dark
+daisy
+daisy-how-to-become-the-dukes-fiancee
+daisy-lyceennes-a-fukushima
+dakota
+damn-reincarnation
+damn-them-all
+dandadan
+dandara
+danger-street
+dangerous-love
+danny-ketch-ghost-rider-sang-et-vengeance
+dans-la-peau-de-miwa
+dans-le-premier-train-du-matin
+dans-le-sens-du-vent-nord-nord-ouest
+dans-le-ventre-du-dragon
+dans-les-yeux-de-lya
+dans-lombre-de-creamy
+dans-lombre-de-la-lune
+dans-lombre-de-ton-regard
+dans-un-rayon-de-soleil
+dans-un-recoin-de-ce-monde
+daredevil-100-marvel-2020
+daredevil-all-new-marvel-now-2015
+daredevil-battlin-jack-murdock
+daredevil-cauchemar
+daredevil-echo-tranches-de-vide-must-have
+daredevil-end-of-days-must-have
+daredevil-legacy
+daredevil-noir-poker-menteur
+daredevil-par-ann-nocenti
+daredevil-par-bendis-1998-marvel-deluxe
+daredevil-par-brubaker-1998-marvel-deluxe
+daredevil-sous-laile-du-diable-must-have
+daredevil-vs-punisher-la-fin-justifie-les-moyens
+dark-avengers-prelude
+dark-crisis-on-infinite-earths
+dark-grimoire
+dark-knights-of-steel
+dark-knights-of-steel-allwinter
+dark-night-une-histoire-vraie
+dark-ride
+dark-souls-redemption
+dark-web
+dartagnan-journal-dun-cadet
+darwin
+darwins-game
+darwins-incident
+david
+dawn-of-green-arrow-black-canary
+dawn-of-green-lantern
+dawn-of-justice-society-of-america
+dawn-of-shazam
+dawn-of-superman
+dawn-of-titans
+dawnrunner
+daytime-shooting-star
+daytime-star
+daytripper
+dc-absolute-collector-comic-shops-assemble
+dc-comics-anthologie
+dc-infinite-frontier
+dc-infinite-frontier-justice-incarnee
+dc-super-hero-girls
+dc-super-hero-girls-bienvenue-a-metropolis-high
+dc-the-new-frontier
+dc-univers-rebirth
+dc-univers-rebirth-le-badge
+dc-univers-rebirth-superman
+dc-vampires
+dc-vampires-world-war-v
+dceased
+dceased-hope-at-worlds-end
+dceased-unkillables
+de-cape-et-de-crocs
+de-cape-et-de-mots
+de-lautre-cote-de-lhorizon
+de-pierre-et-dos
+de-tueuse-a-princesse
+dead-account
+dead-rock
+deadly-class
+deadly-neighborhood-spider-man
+deadman-wonderland
+deadpool-100-marvel-2023
+deadpool-100-marvel-2025
+deadpool-badder-blood
+deadpool-black-white-blood
+deadpool-il-faut-soigner-le-soldat-wilson
+deadpool-le-canard
+deadpool-les-guerres-tres-tres-secretes
+deadpool-les-noces-de-dracula
+deadpool-marvel-dark-2014
+deadpool-marvel-select-2013
+deadpool-pousuite-circulaire-must-have
+deadpool-pulp
+deadpool-retour-au-noir
+deadpool-suicide-kings
+deadpool-trop-tot
+deadpool-vs-carnage-chaine-symbiotique
+deadpool-vs-punisher
+deadpool-vs-thanos
+deadpool-vs-x-force
+deadpool-wolverine
+deadpool-wolverine-wwiii
+deadshot-les-secret-six
+dear
+dear-brother
+dear-call
+death-note
+death-note-black-edition
+death-note-tokubetsu-yomikiri
+death-or-glory
+deaths-choice
+deathstroke-rebirth
+decorum
+dedale
+deep-scar
+deep-sea-aquarium-magmell
+defiguree
+demain-les-oiseaux-edition-prestige
+demokratia
+demon-days
+demon-slayer
+demon-slayer-rengoku-kyoujurou-gaiden
+demon-slayer-school-days
+demon-slayer-spin-off
+demon-slayer-tomioka-giyuu-gaiden
+demon-tune
+demon-wars
+demonic-evolution
+demons-star
+dengeki-daisy
+denjin-n
+derniere-heure
+derriere-le-ciel-gris
+des-assassins
+des-villes-et-des-femmes
+descender
+desert-9
+designs
+desperate-housecat-co
+destins-coreens
+detective-conan
+detonations
+deux-femmes-le-gouefflec
+deux-filles-nues
+deux-freres
+devil-devised-departure
+devil-may-cry-les-chroniques-de-vergil
+devils-lost-soul
+devils-reign
+diablomachia
+diamond-in-the-rough
+die-die-die
+dingue-de-toi
+dinosaurs-sanctuary
+discours-de-la-methode
+distress
+dites-moi-princesse
+diver
+divines
+dix-secondes
+django-unchained
+dmz
+dna%c2%b2
+do-a-power-bomb
+do-you-know-my-detective
+docteur-fatalis-100-marvel-2020
+docteur-yokai
+doctor-strange-100-marvel-2019
+dofus
+dog-end
+dogs
+dogs-bullets-carnage
+dolls
+dolly-kill-kill
+donjon-parade
+donjons-dragons
+dont-call-it-mystery
+dont-fake-your-smile
+dont-worry-be-happy
+doom-patrol
+doomsday-clock
+doomwar-la-guerre-de-fatalis
+doppelganger
+dorohedoro
+dororo
+double-7
+double-je
+double-masque
+double-tromperie
+doubt-me
+down-under
+dr-dmat
+dr-koto
+dr-slump-ultimate-edition
+dr-stone
+dr-stone-reboot-byakuya
+dr-watson
+dracula
+dracula-bess
+dracula-universal-monsters
+dragon-axiom
+dragon-ball
+dragon-ball-extra-comment-je-me-suis-reincarne-en-yamcha
+dragon-ball-perfect-edition
+dragon-ball-sd
+dragon-ball-super
+dragon-ball-z-les-films
+dragon-head-edition-double
+dragon-quest-emblem-of-roto
+dragon-quest-les-heritiers-de-lembleme
+dragon-quest-the-adventure-of-dai-the-hero-avan-and-the-dark-lord-of-hellfire
+drcl-midnight-children
+dream-team
+dreamin-sun
+dreamland
+dreamland-remaster
+dress-of-illusional-monster
+drifting-dragons
+droles-de-racailles
+droners-tales-of-nui
+du-cote-de-lenfer
+du-haut-de-mon-monde
+du-mouvement-de-la-terre
+duc-frileux-cherche-chaleur
+duellistes-knight-of-flower
+duke-yves-h-hermann
+dune-chroniques-darrakeen
+dune-ladaptation-officielle-du-film
+dune-le-roman-graphique
+dune-maison-atreides
+dune-maison-harkonnen
+dungeon-odyssey
+durango
+durango-la-jeunesse
+duranki
+earth-2
+east-of-west
+eater
+echo-terry-moore
+echoes-sanbe-kei
+eclipse-humaine
+ed-brubaker-presente-catwoman
+eden-its-an-endless-world
+edge-of-spider-verse-au-bord-du-gouffre
+edge-of-spider-verse-la-societe-de-laraignee
+edge-of-spider-verse-nouvelle-vague
+ei8ht
+eitaro-le-negociateur
+elden-ring-le-chemin-vers-larbre-monde
+eleceed
+elegant-yokai-apartment-life
+elegie-de-tokyo
+elektra-black-white-blood
+elfen-lied
+elin-la-charmeuse-de-betes
+elio-le-fugitif
+elisabeth-ire-lambition-dune-reine
+ellana-la-quete-dewilan
+elle-et-son-chat
+elle-nest-rien-qua-moi
+elles
+ellie
+elric
+embers
+emblaming-une-autre-histoire-de-frankenstein
+emile-ou-de-leducation
+emma-et-capucine
+emma-po-tse
+emmy-et-les-derniers-elfes
+empire-usa
+empires
+empreintes
+empress
+en-attendant-lundi
+en-garde
+en-quete-de-redemption
+en-scene
+end-star-communication
+enfant-des-abysses
+enfin-ensemble
+eniac
+enigma
+entre-deux
+entre-deux-watanabe-peko
+entre-les-lignes
+entre-toi-moi
+entretien-avec-un-vampire-lhistoire-de-claudia
+epouse-moi-atsumori
+ernest-rebecca
+errance
+erreur-de-destinataire
+es-eternal-sabbath
+et-plus-si-affinites
+et-soudain-le-futur
+ether
+euterpe
+everdark
+evil-heart
+evol
+evolution-z
+ex-humans
+ex-machina
+ex-nihilo
+excalibur-marvel-deluxe-2022
+existence
+eyeshield-21
+fables
+fables-1001-nuits-de-neige
+fables-the-wolf-among-us
+fairest
+fairy-tail-blue-mistral
+fairy-tail-s
+fairy-tail-zero
+fairytail-100-years-quest
+fais-un-voeu
+family-complex
+fanboys-vs-zombies
+fantastic-four-100-marvel-2019
+fantastic-four-1234-must-have
+fantastic-four-antithese
+fantastic-four-full-circle
+fantastic-four-grand-design
+fantastic-four-les-nouveaux-fantastiques
+fantastic-four-lhistoire-dune-vie
+fantastic-four-marvel-deluxe-2025
+fantastic-four-marvel-knights-4-must-have
+fantastic-four-par-john-byrne-omnibus
+fantastic-four-par-jonathan-hickman-omnibus
+far-cry-les-larmes-desperanza
+far-sector
+faster-than-a-kiss
+fatale
+fatum
+fausse-petite-amie
+fear-itself-must-have-2022
+ff
+fidji
+fille-dargent-fille-corbeau
+filles-uniques
+final-crisis
+fire-force
+fire-power
+five
+flare-zero
+flash-anthologie
+flash-la-legende
+flash-la-serie-tv
+flash-rebirth
+flash-renaissance
+flashpoint
+flashpoint-beyond
+flashpoint-prelude
+flat-out
+flcl-fuli-culi
+fleur-de-lombre
+fleur-de-nuit
+fleur-de-pierre
+fleur-du-desert
+fleurs-en-suspens
+flex-mentallo
+flow-urushibara-yuki
+flowers-for-seri
+flowers-for-vincent
+flying-witch
+folles-passions
+fondu-au-noir
+food-wars-letoile
+fool-night
+fools-paradise
+forever-my-love
+forgotten-blade
+formosa-x-1624
+fortress-of-apocalypse
+fossiles-de-reves
+four-knights-of-the-apocalypse
+foutue-romance
+fragile
+fragments-delles
+fragments-dhorreur
+frank-lincoln
+frankenstein-linus-liu
+frankenstein-ou-le-promethee-moderne
+frau-faust
+freaks-cafe
+freaky-girls
+freesia
+friends-games
+frieren
+frieren-anthologie
+frnck
+from-bureaucrat-to-villainess
+fruits-basket
+fruits-basket-another
+fuka
+fukuneko-les-chats-du-bonheur
+fukushima-chronique-dun-accident-sans-fin
+full-drum
+full-moon-a-la-recherche-de-la-pleine-lune
+fullmetal-alchemist
+fullmetal-alchemist-perfect-edition
+funeral-concerto
+fuse-box
+future-state-batman
+future-state-justice-league
+future-state-superman
+futures-end
+g-o-d-s-le-quatrieme-axe
+gakuen-ouji-playboy-academy
+galere-of-thrones
+gals
+gamaran
+gamaran-le-tournoi-ultime
+game-over
+gantz-osaka
+gantze
+garth-ennis-presente-hellblazer
+gaston
+gate-7
+gdgd-dogs
+gekiga-fanatics
+gene-bride
+genocidal-organ
+genshiken
+geoff-johns-presente-flash
+geoff-johns-presente-green-lantern
+geoff-johns-presente-superman
+george-best-twist-and-shoot
+georgie
+gereksiz-la-dimension-invisible
+get-backers
+ghost-in-the-shell-la-saga-cyberpunk-decryptee
+ghost-lady-the-black-museum
+ghost-money
+ghost-rider-wolverine-les-armes-de-la-vengeance
+ghostface
+giacomo-foscari
+giant-days
+giant-size-x-men-seconde-genese
+giant-size-x-men-tornade-interieure
+gideon-falls
+gigantis
+gil-st-andre
+gintama
+girl-crush
+girl-power-antonioni
+girlfriend-girlfriend
+girls-last-tour
+give-my-regards-to-black-jack
+glaucos
+glenn-ichinose-la-catastrophe-de-ses-16-ans
+gloutons-dragons
+gloutons-dragons-guide-officiel-the-adventurers-bible
+goal
+goblin-slayer-brand-new-day
+goblin-slayer-dai-katana
+god-country
+god-of-war
+goggles
+gogo-monster
+gokinjo-une-vie-de-quartier
+gokurakugai
+gokusen
+golden-dogs
+golden-sheep
+goldfish
+gone-with-the-wind
+good-morning-little-briar-rose
+goodnight-i-love-you
+goodnight-world
+gotham-academy
+gotham-city-annee-un
+gourmet-detective
+goyo
+granblue-fantasy
+grant-morrison-presente-batman
+grappler-baki
+grayson
+great-kaiju-gaea-tima
+great-teacher-onizuka
+great-trailers
+green-arrow-annee-un
+green-arrow-rebirth
+green-arrow-renaissance
+green-arrow-the-longbow-hunters
+green-blood
+green-lantern-corps
+green-lantern-emerald-twilight
+green-lantern-green-arrow
+green-lantern-le-retour-dhal-jordan
+green-lantern-legacy
+green-lantern-rebirth
+green-lantern-renaissance
+green-lantern-terre-un
+greg-rucka-presente-wonder-woman
+grendel
+grendizer-giga
+grimms-manga
+groot-deracine
+groot-je-suis-groot
+gt-r-great-transporter-ryuji
+gto-bad-company
+gto-shonan-14-days
+guerres-et-dragons
+gunnm
+gunnm-last-order
+gunnm-mars-chronicle
+gunnm-other-stories
+gunslinger-spawn
+gyo
+h3-school
+habana-2150
+habemus-bastard
+hades-ou-lenfer-des-noces
+hagakure-le-code-du-samourai
+haikyu
+hajime-teddy-riner-lascension-dune-legende
+hajimenoippo
+hakoniwa-angel
+hal-jordan-green-lantern
+halcyon-lunch
+hamlet
+hana-boro
+hana-linaccessible
+hana-nochi-hare
+hana-yori-dango
+hand-of-fate
+hanebad
+happiness
+happy-end
+happy-marriage
+happy-parents
+hard-bargain
+hard-melody
+harleen
+harley-ivy
+harley-quinn-breaking-glass
+harley-quinn-infinite
+harley-quinn-les-sirenes-de-gotham
+harley-quinn-little-black-book
+harley-quinn-power-girl
+harley-quinn-rebirth
+harley-quinn-renaissance
+harley-quinn-solo
+harmonie-secrete
+harmony
+harry-makito-magicien-et-sauveur-de-sorcieres
+hawkeye-100-marvel-2013
+hawkeye-vs-deadpool
+hawkmoon
+hayate-the-combat-butler
+he-came-for-learning-love
+he-is-a-beast
+head-trick
+heart-program
+heartbeats
+heartful-company
+heavens-design-team
+heidi
+hell-west
+hellblazer-le-mystere-de-la-prof-sans-coeur
+hellblazer-rise-fall
+hellfire-messenger
+hellions-quils-restent-des-serpents
+hello-hello-and-hello
+hello-kitty
+hells-kitchen
+hells-paradise
+hellsing
+her-royal-highness-seems-to-be-angry
+heritages
+hero-skill-achats-en-ligne
+heroes-in-crisis
+heroes-reborn-100-marvel-2021
+heroine-malgre-moi
+heros-fragile
+heterogenia-linguistico-etude-linguistique-des-especes-fantastiques
+hey-gyamon-new-cyborg-blues
+hibi-chouchou-edelweiss-et-papillons
+hideout
+higanjima-lile-des-vampires
+higehiro
+hikaru-no-go
+himawari-house
+hinomaru-sumo
+hiraeth-la-fin-du-voyage
+histoire-couleur-terre
+histoire-et-destins
+histoires-de-femmes
+historie
+hitler
+hitler-est-mort
+hitman-les-coulisses-du-manga
+hitomi
+hitomoji-stress-mortel
+hiyokoi
+hokusai
+hokuto-no-ken-la-legende-de-garuda
+hokuto-no-ken-raoh-gaiden
+hokuto-no-ken-toki-gaiden
+hokuto-no-ken-ultimate
+homunculus
+honey-come-honey
+honey-lemon-soda
+horimiya
+horion
+horizon-jeong-ji-hun
+horizon-zero-dawn
+hors-de-question-de-tepouser
+host-club-le-lycee-de-la-seduction
+hot-gimmick
+hotaru
+hotel
+hotel-voynich
+house-of-m-must-have
+house-of-slaughter
+house-of-x-powers-of-x
+hozuki-le-stoique
+hse-human-stock-exchange
+hug-me-please
+human-target
+human-target-tom-king
+humanitas
+hungry-marie
+hunter-x-hunter
+i-am-a-hero
+i-became-a-sitter-for-the-obsessive-villains
+i-fell-in-love-after-school
+i-hate-fairyland
+i-love-hana-kun
+i-love-you-baby
+i-r
+ichi-the-witch
+ichigo-stories
+ici-on-a-toujours-une-raison-de-sourire
+idinvaded-brake-broken
+igai
+ikigami
+ikki-mandara
+il-deserte-georges-ou-la-vie-sauvage
+il-faut-flinguer-ramirez
+illegal-rare
+im-standing-on-a-million-lives
+im-the-max-level-newbie
+im-the-only-wolf
+imadoki
+imaginary
+immortal-hulk
+immortal-hulk-apocryphes
+immortal-hulk-de-grands-pouvoirs
+immortal-x-men-marvel-deluxe-2024
+immortalite-chatiment
+immortals-fenyx-rising
+in-love-with-my-teacher
+in-love-with-you
+in-ones-last-moment
+inazuma-eleven
+inazuma-eleven-go
+inazuma-eleven-x-tra
+inexistences
+infinite-crisis
+infinity
+infinity-wars
+infinity-wars-prelude
+inhumans-tour-divoire
+initial-d
+injection
+injustice-2
+injustice-ground-zero
+injustice-les-dieux-sont-parmi-nous
+inseparables
+insomniaques
+instants-dapres
+international-iron-man-en-quete-de-verite
+inu-yasha
+invincible-comic
+invincible-univers-brit-comics
+invisible-kingdom
+invisible-republic
+invisible-woman-agent-trouble
+io-memories
+iris-la-lady-au-smartphone
+iron-fist-100-marvel-2018
+iron-fist-larme-vivante
+iron-man-au-commencement-etait-le-mandarin
+iron-man-extremis-must-have
+iron-man-la-guerre-des-armures
+iron-man-la-guerre-des-armures-2
+iron-man-le-diable-en-bouteille-must-have
+iron-man-marvel-now-2014
+irresistible
+is-it-love-blue-swan-hospital-a-coeur-ouvert
+is-this-feeling-love
+isaline
+isekai-munchkin
+iseops-romance
+islander
+isola
+itadakimasu-un-homme-a-deguster
+its-your-world
+ivre-de-toi
+jabberwocky
+jack-kirby-anthologie
+jack-of-fables
+jaco-the-galactic-patrolman
+jadore-ce-passage
+jagwars
+jalouses
+jamie-delano-presente-hellblazer
+jane-eyre
+jane-foster-the-mighty-thor-assaut-contre-asgard
+japan
+japanese-interceptors-1945
+japanese-zero-fighter
+japon-1-an-apres-8-regards-sur-le-drame
+jardin-secret
+jaune
+jazz-maynard
+je-ne-suis-pas-mort
+je-suis-ant-man
+je-suis-black-panther
+je-suis-black-widow
+je-suis-captain-america
+je-suis-captain-marvel
+je-suis-carnage
+je-suis-daredevil
+je-suis-dark-vador
+je-suis-docteur-strange
+je-suis-hulk
+je-suis-iron-man
+je-suis-le-punisher
+je-suis-loki
+je-suis-luke-skywalker
+je-suis-morbius
+je-suis-shingo
+je-suis-spider-man
+je-suis-stan-lee
+je-suis-thanos
+je-suis-thor
+je-suis-wolverine
+je-taime-suzuki
+je-vais-changer-cette-tragedie
+je-veux-manger-ton-pancreas
+jen-croque-pour-toi
+jennifer-blood
+jeune-dragon-recherche-appartement-ou-donjon
+jeux-denfant
+jeux-denfants
+jimmys-bastard
+jirai-te-tuer-dans-tes-reves
+jizo
+joana-dans-tous-ses-etats
+joe-kelly-presente-justice-league
+john-prophet
+jojos-bizarre-adventure-battle-tendency
+jojos-bizarre-adventure-diamond-is-unbreakable
+jojos-bizarre-adventure-golden-wind
+jojos-bizarre-adventure-jojolion
+jojos-bizarre-adventure-phantom-blood
+jojos-bizarre-adventure-rohan-kishibe
+jojos-bizarre-adventure-stardust-crusaders
+jojos-bizarre-adventure-steel-ball-run
+jojos-bizarre-adventure-stone-ocean
+jojos-bizarre-adventure-the-jojolands
+joker
+joker-anthologie
+joker-danny
+joker-fini-de-rire
+joker-harley-criminal-sanity
+joker-infinite
+joker-killer-smile
+joker-les-derniers-jours-dun-clown
+joker-lhomme-qui-cessa-de-rire
+joker-lhomme-qui-rit
+joker-of-destiny
+joker-the-winning-card
+josee-le-tigre-et-les-poissons
+josephine-imperatrice
+josse-beauregard
+joueur-du-grenier
+journal-dun-degonfle
+journal-dun-enfant-de-lune
+journal-dune-vie-tranquille
+juice
+jujutsu-kaisen
+jujutsu-kaisen-modulo
+jumping
+jun-mayuzuki-anthologie-2007-2017
+jungle-juice
+junji-ito-collection-english-edition-deluxe
+junji-ito-histoires-courtes
+jupiters-circle
+jusqua-ce-que-nos-os-pourrissent
+just-twilight
+justice
+justice-league-anthologie
+justice-league-crise-didentite
+justice-league-dark-infinite
+justice-league-dark-rebirth
+justice-league-dark-renaissance
+justice-league-doom-war
+justice-league-endless-winter
+justice-league-faute-dun-clou
+justice-league-icones
+justice-league-international
+justice-league-knight-terrors
+justice-league-la-guerre-de-darkseid
+justice-league-lautre-terre
+justice-league-new-justice
+justice-league-no-justice
+justice-league-of-america
+justice-league-rebirth
+justice-league-renaissance
+justice-league-vs-godzilla-vs-kong
+justice-league-vs-suicide-squad
+justice-society-of-america-chronicles-1999
+justice-society-of-america-lage-dor
+justice-society-of-america-le-nouvel-age
+juujika-no-rokunin
+k-2000
+k-livresse-des-sommets
+k-on
+kaamelott
+kageki-shojo
+kagurabachi
+kaguya-sama-love-is-war
+kaijin-fugeki-kindled-spirits
+kaijin-reijoh
+kaiju-n8-side-b
+kaiju-no-8
+kaina-of-the-great-snow-sea
+kajika
+kakushigoto
+kali
+kamakura-diary
+kamandi
+kamen-teacher
+kamikaze-kaito-jeanne
+kamisama
+kamisama-dolls
+kamisama-school
+kamui-den
+kamuya-ride
+kang-le-conquerant-la-conquete-ultime
+kanon-au-bout-du-monde
+karakuri-circus
+karakuridoji-ultimo
+karate-heat
+karmela-krimm
+kasane
+katagi-modoshi-the-soul-cleaner
+katsuhiro-otomo-anthology
+katsura-akira
+kaya
+kedamame-lhomme-venu-du-chaos
+keiji
+kemono-incidents
+kengan-ashura
+kengan-omega
+kenichi-le-disciple-ultime
+kenichi-saison-2-les-disciples-de-lombre
+kenshin-le-vagabond-perfect-edition
+kenya
+kick-ass
+kick-ass-the-new-girl
+kid-paddle
+kids-on-the-slope
+kilari
+kilari-star
+kill-blue
+kill-or-be-killed
+killadelphia
+kilometre-zero-ankaoua-ducrest
+kimi-wa-pet
+kindergarten-wars
+king-in-black-le-roi-en-noir
+kingdom
+kingdom-come
+kingdom-of-knowledge
+kings-game
+kingsman
+kirihito
+kiss-him-not-me
+kiss-me-at-midnight
+kiss-of-rose-princess
+klaus
+klaw
+koi-furu-colorful
+kokkoku
+kokoro-button
+komi-san-wa-commu-shou-desu
+kore-kaite-shine
+koro-quest
+kotaro-en-solo
+kowloon-generic-romance
+koyoharu-gotouge-histoires-courtes
+kran
+kran-univers
+kujo-limplacable
+kure-nai
+kurogane-no-linebarrels
+kuroko-no-basket
+kuroko-no-basket-extra-game
+kuroko-no-basket-replace-plus
+kurosagi-livraison-de-cadavres
+kusakabe-moi
+kushi
+la-balade-de-lobo
+la-bataille-de-yashan-1279
+la-boite-a-musique
+la-boutique-dartefacts
+la-brigade-des-souvenirs
+la-buse
+la-cagoule-un-fascisme-a-la-francaise
+la-callas-et-pasolini-un-amour-impossible
+la-cible-de-deadshot
+la-cite-des-secrets
+la-cite-saturne
+la-clinique-de-letrange
+la-colere-de-black-adam
+la-couleur-tombee-du-ciel
+la-critique-de-la-raison-pure
+la-croix-de-cazenac
+la-croix-sanglante
+la-cuisine-des-sorciers
+la-danseuse-de-mao
+la-decheance-dun-homme
+la-deesse-de-3000-ans
+la-desastreuse-histoire-des-jumeaux-stevenson
+la-destinee-de-yuki
+la-douce-vengeance-dune-vilaine
+la-dresseuse-sans-etoiles-parcourt-le-monde
+la-duchesse-disparue
+la-faucheuse-de-la-lune-errante
+la-fee-assassine
+la-femme-achetee-du-cheikh
+la-ferme-des-animaux
+la-ferme-petit-pois-la-nouvelle-vie-de-jen
+la-fiancee-tombee-du-ciel
+la-fille-dans-lecran
+la-fille-du-temple-aux-chats
+la-fillette-au-drapeau-blanc
+la-fin-du-monde-avant-le-lever-du-jour
+la-fin-du-monde-avec-mon-shiba-inu
+la-fin-du-systeme
+la-fleur-defendue-du-roi
+la-fleur-millenaire
+la-fleur-sans-nom
+la-force-de-vivre
+la-foret-du-temps
+la-foret-millenaire
+la-garde-du-sultan
+la-gardienne-des-concubines
+la-grande-epopee-de-picsou
+la-grande-invasion-mongole
+la-grande-peste
+la-guerre-des-clans-les-aventures-de-plume-grise
+la-guerre-des-lulus
+la-guerre-des-mondes
+la-guerre-des-sambre-hugo-et-iris
+la-guerre-des-sambre-maxime-et-constance
+la-guerre-des-sambre-werner-et-charlotte
+la-horde-du-contrevent
+la-lady-solitaire
+la-lame-de-la-rebellion
+la-lanterne-de-nyx
+la-legende-de-darkseid
+la-ligue-des-justiciers-nouvelle-generation
+la-mafia-aux-pieds-de-blanche
+la-magie-du-rangement-illustree
+la-maison-aux-insectes
+la-maison-des-horreurs
+la-maison-des-maiko
+la-maison-du-soleil
+la-maitresse-du-soleil
+la-malediction-de-loki
+la-malediction-de-spawn
+la-malediction-de-zener
+la-marchande-desprits
+la-marche-du-crabe
+la-mariee-du-demon-jai-ete-marquee-comme-sa-proie
+la-masseuse-privee-du-prince
+la-melancolie-de-haruhi-brigade-s-o-s
+la-metamorphose
+la-mort-de-staline
+la-mort-de-superman
+la-muette
+la-mythologie-viking
+la-nouvelle-cheffe-de-clan
+la-nouvelle-vie-de-niina
+la-nuit-aux-deux-noms
+la-nuit-des-morts-vivants
+la-ou-la-mer-murmure
+la-paternite-de-m-hiyama
+la-perle-du-dragon
+la-peste
+la-petite-loutre-menteuse
+la-petite-princesse-et-son-prince-monstrueux
+la-plaine-du-kanto
+la-plus-belle-couleur-du-monde
+la-princesse-et-la-bete
+la-princesse-reveuse-et-le-fossoyeur-ecarlate
+la-princesse-vagabonde
+la-promesse
+la-quete-de-loiseau-du-temps
+la-quete-de-thanos
+la-quete-dewilan
+la-regle-de-trois
+la-reine-des-gyozas
+la-revanche-de-la-fiancee
+la-rhapsodie-du-ciel
+la-rose-ecarlate
+la-rose-ecarlate-missions
+la-route
+la-sainte-et-le-dragon
+la-saison-des-pluies
+la-seconde-vie-du-tyran
+la-sorciere-aux-champignons
+la-sorciere-du-chateau-aux-chardons
+la-terre-verte
+la-tigresse-bretonne
+la-trilogie-du-bronx
+la-trilogie-du-mal
+la-valeur-de-ma-vie
+la-vengeance-de-moon-knight-100-marvel-2011
+la-vengeance-de-moon-knight-100-marvel-2024
+la-veuve-blanche
+la-vie-de-bouddha
+la-vie-devant-toi
+la-vie-en-doll
+la-virginite-passe-30-ans-souffrances-et-desirs-au-quotidien
+la-vision-marvel-deluxe-2020
+la-voie-dragon
+la-voie-du-tablier
+la-voie-ferree-au-dessus-des-nuages
+labomination-de-dunwich
+lacademie-alice
+lacademie-musicale-alice
+ladies-with-guns
+lady-and-butler
+lady-evil
+lady-liberty
+lady-mechanika
+lady-s
+lady-snowblood
+lady-to-queen
+ladyboy-vs-yakuzas-lile-du-desespoir
+laeropostale-des-pilotes-de-legende
+lage-bete
+lagent-212
+laisse-moi-tembrasser
+laissee-pour-comte
+lalieniste
+lamour-a-lexces
+lamour-est-dans-le-the
+lamour-et-la-mort
+lamour-sous-la-pluie
+lancelot-istin-peru-alexe
+land
+lanfeust-de-troy
+lanfeust-des-etoiles
+lanfeust-odyssey
+lanfeust-quest
+lange-gardien-du-duc-maudit
+lapocalypse-selon-magda
+lappel-de-cthulhu
+lapprenti-mangaka
+lapprentie-epouse-du-dragon-noir
+larcane-de-laube
+largo-winch
+larme-ultime
+larnaque-des-nouveaux-peres
+larrache-chair
+las-de-laviation
+lassassin-quelle-merite
+last-game
+last-mission-pk-killer
+last-pretender
+lastman
+lattaque-des-titans-anthologie
+lattaque-des-titans-junior-high-school
+lavenir-nous-appartient
+laventurier
+lbx-little-battlers-experience
+le-9-aout-tu-me-devoreras
+le-baiser-du-renard
+le-banni
+le-bateau-de-thesee
+le-batman-qui-rit
+le-bebe-tyran
+le-bleu-du-ciel-dans-ses-yeux
+le-bleu-est-une-couleur-chaude
+le-bourge-et-la-cagole
+le-cadavre-vivant
+le-capital
+le-caravage
+le-cauchemar-dinnsmouth
+le-cercle-des-sentinelles
+le-champ-de-larc-en-ciel
+le-chant-dapollon
+le-chant-des-souliers-rouges
+le-chat-aux-sept-vies
+le-chat-noir
+le-chateau-dans-le-ciel
+le-chateau-solitaire-dans-le-miroir
+le-chemin-des-fleurs
+le-chien-gardien-detoiles
+le-chien-qui-voulait-voir-le-sud
+le-clan-des-poe
+le-club-des-divorces
+le-college-fou-fou-fou-flash-kimengumi
+le-college-fou-fou-fou-les-premieres-annees
+le-college-noir
+le-combat-ordinaire
+le-complexe-du-chimpanze
+le-comte-de-monte-cristo
+le-comte-de-monte-cristo-les-classiques-en-manga
+le-convoyeur
+le-couvent-des-damnees
+le-crepuscule-des-samourais
+le-cretin-qui-a-gagne-la-guerre-froide
+le-cybertueur
+le-cycle-de-tschai
+le-demon-de-jack-kirby
+le-dernier-des-dieux
+le-dernier-envol-du-papillon
+le-desert-de-la-bonne-etoile
+le-deserteur
+le-diable-et-coral
+le-diable-shabille-en-soutane
+le-dilemme-de-toki
+le-donjon-de-naheulbeuk
+le-fantastique-voyage-de-nicola-au-pays-des-demons
+le-fantome-de-lopera
+le-fantome-de-lopera-mon-tres-cher-f
+le-fantome-de-lopera-sanazaki-harumo
+le-feu-de-thesee
+le-feu-et-la-roche
+le-fil-du-destin-miyasaka-kaho
+le-fil-rouge
+le-fils-de-taiwan
+le-fleuve-shinano
+le-gant-de-linfini-le-defi-de-thanos
+le-golem-de-paris
+le-gout-des-fraises
+le-gout-des-retrouvailles
+le-grand-mort
+le-grimoire-delfie
+le-grimoire-ecarlate
+le-huitieme-fils
+le-jardin-des-illusions
+le-jeu-de-la-mort
+le-jour-du-typhon
+le-jour-ou-jai-decide-denvahir-la-terre
+le-journal-de-mon-pere
+le-labeur-du-diable
+le-labyrinthe-la-terre-brulee
+le-lama-blanc
+le-livre-de-la-jungle
+le-livre-des-cinq-roues
+le-livre-des-sorcieres
+le-loup-des-mers
+le-maitre-voleur
+le-mandala-de-feu
+le-mangeur-despoir
+le-mari-de-mon-frere
+le-marquis-damnesie
+le-monde-de-flashpoint
+le-monde-de-zhou-zhou
+le-monde-sans-fin
+le-mystere-de-la-chair
+le-mythe-de-lossuaire
+le-pacte-de-la-mer
+le-pacte-des-yokai
+le-palais-des-assassins
+le-palais-ideal-du-facteur-cheval-reves-de-pierre
+le-paradis-des-chiens
+le-passager-du-polarlys
+le-pavillon-des-hommes
+le-pays-des-cerisiers
+le-peche-originel-de-takopi
+le-petit-monde-de-machida
+le-petit-spirou
+le-pingouin-infinite
+le-pragmatisme
+le-prince-de-la-nuit
+le-prince-des-tenebres
+le-prix-du-reste-de-ma-vie
+le-projet-marvels-la-naissance-des-super-heros
+le-quartier-de-la-lumiere
+le-quatrieme-monde
+le-regne-de-swamp-thing
+le-retour-du-clan-hwasan
+le-retour-du-roi-demon
+le-reve-de-mon-pere
+le-reve-du-tchernobog
+le-roi-cerf
+le-roi-soleil
+le-sacrifice-des-aigles
+le-samourai-bambou
+le-sang-des-porphyre
+le-scorpion
+le-scorpion-le-proces-scorpion
+le-secret-de-lamitie
+le-secret-de-scarecrow
+le-secret-des-ecailles-bleues
+le-secret-du-roi
+le-serpent-et-la-lance
+le-serpent-majuscule
+le-siege-des-exilees
+le-signe-des-reves
+le-sixieme-dalai-lama
+le-sommet-des-dieux
+le-spectre-de-ton-desir
+le-troisieme-testament
+le-vagabond-des-etoiles
+le-vieil-homme-et-la-mer
+le-vieil-homme-et-son-chat
+le-visiteur-du-futur-la-brigade-temporelle
+le-voyage-de-chihiro
+league-of-legends-ashe
+league-of-legends-lux
+lechappee-belle-hicks
+lecole-emportee
+lecteur-omniscient
+legendary-love
+legende-swolfs
+legendes-de-troy-lexpedition-dalunys
+legendes-de-troy-lheure-de-la-gargouille
+legendes-de-troy-nuit-safran
+legendes-de-troy-ploneis-lincertain
+legendes-de-troy-tykko-des-sables
+legends-of-marvel-spider-man
+legion-of-super-heroes-the-great-darkness-saga
+lenfant-aux-trois-yeux
+lenfant-en-moi
+lenfant-insecte
+lenfer-des-vierges
+leonard
+lepouse-damnee-et-le-chasseur-de-demons
+lere-des-cristaux
+les-47-ronins
+les-7-chevaliers-du-royaume-des-marronniers
+les-affames
+les-ages-perdus
+les-aigles-de-rome
+les-ames-enflammees
+les-arcanes-de-la-lune-noire
+les-arcanes-de-naheulbeuk
+les-arcanes-du-midi-minuit
+les-architectes-de-babel
+les-archives-de-la-suicide-squad
+les-aventures-de-bill-jourdan
+les-aventures-de-huckleberry-finn
+les-aventures-de-tintin
+les-aventures-de-tom-sawyer-kuma-chan
+les-aventures-de-tom-sawyer-shirosaki-aya
+les-bons-petits-plats-dun-mangaka
+les-brigades-immunitaires
+les-brumes-ecarlates
+les-caprices-de-la-lune
+les-carnets-de-cerise
+les-carnets-de-lapothicaire
+les-cerisiers-fleurissent-malgre-tout
+les-chats-du-louvre-edition-integrale
+les-chefs-doeuvre-de-junji-ito
+les-chemins-de-malefosse
+les-chevaliers-dheliopolis
+les-chroniques-datlantide
+les-chroniques-dazfareo
+les-chroniques-de-claudette
+les-chroniques-dunder-york
+les-conquerants-de-troy
+les-contes-de-broceliande
+les-contes-graveleux-de-mon-papy
+les-contes-noirs-de-noroi-michiru
+les-contrees-salees
+les-cowboys-sont-toujours-a-louest
+les-damnes-de-lor-brun
+les-damnes-de-paris
+les-defis-de-la-reincarnation
+les-derniers-jours-de-superman
+les-divisions-de-fer
+les-dossiers-dhellblazer
+les-druides
+les-elfees
+les-enfants-dailleurs
+les-enfants-de-la-baleine
+les-enfants-de-la-mer
+les-enfants-de-la-resistance
+les-enfants-de-lempire
+les-enfants-du-temps
+les-enfants-loups-ame-yuki
+les-enquetes-de-machiavel
+les-enquetes-de-sherlock-holmes
+les-eternels-braver-lapocalypse
+les-eternels-dessein-intelligent
+les-eternels-yann-meynet
+les-etoiles-au-bout-des-doigts
+les-evasions-perdues
+les-exiles-de-mosseheim
+les-fees-le-roi-dragon-et-moi-en-chat
+les-femmes-ne-meurent-pas-par-hasard
+les-fesses-a-bardot
+les-filles-au-chocolat
+les-fleuristes-du-coin-de-la-rue
+les-fleurs-du-mal-oshimi-shuzo
+les-fleurs-rouges
+les-foudres-de-lamour
+les-freres-karamazov
+les-freres-rubinstein
+les-gardiens-de-la-galaxie-100-marvel-2021
+les-gardiens-de-la-galaxie-heritage
+les-gardiens-de-la-galaxie-lintegrale-1969-1977
+les-gardiens-de-la-galaxie-marvel-now-2014
+les-gardiens-de-la-galaxie-secret-wars
+les-gardiens-de-la-galaxie-x-men-le-vortex-noir
+les-gardiens-de-terre-4
+les-gardiens-du-globe
+les-gardiens-du-louvre
+les-gorilles-du-general
+les-gouttes-de-dieu
+les-gouttes-de-dieu-mariage
+les-grandes-batailles-de-chars
+les-grandes-grandes-vacances
+les-guerres-secretes
+les-guerrieres-de-troy
+les-hericornes
+les-heritiers-dagione
+les-heros-de-la-galaxie
+les-hommes-viennent-de-mars-les-femmes-viennent-de-venus
+les-innommables
+les-legendaires
+les-legendaires-les-chroniques-de-darkhell
+les-legendaires-missions
+les-legendaires-origines
+les-legendaires-parodia
+les-legendaires-resistance
+les-legendaires-saga
+les-legendaires-stories
+les-legendes-de-clash
+les-liens-du-sang
+les-losers-par-jack-kirby
+les-maitres-assassins
+les-memoires-de-vanitas
+les-miserables
+les-miserables-arai-takahiro
+les-moments-doux
+les-mondes-darven
+les-mondes-de-thorgal-aux-origines-des-mondes
+les-mondes-de-thorgal-kriss-de-valnor
+les-mondes-de-thorgal-la-jeunesse-de-thorgal
+les-mondes-de-thorgal-louve
+les-mondes-electriques
+les-montagnes-hallucinees
+les-mythics
+les-naufrages-dythaq
+les-navigateurs
+les-noces-des-lucioles
+les-nombrils
+les-nuits-daksehir
+les-omniscients
+les-papillons-ne-meurent-pas-de-vieillesse
+les-passagers-du-vent
+les-petites-fraises
+les-petits-en-cas-de-monsieur-matcha
+les-pieds-noirs-a-la-mer
+les-pionniers-du-nouveau-monde
+les-pounipounis
+les-princes-dambre
+les-promeneurs-sous-la-lune
+les-prometheens
+les-ptits-diables
+les-quatre-filles-du-docteur-march
+les-quatre-filles-du-dr-march
+les-recits-dobana-artisan-de-letrange
+les-royaumes-carnivores
+les-rugbymen
+les-saisons-dohgishima
+les-secrets-du-ninja-enseignements-shinobi-de-maitre-hattori-hanzo
+les-sisters
+les-soeurs-gremillet
+les-temps-retrouves
+les-tortues-ninja-tmnt
+les-tortues-ninja-tmnt-karai
+les-tortues-ninja-tmnt-the-last-ronin
+les-trois-fantomes-de-tesla
+les-trois-mousquetaires
+les-trois-mousquetaires-rusuki
+les-vacances-de-jesus-et-bouddha
+les-vacheries-des-nombrils
+les-vents-de-la-colere
+les-yeux-de-lamour
+lesprit-de-warren
+lesprit-des-mots
+lesprit-du-camp
+lesson-of-the-evil
+lets-get-married
+lets-kiss-in-secret-tomorrow
+leudaimonia
+level-e
+level-up-disaster-divine-power
+leviathan
+lextraordinaire-apothicaire
+lheritage-cache-dhajar
+lheritage-de-deathstroke
+lheritiere-de-pandore
+lheure-des-secrets
+lhistoire-de-lempereur-akihito
+lhistoire-des-3-adolf
+liar-game
+liar-game-roots-of-a
+liar-prince-fake-girlfriend
+libra-zero
+libraire-jusqua-los
+library-wars-love-war
+lidole-de-la-malefique
+life
+life-is-strange
+lightfall
+lightning-degree
+like-a-little-star
+lilberry
+lile-aux-remords
+lile-entre-deux-mondes
+lile-errante
+lili-men
+lilli-la-fillette-qui-murmure-a-loreille-des-animaux
+limit
+limit-breaker
+limited-extra-time
+limperatrice-remariee
+limprimerie-des-sorcieres
+linfirmerie-apres-les-cours
+link-and-ring
+little-hands
+little-monsters-lemire
+little-witch-academia-sato-keisuke
+little-yu
+live-memorium
+living-in-a-happy-world
+loa
+lobscurite-en-moi
+lockdown
+locke-key
+lodger
+lodyssee-de-la-princesse-emprisonnee
+lodyssee-de-marada-la-louve
+log-horizon-la-brigade-du-vent-de-louest
+lois-lane-ennemie-du-peuple
+lois-lane-le-challenge-de-lamitie
+loiseau-dor-de-kainis
+loki-les-malheurs-de-loki
+lollipop
+lombre-de-moon
+long-john-silver
+look-back
+lookism
+lor-des-marees
+lor-du-spectre
+loracle-della-luna
+lorateur
+lord
+lord-baltimore
+lorsque-nous-vivions-ensemble
+lost-brain
+lost-planet-first-colony
+lou
+lou-sonata
+louca
+love-agency
+love-baka
+love-be-loved-leave-be-left
+love-coach-koigakubo-kun
+love-collage
+love-corp
+love-hotel-princess
+love-in-progress
+love-is-the-devil
+love-lies
+love-master-a
+love-mission
+love-retry
+love-under-arrest
+lovely-complex
+lovely-friendzone
+lovely-loveless-romance
+lovers-doll
+low
+loxalis-et-lor
+luca-veterinaire-draconique
+lucha-libre
+lucia
+lucja-a-story-of-steam-and-steel
+lucky-luke
+ludwig-b
+ludwig-van-beethoven-le-parcours-dun-genie
+lui-ou-rien
+luthor-black-label
+m-a-d
+ma-gamine-la-fac-et-moi
+ma-generation-celle-dune-vie-chinoise
+ma-petite-femme
+ma-petite-maitresse
+ma-reverence
+ma-vie-dans-les-bois
+ma-vie-de-domestique
+mac-coy
+macbeth
+macguffin-alan-smithee
+mad
+mad-world-holiday
+mad-world-inner-voice
+mad-world-wounds
+madame-mirage
+mademoiselle-j
+madman
+magi-sinbad-no-bouken
+magic-7
+magic-emperor
+magic-kaito
+magic-knight-rayearth
+magical-buffs
+magical-girl-boy
+magical-girl-site
+magical-girl-site-sept
+magneto-le-testament
+magnum-opus
+magu-god-of-destruction
+magus
+magus-of-the-library
+maid-sama
+mairunovich
+mais-moi-je-laime
+maison-ikkoku
+make-a-wish
+make-the-exorcist-fall-in-love
+make-up-with-mud
+malgre-tout
+malicorne
+maliki
+man-in-the-window
+man-ken
+manabu
+mandarine-une-semaine-sur-deux
+mangaka-editor-in-love
+manson
+mao
+maori
+mar
+marauders-marvel-deluxe-2022
+marblegen-origines
+march-comes-in-like-a-lion
+mardock-scramble
+marecage
+maria
+maria-mantegazza-femme-pilote
+mariage-mode-demploi
+marie-antoinette-destin-dune-reine-de-france
+marie-la-sorciere
+marie-lune
+maries-mais-pas-trop
+marine-blue
+marmalade-boy
+marques
+marriage-toxin
+marry-grave
+marsupilami
+marvel-2-in-one
+marvel-zombies-black-white-blood
+marvel-zombies-le-debut-de-la-fin
+marvel-zombies-rassemblement
+marvels-edition-25-ans
+marvels-x-le-dernier-humain
+mary-bell-lenfance-meurtriere
+mashima-en
+mashle
+masked-noise
+mass-effect-the-complete-comics
+master-keaton
+matteo
+maus
+mauvaise-herbe
+maux-meles
+may-the-holy-one-come
+mazarian
+me-and-the-devil-blues
+me-myself-him
+mecha-no-ude
+medalist
+mega
+mei-lanfang-une-vie-a-lopera-de-pekin
+meis-butler
+melie-et-le-monster-maker-club
+melusine
+memesis
+memoires-de-gris
+menage-a-trois
+mens-life
+mental-incal
+mercenary-enrolment
+mercy
+mermaid-melody-pichi-pichi-pitch-la-melodie-des-sirenes
+mermaid-saga
+merveilleux
+mes-cops
+mes-cops-la-compil-100-delire
+mes-heros-ont-toujours-ete-des-junkies
+mes-ruptures-avec-laura-dean
+metal-gear-solid
+mf-ghost
+miao-la-legende-du-chat-demon
+mickey-mouse-par-floyd-gottfredson
+middlewest
+midnight
+midnight-eye-goku
+mieruko-chan
+mighty-mothers
+miguel-ohara-spider-man-2099-une-legion-de-monstres
+mikado-boy
+mike-carey-presente-hellblazer
+miles-et-juliette
+miles-morales-spider-man-2021
+miles-morales-spider-man-2023
+mimizuku-et-le-roi-de-la-nuit
+mine-est-asexuel
+minecraft-la-bd-officielle
+mint-na-bokura
+minuit-passe
+miraculous
+miraculous-les-aventures-de-ladybug-et-chat-noir-les-origines
+mirages-demanon
+mirages-dete
+mirai-nikki
+mirai-nikki-mosaic
+mirai-nikki-paradox
+miroirs
+mishima-boys-coup-detat
+miss-hoshino-mene-lenquete
+mission-in-the-apocalypse
+mission-yozakura-family
+mister-miracle
+mitsuo
+mix
+miyo
+mjollnir
+mma-mixed-martial-artists
+mob-psycho-100
+mobs-la-vie-secrete-des-monstres-minecraft
+mobuko-no-koi
+moi-aussi
+moi-ce-que-jaime-cest-les-monstres
+moi-cleopatre-derniere-reine-degypte
+moi-quand-je-me-reincarne-en-slime-comment-vivre-chez-les-monstres
+moi-quand-je-me-reincarne-en-slime-ln
+moi-quand-je-me-reincarne-en-slime-trinite
+mokke
+molang
+momos-medical-history
+mon-amie-des-tenebres
+mon-annee
+mon-cancer-couillon
+mon-ciel-apres-les-cours
+mon-coloc-denfer
+mon-ex
+mon-histoire
+mon-instant-deternite
+mon-mari-dort-dans-le-congelateur
+mon-petit-musee-didees-noires
+mon-voisin-totoro
+monkey-peak
+monochrome-animals
+monster-edition-deluxe
+monster-girls-collection
+monster-hunter-epic
+monster-hunter-episodes
+monster-hunter-flash
+monster-kill-squad
+monster-kinematograph
+monster-maid-lexcellent-travail-dune-domestique-monstrueuse
+monster-society
+monster-soul
+moody-rouge
+moon-knight-au-bout-du-rouleau-marvel-deluxe
+moon-knight-black-white-blood
+moon-knight-marvel-knights
+moon-of-the-moon
+moonlight-act
+moonshine
+morduedetoi
+morea
+moriarty
+mortal-kombat-x
+mortelle-adele
+mother-parasite
+motor-girl
+moving-forward
+moyasimon
+mp-police-militaire
+mpd-psycho
+mr-mallow-blue
+muhyo-et-roji
+multiversity
+multiversity-presente-terre-37
+multiversity-presente-terre-x
+murdervale
+musashi
+museum-killing-in-the-rain
+mushishi
+mutafukaz
+mutafukaz-1886
+mutafukaz-loba-loca
+mutafukaz-puta-madre
+my-adonis-daddy-from-heaven
+my-badass-black-bunny
+my-broken-mariko
+my-brother
+my-dear-cold-blooded-king
+my-dear-neighbor
+my-fair-honey-boy
+my-first-love
+my-happy-marriage
+my-hero-academia
+my-hero-academia-smash
+my-hero-academia-team-up-mission
+my-little-pony
+my-love-story-with-yamada-kun-at-lvl-999
+my-second-love-hayami-kun
+my-sweet-boy
+my-teacher-my-love
+my-tiny-senpai
+my-wife-is-a-demon-queen
+mynoghra-annonciateur-de-lapocalypse
+myrtis
+mysterious-honey
+mythes-et-meufs
+mythos-must-have
+na-honjaman-level-up
+naguribito-k
+nakano-boogie-woogie
+nako
+nami-vs-kalifa
+namibia
+namor-le-premier-mutant
+nanairo-inko
+nancy-in-hell
+nanja-monja
+nano-machine
+naomi
+napoleon-funcken
+naruto
+naruto-gaiden-uzu-no-naka-no-tsumuji-kaze
+naruto-konoha-shinden
+naruto-sasuke-retsuden
+natsuko-no-sake
+nausicaa-de-la-vallee-du-vent
+nautilus
+nebelheim
+necromancer
+nekogahara
+nekojiru-manju
+nekomajin
+nemesis
+nemesis-millar-mcniven
+nemesis-reloaded
+nemesis-rogues-gallery
+neo-parasite
+neon-genesis-evangelion
+neonomicon
+nephilims
+neuf
+neun
+neuro-le-mange-mysteres
+nevada-duval-pecau
+neverdie-extra
+new-authentic-magical-girl
+new-avengers-marvel-deluxe-2020
+new-fantastic-four-lenfer-cest-les-autres
+new-mutants-marvel-deluxe-2018
+new-mutants-marvel-deluxe-2022
+new-normal
+newburn
+next-to-you
+nichijo
+nierautomata-operation-pearl-harbor
+nightly-news
+nights
+nights-with-a-cat
+nightwing
+nightwing-infinite
+nightwing-rebirth
+niji-iro-tohgarashi
+nijinski-lange-brule
+nina-du-royaume-aux-etoiles
+nine-peaks
+ningyo
+nisekoi
+no-guns-life
+no-longer-allowed-in-another-world
+no-longer-heroine
+no-longer-rangers
+no-zombies
+nobles-paysans
+nocterra
+nodame-cantabile
+noir-burlesque
+noir-horizon
+noise-nihei-tsutomu
+nonamour
+nonnonba
+noo
+noragami
+noragami-histoires-errantes
+nos-choeurs-evanescents
+nos-coeurs-figes
+nos-mots-comme-des-bulles
+nos-precieuses-confidences
+nos-premiers-pas
+nos-temps-contraires-je-ne-te-laisserai-pas-mourir
+nos-yeux-fermes
+notre-ete-ephemere
+nous-sommes-les-4-fantastiques-edition-60eme-anniversaire
+nous-sommes-les-avengers
+nous-sommes-les-eternels
+nous-sommes-les-gardiens-de-la-galaxie
+nous-sommes-les-marvels
+nous-sommes-les-nouveaux-mutants
+nous-sommes-les-spider-men
+nous-sommes-les-thunderbolts
+nous-sommes-les-x-men
+nous-sommes-venom
+nous-vivons-chez-nos-chats
+nouvelles-extraordinaires-dedgar-allan-poe
+nova
+nova-marvel-deluxe-2016
+nova-marvel-now-2014
+nues-exorcist
+number
+number-5
+nura-le-seigneur-des-yokai
+nyaight-of-the-living-cat
+nyanpire-the-gothic-world-of-nyanpire
+obara-chroniques-des-abysses
+oblivion-song
+ocean-rush
+of-machines-and-beasts
+ogrest
+oh-les-filles
+oh-roh
+oken-combats-et-reveries-dun-poete-taiwanais
+okheania
+old-boy
+old-fashion-cupcake-with-cappuccino
+old-knight-bard-loen
+olive
+olympia-kyklos
+olympus-mons
+omac-larme-ultime
+omega-alien-megalo-sous-controle
+omega-complex
+on-la-fait
+on-mars
+on-the-frontier
+once-upon-a-time-at-the-end-of-the-world
+oncle-vania-de-tchekhov
+one-half-of-a-married-couple
+one-piece
+one-piece-ace
+one-piece-episode-a
+one-piece-party
+one-punch-man
+one-punch-man-le-guide-officiel
+oneira
+onimbo
+ophelia-et-les-abysses
+opus
+orage
+orange
+orgueil-et-prejuges
+orient-samurai-quest
+osamu-tezuka-biographie
+oshi-no-ko
+otaku-otaku
+otome-game-tous-les-chemins-menent-a-la-damnation
+our-colorful-days
+our-green-birdcage
+our-little-secrets
+our-summer-holiday
+out
+out-there
+outcast
+overgeared
+overwatch-tracer-london-calling
+pact
+palepoli
+panda-detective-agency
+pandemonium
+pandora-hearts
+panorama-de-lenfer
+panpan-panda-une-vie-en-douceur
+papa-est-une-licorne
+papa-situations
+paper-girls
+papillon
+paradise-kiss
+paradise-lost
+paradise-residence
+paraiso-maruo-suehiro
+parasite
+parasite-edition-originale
+parasite-reversi
+parasites-amoureux
+pari-amoureux
+parker
+parker-1969-la-proie
+parole-de-chat
+passionate-lullaby
+path-of-exile-origines
+paul-dini-presente-batman
+paul-jenkins-presente-hellblazer
+pauvre-meuf
+pax-romana
+peach-boy-riverside
+peche-mortel
+peleliu
+pen-dragon
+penis-de-table
+perdy
+pere-et-fille
+pere-fouettard-corporation
+perfect-world
+petit-eva-evangelionschool
+petite-foret
+petite-grande
+petite-maman
+petites-mesaventures-amoureuses
+petits-contes-macabres
+petrograd
+phantom-busters
+phantom-road
+phantom-seer
+phenix-loiseau-de-feu
+phobos
+piece
+pil
+pilote-sacrifie
+pilules-bleues
+ping-pong
+pink-diary
+pinocchio-winshluss
+piravit-le-dernier-fantome
+pitch-black-ten
+planetary
+planete-hulk
+planete-lazarus
+planetes-edition-deluxe
+please-love-me
+pline
+plunge
+plus-jeune-que-moi
+plus-question-de-fuir
+pluuto
+pochi-kuro
+poison-city
+poison-ivy-infinite
+poissons-en-eaux-troubles
+pokemon-la-grande-aventure-or-et-argent
+pokemon-la-grande-aventure-rouge-bleu-et-jaune
+pokemon-la-grande-aventure-rouge-feu-vert-feuille-et-emeraude
+pokemon-la-grande-aventure-rubis-et-saphir
+poor-little-mina
+pourquoi-attendre
+power-girl
+pppppp
+pray-for-love
+preacher
+premiere-neige
+president-lex-luthor
+presque-maintenant
+priest-edition-double
+primal-gods-in-ancient-times
+princess-jellyfish
+princesse-mononoke
+princesse-resurrection
+princesse-sakura
+printemps-tempete
+prisonnier-riku
+private-secretary
+professeur-layton-et-letrange-enquete
+promenons-nous-dans-lespace
+promesses-en-rose
+promethea
+promise-cinderella
+prophecy
+prophet
+psycho-bank
+psycho-pass-inspecteur-akane-tsunemori
+psycho-pass-inspecteur-shinya-kogami
+psycho-pass-saison-2
+psychologie-des-foules
+psyren
+ptsd-radio
+publishing-love
+pulp
+pumpkin-scissors
+punisher-marvel-deluxe-2016
+punk-rock-jesus
+pure-blood-boyfriend
+purple-heart
+putain-de-chat
+pxp
+q-mysteries
+quand-la-nuit-tombe
+quand-la-nuit-tombe-lisou
+quand-sonne-la-tempete
+quantix-la-physique-quantique-et-la-relativite-en-bd
+quartier-lointain
+quatre-freres-pour-moi
+que-sa-volonte-soit-faite
+queen-emeraldas
+queens-quality
+qui-est-jake-ellis
+qui-suis-je-pour-taimer
+racaille-blues
+racaille-de-bibliotheque
+rachel-rising
+racket
+radiant-black
+ragna-crimson
+rainbow
+rainbow-days
+raison-et-sentiments
+random-walk
+rani
+ranma-%c2%bd
+rapa-nui
+rascal-does-not-dream-of-bunny-girl-senpai
+rascal-does-not-dream-of-little-devil-kohai
+rasetsu-primal-hunt
+rash
+rat-queens
+rave
+re-mind
+real-girl
+rebels-la-naissance-du-reve
+rebetiko-la-mauvaise-herbe
+rebis
+reborn
+reborn-mon-prof-le-tueur
+rebuild-the-world
+record-of-grancrest-war
+red-dragon
+red-eyes-sword-akame-ga-kill
+red-eyes-sword-akame-ga-kill-zero
+red-hood-les-outlaws
+red-hood-souriez
+red-room
+red-skull-incarne
+red-stone
+red-team
+redflower
+reflection
+refuge
+reign-of-the-seven-spellblades
+reimp
+reine-degypte
+reki-yomi
+release-that-witch
+remede-imperial-letrange-medecin-de-la-cour
+remember-me-la-magie-de-lamour
+remina-la-planete-de-lenfer
+remington-1885
+rendez-vous-au-crepuscule
+renjoh-desperado
+rere-hello
+reseau-boulot-dodo
+retour-a-tomioka
+return-of-the-sss-class-ranker
+return-to-player
+returned-by-the-king
+rewriting-my-dark-past
+rg-veda
+ribbon-queen
+rick-and-morty
+rick-and-morty-donjons-dragons
+rick-and-morty-en-enfer
+rick-and-morty-il-etait-une-fois
+rick-and-morty-le-monde-selon-rick
+rick-and-morty-les-aventures-de-mr-boite-a-caca
+rick-and-morty-mondes-a-part
+rick-and-morty-pocket-mortys
+rick-and-morty-presentent
+rick-morty-vs-cthulhu
+ring-eyes
+rinne
+ripper
+river-end-cafe
+robin-annee-un
+robin-batman
+robin-fils-de-batman
+robin-infinite
+robur
+rock-lee-les-peripeties-dun-ninja-en-herbe
+rocket-girl
+rocket-raccoon
+rogues
+rokka-melt-mes-adorables-hommes-des-neiges
+rokudo-tosoki-le-tournoi-des-six-royaumes
+rollergirl-sur-mars
+romance-pheromonale
+romantic-killer
+romantic-memories
+romantic-obsession
+romeo-et-juliette
+rork
+rose-crow
+rose-hip-rose
+rose-hip-zero
+rose-wolf
+rosen-blood
+rouge-tagada
+roxana
+rozen-maiden
+rubrique-a-brac
+rude-boy
+run-to-heaven
+running-girl-ma-course-vers-les-paralympiques
+ruridragon
+rwama
+sa-majeste-la-sorciere
+saboteuses
+sacrifice-remender
+sad-girl
+saga
+sailor-moon-eternal-edition
+saint-seiya-dark-wing
+saint-seiya-edition-deluxe
+saint-seiya-next-dimension-le-mythe-dhades
+saint-seiya-saintia-sho
+saint-seiya-the-lost-canvas-chronicles
+saint-seiya-the-lost-canvas-la-legende-dhades
+saint-seiya-time-odyssey
+saiyuki-lepopee-du-singe-de-pierre
+sakamoto-days
+sakura-saku
+sambre
+samidare-lucifer-and-the-biscuit-hammer
+samourai-usagi
+samurai
+samurai-8-la-legende-de-hachimaru
+samurai-comeback
+samurai-deeper-kyo
+samurai-deeper-kyo-star-edition
+samurai-gunn-trigger-soul
+samurai-legendes
+samurai-origines
+sanctuary
+sanctum
+sand-land
+sanda
+sandman
+sandman-dead-boy-detectives
+sandman-death
+sandman-nightmare-country
+sandman-ouverture
+sandman-the-dreaming
+sandman-the-dreaming-waking-hours
+sang-pour-sang
+sangoma
+sans-aller-a-lecole-je-me-suis-fait-des-amis
+sans-aller-a-lecole-je-suis-devenu-mangaka
+sans-experience
+sans-meme-nous-dire-au-revoir
+sans-preambule
+sardine-de-lespace
+saria
+sarutobi
+sasmira
+satan-666
+saturn-return
+savage-avengers-100-marvel-2020
+sawako
+say-i-love-you
+say-thank-you
+sayonara-miniskirt
+sayonara-monsieur-desespoir
+scalped
+scar-and-romance
+scarlet-fan-a-horror-love-romance
+scarlet-soul
+scarlett-mission-speciale
+school-judgment
+school-live
+schwarz-ragnarok
+scooby-doo-cie
+scotland
+scott-pilgrim
+scott-snyder-presente-batman
+seconds
+secret-avengers-marvel-deluxe-2015
+secret-bodyguard
+secret-desire-stories
+secret-empire-marvel-deluxe-2018
+secret-feelings
+secret-girl
+secret-innocent-world
+secret-invasion
+secret-reverse
+secret-service-maison-de-ayakashi
+secret-war
+secret-wars
+secret-wars-civil-war
+secrets-of-magical-stones
+section-de-recherches
+sector-5
+seed-of-love
+seiho-mens-school
+seki-mon-voisin-de-classe
+selina-kyle-catwoman
+sengoku-chronique-dune-ere-guerriere
+sensor
+sentry-la-sentinelle
+sentry-lhomme-de-deux-mondes
+sentry-renaissance
+seraph-of-the-end
+seraphim
+serena
+serpent-rouge
+servamp
+servitude
+seton
+seule-la-mort-attend-la-vilaine
+seule-lombre
+seuls
+seven-deadly-sins
+seven-deadly-sins-original-sin
+seven-deadly-sins-seven-days
+seven-deadly-sins-seven-wishes
+seven-shakespeares
+seven-short-stories
+seven-to-eternity
+seventeen-again
+shadow-of-the-batgirl
+shadowland-la-chute-de-daredevil
+shadows-house
+shaman-king-0
+shaman-king-flowers
+shaman-king-red-crimson
+shaman-king-star-edition
+shaman-king-the-super-star
+shang-chi-100-marvel-2021
+shangri-la
+shangri-la-frontier
+share
+sharko-et-henebelle
+shazam-anthologie
+shazam-dc-renaissance
+she-hulk-100-marvel-2022
+she-is-beautiful
+shelter-of-love
+sherlock
+sherlock-holmes-et-les-mysteres-de-londres
+sherman
+shibatarian
+shiita-et-la-foret-des-minuscules
+shikabana-fleur-de-cadavre
+shikimori-nest-pas-juste-mignonne
+shin-zero
+shinkirari-derriere-le-rideau-la-liberte
+shinobi-gataki
+shinobi-life
+shinobi-quartet
+shinotori-les-ailes-de-la-mort
+shirayuki-aux-cheveux-rouges
+shirley-la-femme-de-lelu
+shirtless-bear-fighter
+shoki-no-sata-day-night
+shooting-star-lens
+short-love-stories
+short-program
+shugo-chara
+shuriken-pleats
+shut-hell
+shy
+si-je-suis-la-vilaine-autant-mater-le-boss-final
+sidooh
+siege-must-have-2021
+siegfried
+sign-of-love
+signal-100
+silence
+silent-hill
+silent-hill-pourri-du-ventre
+silent-jenny
+silent-witch-les-secrets-de-la-sorciere-silencieuse
+silver-spoon-la-cuillere-dargent
+silver-surfer-black
+silver-surfer-legacy
+silver-surfer-parabole
+silver-surfer-renaissance
+silver-surfer-requiem
+silver-wolf-blood-bone
+simon-spurrier-presente-hellblazer
+sing-yesterday-for-me
+sinners
+sisco
+six-half
+sixteen-life
+sk8rs
+skeleton-double
+sket-dance-le-club-des-anges-gardiens
+skilledfast
+skip-loafer
+sky-doll
+skybourne
+slam-dunk-star-edition
+sleeper
+sleeping-dead
+slots
+smart-girl
+smokin-parade
+snow-white-alice
+snowball-earth
+so-im-a-spider-so-what
+soda
+soeur-calvaire
+sois-ma-muse
+soixante-printemps-en-hiver
+solanin
+soldats-de-sable
+soleil-froid
+solitude-dune-guerriere-errante
+solo-alphas
+solo-leveling-ragnarok
+solo-lyra
+solo-martin
+soloist-in-a-cage
+something-is-killing-the-children
+somna
+somnia
+son-odeur-apres-la-pluie
+songe-dune-nuit-ambree
+sonora
+sora-log
+sorciere-dun-autre-monde
+sorcieres
+sorcieres-alexine
+sortileges
+sos-love
+soul-eater
+soul-eater-not
+soul-gadget-radiant
+soul-guardians
+soul-keeper
+soul-land
+sounds-of-life
+sous-le-ciel-de-tokyo
+sous-un-rayon-de-soleil
+souvenirs-de-demain
+space-brothers
+space-punch
+space-travelers
+sparte-weber-simon
+spawn-dark-ages
+spawn-delcourt-2006
+spawn-renaissance
+spe-ope
+spectacular-spider-men
+spectregraph
+spheres-brion
+spicy-pink
+spider-gwen-100-marvel-2016
+spider-man-big-time
+spider-man-bleu-must-have
+spider-man-deadpool-100-marvel-2021
+spider-man-docteur-octopus-annee-un
+spider-man-fantastic-four-reunion-de-famille
+spider-man-gang-war
+spider-man-heros-du-quotidien
+spider-man-la-derniere-chasse-de-kraven
+spider-man-legends-of-marvel
+spider-man-lenfant-interieur
+spider-man-lheritage-de-kraven
+spider-man-lhistoire-dune-vie
+spider-man-lintegrale-1962-1963
+spider-man-lintegrale-1964
+spider-man-lintegrale-1965
+spider-man-lintegrale-1966
+spider-man-lintegrale-1995-1996
+spider-man-lombre-du-symbiote
+spider-man-noir-au-coeur-de-la-grande-depression
+spider-man-par-dan-slott
+spider-man-par-todd-mcfarlane
+spider-man-spider-verse-marvel-deluxe
+spider-man-un-grand-pouvoir
+spider-man-vs-carnage
+spider-man-vs-morbius
+spider-man-vs-sinister-six
+spider-man-vs-venom
+spider-men
+spider-men-ii
+spider-punk-aux-armes
+spider-punk-tete-daffiche
+spider-woman-100-marvel-2021
+spider-woman-agent-du-sword
+spine-tigling-spider-man
+spirale
+spirite
+spirits-seekers
+spiritual-princess
+spirou-et-fantasio
+spyxfamily
+spyxfamily-eyes-only
+stand-by-me-love-letter
+stand-up
+star-embracing-swordmaster
+star-pilot
+star-wars-agent-de-lempire
+star-wars-chevalier-errant
+star-wars-chevaliers-de-lancienne-republique
+star-wars-clone-wars
+star-wars-dark-droids
+star-wars-dark-maul-soif-de-sang
+star-wars-dark-times
+star-wars-dark-vador-100-star-wars-2015
+star-wars-dark-vador-100-star-wars-2020
+star-wars-dark-vador-delcourt-2015
+star-wars-icones
+star-wars-jedi
+star-wars-jedi-fallen-order-dark-temple
+star-wars-la-genese-des-jedi
+star-wars-la-haute-republique-la-lame-phase-ii
+star-wars-la-haute-republique-la-piste-des-ombres-phase-i
+star-wars-la-haute-republique-les-ombres-du-flambeau-phase-iii
+star-wars-la-haute-republique-phase-i
+star-wars-la-haute-republique-phase-ii
+star-wars-la-haute-republique-phase-iii
+star-wars-la-legende-des-jedi
+star-wars-lascension-de-kylo-ren
+star-wars-le-cote-obscur
+star-wars-le-pouvoir-de-la-force
+star-wars-lere-de-la-republique
+star-wars-lordre-jedi
+star-wars-mace-windu-la-fuite-du-crepuscule
+star-wars-obi-wan-anakin-receptifs-et-hermetiques
+star-wars-obi-wan-kenobi
+star-wars-the-old-republic
+star-wars-vector
+starbarbares
+starve-cuisine-dependance
+stay-away
+stellar-witch-lips
+stern
+stigmata-les-empreintes-de-la-passion
+stillwater
+stop-hibari-kun
+strange-academy
+strange-adventures
+strange-fruit-la-chanson-dabel
+strange-jappartiens-a-la-mort
+stranger-case
+stranger-things
+stranger-things-la-tombe-dybwen
+stranger-trucs
+strangers-in-paradise
+stray-cat-and-wolf
+stray-cat-sky-lemon
+stray-dog
+stray-love-hearts
+street-fighter
+street-fighter-ii
+street-fighter-origines-akuma
+strobe-edge
+stronger-than-me
+studio-cabana
+subaru-danse-vers-les-etoiles
+succubes
+sugar-soldier
+suicide-girl
+suicide-island
+suicide-squad-get-joker
+suicide-squad-renaissance
+suiciders
+sukedachi-09
+summer-ghost
+summer-of-lave
+sunny
+super-cub
+super-darling
+super-sons
+super-vilains-anthologie
+supergirl
+supergirl-being-super
+supergirl-woman-of-tomorrow
+superior-iron-man-odieusement-superieur
+superman-a-terre
+superman-action-comics
+superman-adieu-kryptonite
+superman-american-alien
+superman-anthologie
+superman-batman
+superman-chronicles-1987
+superman-doomed
+superman-empereur-joker
+superman-et-batman-letoffe-des-heros
+superman-for-all-seasons
+superman-identite-secrete
+superman-infinite
+superman-le-regne-de-savage
+superman-lhomme-de-demain
+superman-lois-clark
+superman-man-of-steel
+superman-new-metropolis
+superman-pour-demain
+superman-rebirth
+superman-red-son
+superman-renaissance
+superman-requiem
+superman-son-of-kal-el
+superman-space-age
+superman-superfiction
+superman-unchained
+superman-up-in-the-sky
+superman-vs-muhammad-ali
+superman-wonder-woman
+sur-la-route-de-west
+survival-warm-springs
+survivant-saito-takao
+survivre-a-ses-parents-toxiques
+swamp-thing-renaissance
+sweet-konkrete
+sweet-tooth
+sweetness-lightning
+swimming-ace
+switch-girl
+switch-love
+sword-of-the-demon-hunter
+swordmasters-youngest-son
+symbiote-spider-man
+synchrone
+systeme-solaire
+taitei-no-ken-lepee-de-lempereur
+talento-seven
+tales-of-berseria
+tales-of-the-unnamed-the-blizzard
+talion
+talli-fille-de-la-lune
+tank-chair
+tant-pis-pour-lamour-ou-comment-jai-survecu-a-un-manipulateur
+tant-que-nous-serons-ensemble
+tatari
+te-dire-merci
+team-phoenix
+tech-jacket
+teen-titans-beast-boy
+teen-titans-beast-boy-loves-raven
+teen-titans-go
+teen-titans-par-geoff-johns-omnibus
+teen-titans-raven
+teen-titans-rebirth
+teen-titans-robin
+teenage-mutant-ninja-turtles-classics
+telle-que-tu-es
+tenebres
+tenebreuse
+tengu-hunter-brothers
+tenjin
+tenkai-knights-les-chevaliers-tenkai
+tensai-family-company
+terra-formars
+terrarium
+terres-darran-elfes
+terres-darran-mages
+terres-dogon
+tesla-note
+thanos-et-warlock-lentite-de-linfini
+thanos-imperative
+thanos-la-croisade-de-linfini
+thanos-la-fin-de-lunivers-marvel
+thanos-la-guerre-de-linfini
+thanos-la-haut-un-dieu-ecoute
+thanos-la-trilogie-de-linfini-2014
+thanos-la-trilogie-de-linfini-2018
+thanos-lascension
+thanos-le-gouffre-de-linfini
+thanos-le-retour-de-thanos
+thanos-le-retour-du-titan-fou
+thanos-le-samaritain
+thanos-marvel-deluxe-2019
+thanos-pouvoirs-cosmiques
+thanos-sanctuaire-zero-fresh-start
+thanos-thanos-gagne
+thanos-vs-hulk-le-duel-de-linfini
+thanos-vs-mephisto-revelation
+thanos-vs-silver-surfer-des-secrets-bien-gardes
+thanos-vs-silver-surfer-la-renaissance-de-thanos
+the-activity
+the-alexis-empire-chronicle
+the-amazing-spider-man-par-j-m-straczynski
+the-amazing-world-of-gumball
+the-ambassadors
+the-arms-peddler
+the-art-of-invincible-la-serie-animee
+the-autumnlands
+the-batmans-grave
+the-beginning-after-the-end
+the-bugle-call
+the-chilling-dead
+the-commonbread
+the-creep
+the-dangers-in-my-heart
+the-day-of-revolution
+the-deep-dark
+the-demon-prince-momochi
+the-department-of-truth
+the-devil-of-the-gods
+the-dragons-of-wares
+the-dying-the-dead
+the-earl-and-the-fairy
+the-elusive-samurai
+the-empire-of-corpses
+the-escapists-les-maitres-de-levasion
+the-evolutionary-war
+the-executioner
+the-fable
+the-fable-the-second-contact
+the-far-east-incident
+the-fix
+the-flash-chronicles-1992
+the-flash-chronicles-1993
+the-gentlemens-alliance-cross
+the-ghost-fleet
+the-girl-and-the-geek
+the-god-of-high-school
+the-goddamned
+the-goon
+the-goon-les-seigneurs-de-la-misere
+the-greatest-estate-developer
+the-grocery
+the-heroic-legend-of-arslan
+the-incredible-hulk-100-marvel-2024
+the-isolated-zone
+the-king-of-fighters-a-new-beginning
+the-kingdoms-of-ruin
+the-lapins-cretins-luminarys-quest
+the-legend-of-the-northern-blade
+the-legend-of-zelda-majoras-mask-a-link-to-the-past
+the-legend-of-zelda-oracles-of-seasons-oracles-of-ages
+the-legend-of-zelda-the-minish-cap-phantom-of-hourglass
+the-legend-of-zelda-twilight-princess
+the-magic-order
+the-manhattan-projects
+the-marvels
+the-mystery-play
+the-new-gate
+the-new-teen-titans
+the-nice-house-by-the-sea
+the-nice-house-on-the-lake
+the-outsider
+the-plot-holes
+the-private-eye
+the-promised-neverland
+the-promised-neverland-gag-manga
+the-punisher-annee-un
+the-quintessential-quintuplets
+the-regressed-son-of-a-duke-is-an-assassin
+the-riddler-annee-un
+the-ride-on-king
+the-rising-of-the-shield-hero
+the-saint-whose-engagement-was-broken
+the-scorched-lescouade-infernale-spawns-universe
+the-sixth-gun
+the-skeleton-soldier-failed-to-defend-the-dungeon
+the-song-about-green
+the-sound-of-my-soul
+the-spectacular-spider-men
+the-suicide-squad-peacemaker
+the-superior-spider-man
+the-swordsman
+the-ultimate-of-all-ages
+the-undertakers-fossoyeurs-de-revenants
+the-unnamed-geiger
+the-unnamed-junkyard-joe
+the-unnamed-redcoat
+the-vampire-and-the-rose
+the-wake
+the-weatherman
+the-witch-and-the-beast
+the-witcher
+the-witcher-la-legende
+the-world-of-summoning
+the-worlds-best-boyfriend
+the-worlds-fastest-level-up
+the-worlds-finest-assassin
+the-worst-of-the-suicide-squad
+the-x-files
+the-x-files-archives
+the-yakuzas-guide-to-babysitting
+theogonia
+therapie-de-groupe
+thermae-romae
+this-is-not-love-thank-you
+this-teacher-is-mine
+thor-100-marvel-2021
+thor-lintegrale-1962-1963
+thor-lintegrale-1964
+thor-lintegrale-1965
+thor-par-walter-simonson
+thor-ragnarok
+thor-renaissance-marvel-deluxe
+thor-roi-des-orages
+thor-victoire-marvel-deluxe
+thorgal
+thorgal-saga
+though-i-am-an-inept-villainess
+threat-zone
+thunder-3
+thunderbolts-frappe-mondiale
+thunderbolts-galerie-de-monstres-warren-ellis
+thunderbolts-ici-et-ailleurs
+thunderbolts-pas-de-quartier-must-have
+tie-break
+tigresse-blanche
+time-killers
+time-paradox-ghost-writer
+time-shadows
+timebomb-teacher
+timeless-romance
+tinta-run
+titans
+titeuf
+titeuf-20-ans
+to-a-new-you
+to-end-this-love-game
+to-the-abandoned-sacred-beasts
+toahs-ark-le-livre-des-anima
+todag
+todays-burger
+togen-anki-la-legende-du-sang-maudit
+toi-et-moi-jamais
+toi-ma-belle-etoile
+toilet-bound-hanako-kun
+tokage
+tokko-zero
+tokyo-alien-bros
+tokyo-aliens
+tokyo-amour-et-libertes
+tokyo-blues
+tokyo-cannabis
+tokyo-ces-jours-ci
+tokyo-ghost
+tokyo-ghoul-jack
+tokyo-ghoul-roman
+tokyo-ghoulre-roman
+tokyo-revengers
+tokyo-revengers-baji-keisuke-kara-no-tegami
+tokyo-revengers-booklet
+tokyo-revengers-letter-from-keisuke-baji
+tokyo-shinobi-squad
+tomb-raider-king
+tombes
+tomino-la-maudite
+ton-visage-au-clair-de-lune
+tonikaku-kawaii
+tony-corso
+too-bad-im-in-love
+too-close-to-me
+tora-ookami
+toriko
+toriko-autres-histoires-savoureuses
+totally-spies-lou-allori
+tout-a-fait-mon-genre
+tout-le-bleu-du-ciel
+tout-va-bien
+toutes-folles-de-pantsu
+toutes-les-morts-de-laila-starr
+toutes-les-raisons-de-saimer
+toutes-nos-condoleances
+tower-dungeon
+tower-of-god
+toys-of-war
+trait-pour-trait-dessine-et-tais-toi
+transformers-energon-universe-2024
+transformers-gloire-a-megatron
+transformers-the-terminator
+transmetropolitan
+transparente
+trash-of-the-counts-family
+trees
+trefle
+treize-nuits-de-vengeance
+trese
+trill-on-eden
+trinity-blood
+trois-yakuzas-pour-une-otaku
+trolls-de-troy
+trouble-is-my-business
+tsubaken
+tsubasa-reservoir-chronicle
+tsubasa-world-chronicle
+tsukasa-hojo-histoires-courtes
+tsuru-princesse-des-mers
+tu-mourras-moins-bete
+tu-seras-un-saumon-mon-fils
+tuer-la-bete
+tuez-la-grande-zohra
+twelve-demon-kings
+twin-star-exorcists
+two-f-aced-tamon
+u-c-c-dolores
+uchikomi-lesprit-du-judo
+uchujin-mumu
+ufo-robot-goldorak-edition-black-box
+ufo-robot-goldorak-one-shot
+ugly-princess
+ultimate-invasion-lultime-invasion
+ultimate-spider-man-omnibus
+ultimate-spider-man-qui-est-miles-morales
+ultimate-universe-edition-collector
+ultimates-omniversel
+ultra-maniac
+ultraman
+ultramarine-magmell
+umbrella-academy
+un-amour-accidentel
+un-amour-de-bento
+un-amour-de-genie
+un-amour-horrifique
+un-amour-rouge-tomate
+un-baiser-a-la-vanille
+un-chant-de-noel-une-histoire-de-fantomes
+un-delicieux-scandale
+un-dragon-dans-ma-cuisine
+un-ete-denfer
+un-ete-vers-linconnu-avec-toi
+un-homme-de-joie
+un-je-taime-par-jour
+un-monde-oublie
+un-pere
+un-pere-a-aimer
+un-petit-ami-trop-parfait
+un-petit-coin-de-bonheur
+un-pigeon-a-paris
+un-pont-entre-les-etoiles
+un-prince-a-croquer
+un-putain-de-salopard
+un-shiba-en-plus
+un-simple-monde
+un-truc-de-foot-les-anecdotes-les-plus-incroyables-de-lequipe-de-france
+un-truc-de-foot-les-anecdotes-les-plus-incroyables-du-football
+un-zoo-en-hiver
+uncanny-x-force
+uncanny-x-men
+undead-girl-murder-farce
+undead-unluck
+undead-unluck-digital-colored
+undercurrent
+undertaker
+underwater-le-village-immerge
+une-autre-moi
+une-breve-histoire-du-robo-sapiens
+une-collision-accidentelle-sur-le-chemin-de-lecole-peut-elle-donner-lieu-a-un-baiser
+une-femme-dans-la-course
+une-fille-atypique
+une-lueur-despoir
+une-nuit-a-rome
+une-nuit-avec-lempereur
+une-romance-anglaise
+une-rose-seule
+une-sacree-mamie
+une-si-belle-couleur
+une-soif-legitime-de-vengeance
+une-terrible-meprise
+une-terrifiante-aventure-de-mickey-mouse-terror-island
+une-touche-de-bleu
+une-vie-au-zoo
+une-vie-chinoise
+une-vie-dans-les-marges
+unis-en-secret
+universal-war-one
+universal-war-two
+urashiman-le-flic-du-futur
+urban
+urbance
+urusei-yatsura-lamu
+ushijima-lusurier-de-lombre
+utopie
+v-les-visiteurs
+v-pour-vendetta
+vagabond
+vairocana
+valerian-et-laureline
+valhalla-hotel
+valkyrie-apocalypse
+valkyrie-apocalypse-la-legende-de-lu-bu
+valkyrie-apocalypse-laffaire-jack-leventreur
+vampire-knight
+vampire-knight-memoires
+vampire-la-mascarade
+vanish
+vanupied
+vasco
+vavam-vampire
+veil
+velvet
+vendetta-colin
+venom-100-marvel-2020
+venom-100-marvel-2022
+venom-carnage-summer-of-symbiotes
+venom-la-naissance-du-mal-must-have
+venom-marvel-deluxe-2020
+venom-marvel-deluxe-2024
+venom-marvel-verse
+venomverse-reborn-les-cinq-questions
+vermines
+vers-louest
+versailles-of-the-dead
+versus
+versus-memory
+vertical
+vesper
+vie-de-mizuki
+vies-densemble-au-dela-des-mots
+vigilante-my-hero-academia-illegals
+vikings-dans-la-brume
+villa-cosmos
+villain-to-kill
+villainess-level-99
+vinland-saga
+violence-peace
+violent-cases
+vipere-au-poing
+virgin-dog-revolution
+vision-damour
+vitamine
+vlad
+von-braun-lhistoire-du-plus-celebre-des-ingenieurs-nazis
+voyage-au-bout-de-lete
+voyage-au-centre-de-la-terre
+voyage-aux-ombres
+vs-earth
+w0rldtr33
+waiting-for-spring
+wakfu-heroes-justice
+wakfu-heroes-le-corbeau-noir
+wakfu-heroes-percimol
+wakfu-la-grande-vague
+wakfu-les-kamas-de-la-soif
+wakfu-shak-shaka
+wakusei-closet
+walkin-butterfly
+walking-cat
+walking-dead
+walking-dead-clementine
+walking-dead-negan
+waltz-osuga-megumi
+wandance
+wandering-souls
+war-of-kings-le-choix-de-fleche-noire
+warhammer-40000-marneus-calgar
+warlock-les-gardiens-de-linfini-lintegrale-1992-1993
+warren-ellis-presente-hellblazer
+warship-jolly-roger
+watching-the-watchmen
+watchmen
+watchmen-les-gardiens
+we-must-never-fall-in-love
+welcome-back-alice
+welcome-to-the-ballroom
+wendy-la-fleuriste
+were-not-dating
+west-fantasy
+western-love
+what-if-marvel-deluxe-2018
+whats-wrong-with-your-online-life
+whispering-les-voix-du-silence
+white-sand
+wika
+wild-police-story
+wild-strawberry
+wild-west
+wind-breaker
+wind-fighters
+winged-mermaids
+winter-road
+wistoria-wand-and-sword
+witch-memory
+witch-watch
+witchcraft-works
+witches-war
+witchy
+wolf-man
+wolverine-black-cat-coup-de-griffes
+wolverine-black-white-blood
+wolverine-ennemi-detat
+wolverine-evolution
+wolverine-la-mort-aux-trousses-must-have
+wolverine-les-origines-must-have
+wolverine-marvel-deluxe-2020
+wombs
+wombs-cradle
+wonder-twins
+wonder-woman-anthologie
+wonder-woman-batman-la-chute-de-tir-na-nog
+wonder-woman-dead-earth
+wonder-woman-deesse-de-la-guerre
+wonder-woman-dieux-et-mortels
+wonder-woman-guerre-et-amour
+wonder-woman-historia-the-amazons
+wonder-woman-infinite
+wonder-woman-lodyssee
+wonder-woman-rebirth
+wonder-woman-renaissance
+wonderland
+woods
+woodstock
+world-trigger
+world-war-demons
+world-war-hulk
+world-war-wolves
+wynd
+x-force-marvel-deluxe-2022
+x-force-sexe-violence
+x-lives-x-deaths-of-wolverine
+x-men-97-de-grandes-x-perances
+x-men-blood-hunt
+x-men-blue
+x-men-dieu-cree-lhomme-detruit
+x-men-fall-of-the-house-of-x
+x-men-fall-of-x
+x-men-fantastic-four-4x
+x-men-first-x-men
+x-men-futur-anterieur
+x-men-hellfire-gala
+x-men-hellfire-gala-fall-of-x
+x-men-hellfire-gala-immortels
+x-men-inferno
+x-men-la-chute-de-lempire-shiar
+x-men-la-saga-du-phenix-noir-must-have
+x-men-le-complexe-du-messie-marvel-deluxe
+x-men-le-proces-de-magneto
+x-men-legends-of-marvel
+x-men-les-origines
+x-men-lintegrale-1963-1964
+x-men-lintegrale-1966
+x-men-marvel-deluxe-2022
+x-men-red-haine-mecanique
+x-men-red-marvel-deluxe-2024
+x-men-secret-wars
+x-men-sins-of-sinister
+x-men-x-of-swords
+xblade
+xblade-cross
+xiao-ou
+xiii
+xiii-mystery
+xxxholic
+xxxholic-rei
+yakari
+yakuza-reincarnation
+yamato-nadeshiko
+yan
+yasha
+yawara
+yellow
+yellow-r
+yo-kai-watch
+yokai-manga-histoires-de-fantomes-japonais
+yokai-war-guardians
+yoko-tsuno
+yomi-no-tsugai
+yomotsu-hegui-shisha-no-kuni-no-kajitsu
+yon
+yona-princesse-de-laube
+you-are-so-cute
+you-my-baby
+young-black-jack
+young-gto
+young-justice-rebirth
+your-name
+your-name-another-side-earthbound
+youre-my-soulmate
+youve-gotta-love-song
+yozakura-quartet
+yu-gi-oh
+yu-gi-oh-5ds
+yu-yu-hakusho
+yu-yu-hakusho-star-edition
+yuan-zun
+yukito
+zelphy
+zero-pour-leternite
+zeropedia
+zig-la-terreur-est-inacceptable
+zombie-cherry
+zombie-powder
+zombillenium
+zone-fantome
+zorglub
+zorn-et-dirna
+zorro-dentre-les-morts
+zorro-la-legende
+zozo-zombie
+`.trim().split("\n"));
+
+  // --- parsing ----------------------------------------------------------------
+  function parseCards(html) {
+    const items = [];
+    const seen = new Set();
+    const parts = String(html || "").split(/<div class=(["'])bsx\1\s*>/i).filter((_, index) => index % 2 === 0).slice(1);
+    for (const part of parts) {
+      const link = part.match(/<a\b[^>]*href=(["'])(https:\/\/(?:www\.)?sushiscan\.net\/catalogue\/[a-z0-9][a-z0-9._%-]*\/?)\1[^>]*>/i);
+      if (!link) continue;
+      const href = normalizedSeriesURL(decodeEntities(link[2]));
+      const titleMatch = part.match(/<div class=(["'])tt\1[^>]*>([\s\S]*?)<\/div>/i);
+      const title = stripHTML(titleMatch ? titleMatch[2] : (link[0].match(/\btitle=(["'])([\s\S]*?)\1/i) || [])[2] || "");
+      if (!title || seen.has(href)) continue;
+      seen.add(href);
+      const typeMatch = part.match(/<span class=(["'])typename[^"']*\1[^>]*>([\s\S]*?)<\/span>/i);
+      const imageMatch = part.match(/<img\b[^>]*\bsrc=(["'])(https?:\/\/[^"']+)\1/i);
+      items.push({
+        id: href,
+        href,
+        title,
+        image: imageMatch ? absoluteURL(imageMatch[2]) : "",
+        type: typeMatch ? stripHTML(typeMatch[2]) : "",
+      });
+    }
+    return items;
+  }
+
+  function parseDetailsHTML(html, href) {
+    const title = stripHTML((html.match(/<h1\b[^>]*itemprop=["']name["'][^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
+    if (!title) throw new Error(`${NAME} details did not contain a title.`);
+    const image = absoluteURL((html.match(/property=["']og:image["']\s+content=["']([^"']+)["']/i) || [])[1] || "")
+      || absoluteURL((html.match(/<div class=["']thumb["'][^>]*>[\s\S]*?<img\b[^>]*\bsrc=["']([^"']+)["']/i) || [])[1] || "");
+    const description = stripHTML((html.match(/<div class=["']entry-content entry-content-single["'][^>]*>([\s\S]*?)<\/div>/i) || [])[1] || "");
+    const table = (html.match(/<table class=["']infotable["'][^>]*>([\s\S]*?)<\/table>/i) || [])[1] || "";
+    const field = (label) => {
+      const labelPattern = normalizeName(label);
+      for (const row of table.matchAll(/<tr>\s*<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>\s*<\/tr>/gi)) {
+        if (normalizeName(row[1]) === labelPattern) return stripHTML(row[2]);
+      }
+      return "";
+    };
+    const genreBlock = (html.match(/<div class=["']seriestugenre["'][^>]*>([\s\S]*?)<\/div>/i) || [])[1] || "";
+    const genres = Array.from(genreBlock.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)).map((entry) => stripHTML(entry[1])).filter(Boolean);
+    const author = field("Auteur");
+    const artist = field("Dessinateur");
+    return {
+      id: href,
+      href,
+      url: href,
+      title,
+      description,
+      image,
+      authors: [author, artist].filter(Boolean).filter((value, index, list) => list.indexOf(value) === index),
+      author,
+      genres,
+      status: field("Statut") || "Inconnu",
+      type: field("Type"),
+      year: field("Annee"),
+    };
+  }
+
+  function parseChaptersHTML(html, seriesURL) {
+    const chapters = [];
+    const seen = new Set();
+    const container = String(html || "").match(/<div class=(["'])eplister\1\s+id=(["'])chapterlist\2[^>]*>([\s\S]*?)<\/ul>\s*<\/div>/i)
+      || String(html || "").match(/id=(["'])chapterlist\1[^>]*>([\s\S]*)/i);
+    if (!container) return chapters;
+    const body = container[container.length - 1];
+    if (!slugOf(seriesURL)) throw new Error(`Invalid ${NAME} series identifier.`);
+    for (const entry of body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+      const link = entry[1].match(/<a\b[^>]*href=(["'])(https:\/\/(?:www\.)?sushiscan\.net\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/i);
+      if (!link) continue;
+      let href;
+      try { href = normalizedChapterURL(decodeEntities(link[2])); } catch (_) { continue; }
+      if (seen.has(href)) continue;
+      const titleMatch = link[3].match(/<span class=(["'])chapternum\1[^>]*>([\s\S]*?)<\/span>/i);
+      const title = stripHTML(titleMatch ? titleMatch[2] : link[3]);
+      if (!title) continue;
+      const dateMatch = link[3].match(/<span class=(["'])chapterdate\1[^>]*>([\s\S]*?)<\/span>/i);
+      seen.add(href);
+      chapters.push({
+        id: href,
+        href,
+        url: href,
+        title,
+        number: chapterNumber(title),
+        releaseDate: dateMatch ? parseFrenchDate(stripHTML(dateMatch[2])) : null,
+        language: "fr",
+      });
+    }
+    return chapters;
+  }
+
+  function readerImages(html) {
+    const marker = html.search(/ts_reader\.run\s*\(/);
+    if (marker < 0) return null;
+    const start = html.indexOf("{", marker);
+    if (start < 0) return null;
+    // Walk the JSON object by brace depth, respecting strings.
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+    for (let index = start; index < html.length; index += 1) {
+      const ch = html[index];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') inString = false;
+      } else if (ch === '"') inString = true;
+      else if (ch === "{") depth += 1;
+      else if (ch === "}") {
+        depth -= 1;
+        if (depth === 0) { end = index; break; }
+      }
+    }
+    if (end < 0) return null;
+    let data;
+    try { data = JSON.parse(html.slice(start, end + 1)); } catch (_) { return null; }
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+    const first = sources.find((source) => Array.isArray(source.images) && source.images.length);
+    return first ? first.images.map((value) => String(value)) : [];
+  }
+
+  function parseImagesHTML(html) {
+    const images = readerImages(html);
+    if (images === null) throw new Error(`${NAME} chapter page did not contain reader data.`);
+    const pages = [];
+    const seen = new Set();
+    for (const raw of images) {
+      const url = absoluteURL(raw);
+      if (!url.startsWith("https://") || seen.has(url)) continue;
+      seen.add(url);
+      pages.push({ url, headers: { ...IMAGE_HEADERS } });
+    }
+    return pages;
+  }
+
+  function hasNextSearch(html, page) {
+    return new RegExp(`class=["']next page-numbers["'][^>]*href=["'][^"']*/page/${page + 1}/`, "i").test(html)
+      || new RegExp(`href=["'][^"']*/page/${page + 1}/\\?s=[^"']*["'][^>]*class=["']next page-numbers["']`, "i").test(html)
+      || new RegExp(`<a[^>]*class=["']next page-numbers["'][^>]*>`, "i").test(html);
+  }
+
+  function listURL(query, page) {
+    const currentPage = Math.max(1, Number(page) || 1);
+    if (query === "__feed:popular") return catalogueURL([["order", "popular"]], currentPage);
+    if (query === "__feed:latest") return catalogueURL([["order", "update"]], currentPage);
+    const text = String(query || "").trim().slice(0, 200);
+    return `${BASE_URL}/${currentPage > 1 ? `page/${currentPage}/` : ""}?s=${queryValue(text)}`;
+  }
+
+  async function searchResults(query, page = 1) {
+    const currentPage = Math.max(1, Number(page) || 1);
+    const key = String(query || "");
+    const isFeed = key === "__feed:latest" || key === "__feed:popular";
+    if (!isFeed && !key.trim()) return { items: [], hasMore: false };
+    const html = await fetchDirect(listURL(key, currentPage), { maxBytesHint: 3 * 1024 * 1024 });
+    const cards = parseCards(html);
+    if (!cards.length && !/Aucun r\u00e9sultat|Aucun resultat|class=["']listupd["']/i.test(html)) {
+      throw new Error(`${NAME} listing page was not recognised.`);
+    }
+    if (isFeed && !cards.length && currentPage === 1) throw new Error(`${NAME} listing returned no titles.`);
+    const hasMore = cards.length > 0 && (isFeed ? hasNextCatalogue(html, currentPage) : hasNextSearch(html, currentPage));
+    let items = [];
+    let lookups = 0;
+    for (const card of cards) {
+      const slug = slugOf(card.href);
+      if (SNAPSHOT_BLOCKED.has(slug)) continue;
+      if (!card.type || !ALLOWED_TYPES.has(normalizeName(card.type))) continue;
+      if (ADULT_TITLE_PATTERN.test(normalizeName(card.title))) continue;
+      if (!SNAPSHOT_SAFE.has(slug)) {
+        let verdict = cachedVerdict(slug);
+        if (!verdict) {
+          if (lookups >= MAX_UNKNOWN_LOOKUPS) continue;
+          lookups += 1;
+          try {
+            verdict = (await titleVerdictFromHTML(await fetchDirect(card.href, { maxBytesHint: 3 * 1024 * 1024 }), card.href)).verdict;
+          } catch (_) { continue; }
+        }
+        if (!verdict.ok) continue;
+      }
+      items.push(card);
+    }
+    items = items.map(({ id, href, title, image }) => ({ id, href, title, image }));
+    if (currentPage <= 1 || !searchSeenByQuery.has(key)) searchSeenByQuery.set(key, new Set());
+    const seen = searchSeenByQuery.get(key);
+    items = items.filter((item) => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+    return { items, hasMore };
+  }
+
+  async function titleVerdictFromHTML(html, href) {
+    const details = parseDetailsHTML(html, href);
+    const verdict = verdictFor(details.genres, details.type, details.title);
+    rememberVerdict(slugOf(href), verdict);
+    return { details, verdict };
+  }
+
+  async function extractDetails(id) {
+    const href = normalizedSeriesURL(id);
+    const { details, verdict } = await titleVerdictFromHTML(await fetchDirect(href, { maxBytesHint: 3 * 1024 * 1024 }), href);
+    if (!verdict.ok) throw refuse(verdict);
+    return details;
+  }
+
+  async function extractChapters(id) {
+    const href = normalizedSeriesURL(id);
+    const html = await fetchDirect(href, { maxBytesHint: 8 * 1024 * 1024 });
+    const { verdict } = await titleVerdictFromHTML(html, href);
+    if (!verdict.ok) throw refuse(verdict);
+    const chapters = parseChaptersHTML(html, href);
+    if (!chapters.length) throw new Error(`${NAME} returned no chapters for this series.`);
+    return chapters;
+  }
+
+  async function extractImages(id) {
+    const href = normalizedChapterURL(id);
+    const html = await fetchDirect(href, { maxBytesHint: 4 * 1024 * 1024 });
+    // The chapter page links back to its series; without that link the title
+    // cannot be checked, so the chapter is refused.
+    const owner = html.match(/class=["']allc["'][^>]*>[\s\S]{0,300}?<a\b[^>]*href=["'](https:\/\/(?:www\.)?sushiscan\.net\/catalogue\/[a-z0-9][a-z0-9._%-]*\/?)["']/i);
+    if (!owner) throw new Error(`${NAME} chapter page did not identify its series; refusing to open it unchecked.`);
+    const seriesURL = normalizedSeriesURL(decodeEntities(owner[1]));
+    let verdict = cachedVerdict(slugOf(seriesURL));
+    if (!verdict) {
+      const seriesHTML = await fetchDirect(seriesURL, { maxBytesHint: 8 * 1024 * 1024 });
+      verdict = (await titleVerdictFromHTML(seriesHTML, seriesURL)).verdict;
+    }
+    if (!verdict.ok) throw refuse(verdict);
+    const pages = parseImagesHTML(html);
+    if (!pages.length) throw new Error(`${NAME} chapter returned no readable pages.`);
+    return pages;
+  }
+
+  async function discoveryHome() {
+    const popular = await searchResults("__feed:popular", 1);
+    const latest = await searchResults("__feed:latest", 1);
+    return {
+      sections: [
+        { id: "popular", title: "Populaires", items: popular.items },
+        { id: "latest", title: "Derni\u00e8res mises \u00e0 jour", items: latest.items },
+      ],
+    };
+  }
+
+  async function discoveryFeed(feedID, page = 1) {
+    const feed = String(feedID || "").toLowerCase() === "latest" ? "latest" : "popular";
+    return searchResults(`__feed:${feed}`, page);
+  }
+
+  const handlers = {
+    searchResults,
+    extractDetails,
+    extractChapters,
+    extractImages,
+    discoveryHome,
+    discoveryFeed,
+  };
+  globalThis.SynthetiqModule = handlers;
+  Object.assign(globalThis, handlers);
+})();

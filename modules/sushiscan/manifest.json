@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "sushiscan.net",
+    "*.sushiscan.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://sushiscan.net"
+  },
+  "baseURL": "https://sushiscan.net",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/sushiscan/index.js",
+    "sha256": "1f3d1c728798f712df58c66a58d58b4acf1dfd2adeaa098feb1f778d0254f546"
+  },
+  "familyID": "sushiscan",
+  "icon": {
+    "path": "modules/sushiscan/icon.png",
+    "sha256": "a6553665c18edd78d31b805a16eff1efdac0eff0fa51af77d18893aa4c826e3a"
+  },
+  "id": "sushiscan",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "SushiScan",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/sushiscan",
+  "version": "0.1.0"
+}

@@ -44,6 +44,7 @@ const MODULE_DEFAULT_QUERIES = {
   librivox: "sherlock",
   inkora: "solo leveling",
   mangaberri: "kagurabachi",
+  aniverse: "fixture",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
   novelcool: "fixture",
@@ -473,7 +474,7 @@ if (slug === "novelfire") {
           const flightDetails = await fixture("details.rsc");
           const flightChapters = await fixture("chapters.rsc");
           const flightPages = await fixture("pages.rsc");
-          const flightHome = await fixture("home.rsc") || search;
+          const flightHome = await fixture("latest.json") || search;
           if (/\/api\/manga\/lastchapters/i.test(u) && flightHome) return fixtureResponse(flightHome);
           if (/\/api\/search/i.test(u) && search) return fixtureResponse(search);
           if (/\/chapter\/[0-9.]+/.test(u) && flightPages) return fixtureResponse(flightPages);
@@ -717,6 +718,18 @@ if (slug === "novelfire") {
           if (/\/search\?/i.test(u) && latest) return fixtureResponse(latest, 200, u);
           if (/\/json$/i.test(u) && header) return fixtureResponse(header, 200, u);
         }
+        if (slug === "aniverse") {
+          // Aniverse: JSON search/listing endpoints, the /manga trending page,
+          // reader pages (flight payload) and title pages.
+          const listing = await fixture("listing.json");
+          const quick = await fixture("search.json");
+          const trending = await fixture("home.html");
+          if (/\/api\/anime\/quicksearch\?/i.test(u) && quick) return fixtureResponse(quick);
+          if (/\/api\/manga\?/i.test(u) && listing) return fixtureResponse(listing);
+          if (/\/manga$/i.test(u) && trending) return fixtureResponse(trending);
+          if (/\/read\/[^/]+\/[0-9a-f-]{36}/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
         if (slug === "mangapill") {
           // Mangapill: the genre filter form and filter listings (content-gate
           // blocklist), search / feed listings, reader pages and the title page.
@@ -727,6 +740,14 @@ if (slug === "novelfire") {
           if ((/\/search\?/i.test(u) || /\/chapters$/i.test(u)) && search) return fixtureResponse(search);
           if (/\/chapters\/\d+-\d+\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
+        }
+        if (slug === "sushiscan") {
+          // SushiScan: search / catalogue listings, reader pages and title pages
+          // (unknown listed titles are checked on their own page).
+          if (/\/catalogue\/\?order=/i.test(u) && (await fixture("catalogue.html"))) return fixtureResponse(await fixture("catalogue.html"));
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/catalogue\/[^/?]+\/?$/i.test(u) && details) return fixtureResponse(details);
+          if (chapter) return fixtureResponse(chapter);
         }
         if (slug === "mangak") {
           // MangaK: api.mangak.io JSON for search / details / chapters, and the

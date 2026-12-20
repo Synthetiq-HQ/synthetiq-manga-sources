@@ -1736,6 +1736,160 @@ test("MangaHere falls back to the desktop reader with a plain-string unpack and 
   assert.equal(seen.length, 1);
 });
 
+// Flight chunks are JSON-escaped inside the HTML, so edit them in escaped form.
+const aniverseEdit = (html, from, to) => html.split(JSON.stringify(from).slice(1, -1)).join(JSON.stringify(to).slice(1, -1));
+const aniverseGenres = (html, list) => html.replace(/\\"genres\\":\[[^\]]*\]/, `\\"genres\\":${JSON.stringify(list).replace(/"/g, '\\"')}`);
+
+test("Aniverse parses search, feeds, details, free chapters and page images behind the adult gate", async () => {
+  const dir = "modules/aniverse/fixtures";
+  const fx = {
+    details: await text(`${dir}/details.html`),
+    chapter: await text(`${dir}/chapter.html`),
+    locked: await text(`${dir}/chapter-locked.html`),
+    listing: await text(`${dir}/listing.json`),
+    quick: await text(`${dir}/search.json`),
+    home: await text(`${dir}/home.html`),
+  };
+  const requests = [];
+  const make = (variants = {}) => loadModule("modules/aniverse/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      if (url.includes("/api/anime/quicksearch?q=zzzz")) return response("[]");
+      if (url.includes("/api/anime/quicksearch?")) return response(fx.quick);
+      if (url.includes("/api/manga?")) return response(fx.listing);
+      if (url.endsWith("/manga")) return response(fx.home);
+      if (url.includes("/read/")) return response(variants.chapter || fx.chapter);
+      const slug = url.split("/manga/")[1];
+      if (slug === "fixture-ecchi") return response(aniverseEdit(fx.details, '"Adventure"', '"Ecchi"'));
+      if (slug === "fixture-adultflag") return response(aniverseEdit(fx.details, '"isAdult":false', '"isAdult":true'));
+      if (slug === "fixture-nogenre") return response(aniverseGenres(fx.details, []));
+      if (slug === "fixture-tagged") return response(aniverseEdit(fx.details, '"Shounen"', '"Explicit Sex"'));
+      if (slug === "fixture-broken") return response("<html><body>nothing</body></html>");
+      return response(variants.details || fx.details);
+    },
+  });
+  const module = await make();
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  const search = plain(await module.searchResults("fixture", 1));
+  assert.deepEqual(search.items.map((item) => item.title), ["Fixture Alpha", "Fixture & Beta"]);
+  assert.equal(search.items[0].id, "https://aniverse.fr/manga/fixture-alpha");
+  assert.equal(search.hasMore, false);
+  assert.deepEqual(plain(await module.searchResults("zzzz", 1)), { items: [], hasMore: false });
+
+  const details = plain(await module.extractDetails(search.items[0].id));
+  assert.equal(details.title, "Fixture Alpha");
+  assert.equal(details.description, "Un manga de test.\n\nDeuxième ligne & fin.");
+  assert.deepEqual(details.genres, ["Action", "Adventure"]);
+  assert.deepEqual(details.authors, ["Auteur Un", "Artiste Deux"]);
+  assert.equal(details.status, "En cours");
+  assert.equal(details.year, "2020");
+  assert.equal(details.image, "https://cdn.onefy.me/t/manga/00000000-0000-4000-8000-000000000001/poster-aaaa1111.png");
+
+  // Chapter 3 is paid early access (premiumUntil in the future): never listed.
+  const chapters = plain(await module.extractChapters(search.items[0].id));
+  assert.deepEqual(chapters.map((chapter) => chapter.number), [2.5, 2, 1]);
+  assert.equal(chapters[1].title, "Chapitre 2 - Le départ");
+  assert.equal(chapters[2].title, "Chapitre 1");
+  assert.ok(chapters.every((chapter) => chapter.language === "fr" && chapter.id.startsWith("https://aniverse.fr/read/fixture-alpha/")));
+
+  const pages = plain(await module.extractImages(chapters[2].id));
+  assert.equal(pages.length, 3);
+  assert.ok(pages.every((page) => page.url.startsWith("https://cdn.onefy.me/raw/manga/") && page.headers.Referer === "https://aniverse.fr/"));
+
+  const home = plain(await module.discoveryHome());
+  assert.deepEqual(home.sections.map((section) => section.id), ["popular", "latest"]);
+  assert.deepEqual(home.sections[0].items.map((item) => item.href.split("/").pop()), ["fixture-alpha", "fixture-beta"]);
+  assert.deepEqual(home.sections[1].items.map((item) => item.href.split("/").pop()), ["fixture-alpha", "fixture-beta"]);
+  assert.equal(home.sections[1].items[1].title, "Fixture & Beta");
+  assert.deepEqual(plain((await module.discoveryFeed("popular", 2)).items), []);
+  assert.equal((await module.discoveryFeed("latest", 2)).hasMore, true);
+
+  await assert.rejects(() => module.extractDetails("https://example.com/manga/x"), /Invalid Aniverse/);
+  await assert.rejects(() => module.extractImages("https://aniverse.fr/manga/fixture-alpha"), /Invalid Aniverse/);
+  // Chapters must belong to the selected series.
+  await assert.rejects(() => module.extractImages("https://aniverse.fr/read/other-series/00000000-0000-4000-8000-000000000011"), /does not belong/);
+  await assert.rejects(() => module.extractImages("https://aniverse.fr/read/fixture-alpha/00000000-0000-4000-8000-000000000099"), /does not belong/);
+});
+
+test("Aniverse listings use the reviewed snapshot, cap live lookups and allow a lone Nudity tag", async () => {
+  const dir = "modules/aniverse/fixtures";
+  const listing = JSON.parse(await text(`${dir}/listing.json`));
+  const details = await text(`${dir}/details.html`);
+  const card = (slug) => ({ ...listing.items[0], slug, title: slug, id: slug });
+  const requests = [];
+  const mk = (items) => loadModule("modules/aniverse/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      if (url.includes("/api/manga?")) return response(JSON.stringify({ items, page: 1, hasNextPage: false }));
+      return response(aniverseEdit(details, '"Shounen"', '"Nudity"'));
+    },
+  });
+  // Snapshot-blocked and snapshot-known slugs need no title-page request.
+  const module = await mk([card("puppy-lovers"), card("hana-fuda"), card("1-2-love")]);
+  const feed = JSON.parse(JSON.stringify(await module.discoveryFeed("latest", 1)));
+  assert.deepEqual(feed.items.map((item) => item.title), ["1-2-love"]);
+  assert.equal(requests.filter((url) => url.includes("/manga/")).length, 0);
+  // The snapshot-blocked title is refused at details even if its page looks clean.
+  await assert.rejects(() => module.extractDetails("https://aniverse.fr/manga/puppy-lovers"), /adult\/mature/);
+  // Unknown titles are looked up live, at most 6 per call; the rest stay hidden.
+  const unknown = await mk(Array.from({ length: 8 }, (_, i) => card(`fixture-new-${i}`)));
+  const before = requests.length;
+  const result = JSON.parse(JSON.stringify(await unknown.discoveryFeed("latest", 1)));
+  assert.equal(result.items.length, 6);
+  assert.equal(requests.length - before, 7);
+  // A lone "Nudity" tag on a safe-genre title does not hide it.
+  const one = await unknown.extractDetails("https://aniverse.fr/manga/fixture-new-0");
+  assert.equal(one.title, "Fixture Alpha");
+});
+
+test("Aniverse refuses adult titles, locked chapters and unreadable pages (fail closed)", async () => {
+  const dir = "modules/aniverse/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const chapter = await text(`${dir}/chapter.html`);
+  const locked = await text(`${dir}/chapter-locked.html`);
+  const make = (variant) => loadModule("modules/aniverse/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (url.includes("/read/")) return response(variant === "locked" ? locked : variant === "premium-row" ? aniverseEdit(chapter, '"id":"00000000-0000-4000-8000-000000000011"', '"id":"00000000-0000-4000-8000-000000000011","premiumUntil":"2099-01-01T00:00:00.000Z"') : variant === "redirected" ? "<html><body>sign-in</body></html>" : chapter);
+      if (variant === "adult-genre") return response(aniverseEdit(details, '"Adventure"', '"Hentai"'));
+      if (variant === "mature") return response(aniverseEdit(details, '"Adventure"', '"Mature"'));
+      if (variant === "adult-flag") return response(aniverseEdit(details, '"isAdult":false', '"isAdult":true'));
+      if (variant === "no-flag") return response(aniverseEdit(details, '"isAdult":false,', ''));
+      if (variant === "no-genres") return response(aniverseGenres(details, []));
+      if (variant === "explicit-tag") return response(aniverseEdit(details, '"Shounen"', '"Explicit Sex"'));
+      return response(details);
+    },
+  });
+  const series = "https://aniverse.fr/manga/fixture-alpha";
+  const chapterURL = "https://aniverse.fr/read/fixture-alpha/00000000-0000-4000-8000-000000000011";
+  for (const variant of ["adult-genre", "mature", "adult-flag", "no-flag", "no-genres", "explicit-tag"]) {
+    await assert.rejects(async () => (await make(variant)).extractDetails(series), /adult\/mature/, variant);
+    await assert.rejects(async () => (await make(variant)).extractChapters(series), /adult\/mature/, variant);
+    await assert.rejects(async () => (await make(variant)).extractImages(chapterURL), /adult\/mature/, variant);
+  }
+  await assert.rejects(async () => (await make("locked")).extractImages(chapterURL), /not readable without an account|locked/);
+  await assert.rejects(async () => (await make("redirected")).extractImages(chapterURL), /not readable without an account/);
+  await assert.rejects(async () => (await make("premium-row")).extractImages(chapterURL), /locked/);
+});
+
+test("Aniverse fails on challenge pages, empty bodies and unreadable payloads", async () => {
+  const challenge = '<html><head><title>Just a moment...</title></head><body>cf-challenge</body></html>';
+  const make = (body, status = 200) => loadModule("modules/aniverse/index.js", {
+    fetchv2: async () => response(body, status),
+    setTimeout: (fn) => fn(),
+  });
+  await assert.rejects(async () => (await make(challenge)).extractDetails("/manga/x"), /bot-check/);
+  await assert.rejects(async () => (await make("")).extractDetails("/manga/x"), /empty response/);
+  await assert.rejects(async () => (await make("<html></html>")).extractDetails("/manga/x"), /did not contain title data/);
+  await assert.rejects(async () => (await make("denied", 403)).extractDetails("/manga/y"), /HTTP 403/);
+  await assert.rejects(async () => (await make("{}")).searchResults("x", 1), /did not return a list/);
+  await assert.rejects(async () => (await make('{"items":[]}')).discoveryFeed("latest", 1), /no titles/);
+});
+
 test("MangaBuddy parses Comizy search, safe details, ordered chapters, and reader pages", async () => {
   const fixtures = {
     search: await text("modules/mangabuddy/fixtures/search.json"),
@@ -3090,20 +3244,94 @@ test("ManhuaBuddy parses search, verified listings, series-owned chapters, and p
   await assert.rejects(() => module.extractDetails("https://manhuabuddy.com/manhwa/fixture-empty"), /empty response/i);
 });
 
-test("Poseidon Scans is retired and fails closed with a clear message", async () => {
+test("Poseidon Scans parses search, free-only chapters, page images and fails closed on adult/unknown categories", async () => {
+  const fixtures = {
+    search: await text("modules/poseidon-scans/fixtures/search.json"),
+    latest: await text("modules/poseidon-scans/fixtures/latest.json"),
+    details: await text("modules/poseidon-scans/fixtures/details.rsc"),
+    pages: await text("modules/poseidon-scans/fixtures/pages.rsc"),
+    expected: await json("modules/poseidon-scans/fixtures/expected.json"),
+  };
+  const urls = [];
   const module = await loadModule("modules/poseidon-scans/index.js", {
-    fetchv2: async () => {
-      throw new Error("retired sources must not fetch the network");
+    fetchv2: async (url, headers, method, body, options) => {
+      assert.equal(typeof url, "string");
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/, "URLs must be strict RFC 3986");
+      assert.equal(new URL(url).hostname, "poseidon-scans.net");
+      urls.push(url);
+      if (url.includes("/api/search")) return response(fixtures.search);
+      if (url.includes("/api/manga/lastchapters")) return response(fixtures.latest);
+      if (url.includes("/chapter/")) {
+        assert.equal(options.maxBytesHint, 16 * 1024 * 1024, "chapter page uses the manifest response ceiling");
+        return response(fixtures.pages);
+      }
+      if (url.endsWith("/serie/fixture-ecchi")) return response(fixtures.details.replace('"slug":"fixture-one"', '"slug":"fixture-ecchi"').replace('"name":"Aventure"', '"name":"Ecchi"'));
+      if (url.endsWith("/serie/fixture-explicit")) return response(fixtures.details.replace('"slug":"fixture-one"', '"slug":"fixture-explicit"').replace('"isExplicit":false', '"isExplicit":true'));
+      if (url.endsWith("/serie/fixture-mature")) return response(fixtures.details.replace('"slug":"fixture-one"', '"slug":"fixture-mature"').replace("A deterministic source fixture.", "**Contenu mature** fixture."));
+      if (url.includes("/serie/")) return response(fixtures.details);
+      throw new Error(`Unexpected URL: ${url}`);
     },
   });
 
-  const retired = /retired/i;
-  await assert.rejects(() => module.searchResults("fixture", 1), retired);
-  await assert.rejects(() => module.extractDetails("https://poseidon-scans.net/serie/fixture-one/"), retired);
-  await assert.rejects(() => module.extractChapters("https://poseidon-scans.net/serie/fixture-one/"), retired);
-  await assert.rejects(() => module.extractImages("https://poseidon-scans.net/serie/fixture-one/chapter/44"), retired);
-  await assert.rejects(() => module.discoveryHome(), retired);
-  await assert.rejects(() => module.discoveryFeed("popular", 1), retired);
+  // Ecchi, Harem and unknown-category titles are hidden from listings.
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(search)), fixtures.expected.search);
+  const latest = await module.searchResults("__feed:latest", 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(latest.items.map((item) => item.title))), ["Fixture One"]);
+
+  const details = await module.extractDetails(search.items[0].id);
+  assert.deepEqual(JSON.parse(JSON.stringify(details)), fixtures.expected.details);
+
+  // Premium (early access) chapter 0.5 is never listed or served.
+  const chapters = await module.extractChapters(search.items[0].id);
+  assert.deepEqual(JSON.parse(JSON.stringify(chapters)), fixtures.expected.chapters);
+
+  const pages = await module.extractImages(chapters[0].id);
+  assert.deepEqual(JSON.parse(JSON.stringify(pages)), fixtures.expected.images);
+  for (const page of pages) {
+    const imageURL = new URL(page.url);
+    assert.equal(imageURL.pathname, "/_next/image");
+    assert.equal(imageURL.searchParams.get("w"), "1200");
+    assert.match(imageURL.searchParams.get("url") || "", /^https:\/\/poseidon-scans\.net\/api\/chapters\//);
+  }
+  await assert.rejects(() => module.extractImages("https://poseidon-scans.net/serie/fixture-one/chapter/0.5"), /Premium/);
+
+  for (const slug of ["fixture-ecchi", "fixture-explicit", "fixture-mature"]) {
+    await assert.rejects(() => module.extractDetails(`https://poseidon-scans.net/serie/${slug}`), /excluded/);
+    await assert.rejects(() => module.extractChapters(`https://poseidon-scans.net/serie/${slug}`), /excluded/);
+    await assert.rejects(() => module.extractImages(`https://poseidon-scans.net/serie/${slug}/chapter/2`), /excluded/);
+  }
+
+  const discovery = await module.discoveryHome();
+  assert.ok(discovery.sections.length > 0);
+  assert.equal(discovery.sections[0].items[0].title, "Fixture One");
+  assert.ok(discovery.sections.every((section) => section.items.every((item) => item.title === "Fixture One")));
+});
+
+test("Poseidon Scans does not retry a timed-out chapter handler", async () => {
+  const detailsFixture = await text("modules/poseidon-scans/fixtures/details.rsc");
+  let chapterCalls = 0;
+  const module = await loadModule("modules/poseidon-scans/index.js", {
+    fetchv2: async (url) => {
+      if (/\/chapter\/2$/.test(url)) {
+        chapterCalls += 1;
+        throw new Error("fixture timeout");
+      }
+      return response(detailsFixture);
+    },
+  });
+  await assert.rejects(
+    module.extractImages("https://poseidon-scans.net/serie/fixture-one/chapter/2"),
+    /fixture timeout/,
+  );
+  assert.equal(chapterCalls, 1, "a chapter timeout must not fan out into nested retries");
+});
+
+test("Poseidon Scans refuses a bot-check page instead of returning empty data", async () => {
+  const module = await loadModule("modules/poseidon-scans/index.js", {
+    fetchv2: async () => response("<html><head><title>Just a moment...</title></head><body>cf-chl</body></html>"),
+  });
+  await assert.rejects(() => module.searchResults("fixture", 1), /bot-check/);
 });
 
 test("xkcd serves the single series from the official JSON API", async () => {
@@ -4009,6 +4237,88 @@ test("Asura Scans uses public API data, filters locked chapters, and preserves p
   });
   assert.ok(calls.some((call) => call.url.includes("api.asurascans.com/api/search")));
   assert.ok(calls.some((call) => call.url.includes("api.asurascans.com/api/series?")));
+});
+
+test("Asura Scans accepts stitched page folders and wrapped details, and hides adult series", async () => {
+  const stitched = {
+    data: {
+      access_gate: "",
+      is_locked: false,
+      series: { slug: "fixture-chronicle", public_url: "/comics/fixture-chronicle-a2cee785" },
+      chapter: {
+        number: 0,
+        page_count: 2,
+        series_slug: "fixture-chronicle",
+        pages: [
+          { url: "https://cdn.asurascans.com/asura-images/chapters-stitched/fixture-chronicle/0/001-bf54f2b4.webp?v=1758372600" },
+          { url: "https://cdn.asurascans.com/asura-images/chapters-stitched/fixture-chronicle/0/002-515bc931.webp?v=1758372600" },
+        ],
+      },
+    },
+  };
+  const detailsBody = {
+    data: {
+      series: {
+        slug: "fixture-chronicle",
+        title: "Fixture Chronicle",
+        description: "<p>x</p>",
+        type: "manhwa",
+        status: "ongoing",
+        public_url: "/comics/fixture-chronicle-a2cee785",
+        genres: [{ name: "Action" }],
+      },
+    },
+  };
+  const adultBody = { series: { ...detailsBody.data.series, genres: [{ name: "Action" }, { name: "Mature" }] } };
+  const listBody = {
+    data: [
+      { slug: "ok-title", title: "Ok Title", type: "manhwa", public_url: "/comics/ok-title-a2cee785", genres: [{ name: "Action" }] },
+      { slug: "adult-title", title: "Adult Title", type: "manhwa", public_url: "/comics/adult-title-a2cee785", genres: [{ name: "Ecchi" }] },
+      { slug: "adult-flag", title: "Flagged", type: "manhwa", public_url: "/comics/adult-flag-a2cee785", is_adult: true, genres: [] },
+    ],
+    meta: { has_more: false },
+  };
+  const module = await loadModule("modules/asura-scans/index.js", {
+    fetchv2: async (url) => {
+      const parsed = new URL(url);
+      if (parsed.pathname === "/api/search") return response(JSON.stringify(listBody));
+      if (parsed.pathname.endsWith("/chapters/0")) return response(JSON.stringify(stitched));
+      if (parsed.pathname === "/api/series/fixture-chronicle-a2cee785") return response(JSON.stringify(detailsBody));
+      if (parsed.pathname === "/api/series/adult-chronicle-a2cee785") return response(JSON.stringify(adultBody));
+      throw new Error(`Unexpected Asura Scans fixture URL: ${url}`);
+    },
+  });
+  const variants = {
+    merged: ["chapters-merged", "162595", "001.webp?v=1791877385", true],
+    "other folder": ["chapters-future2", "17.5", "001.jpg", true],
+    covers: ["covers", "162595", "001.webp", false],
+    "non-image": ["chapters-merged", "162595", "001.html", false],
+    traversal: ["chapters-merged", "..", "001.webp", false],
+  };
+  for (const [label, [folder, seg, file, ok]] of Object.entries(variants)) {
+    const body = JSON.parse(JSON.stringify(stitched));
+    body.data.chapter.page_count = 1;
+    body.data.chapter.pages = [{ url: `https://cdn.asurascans.com/asura-images/${folder}/fixture-chronicle/${seg}/${file}` }];
+    const m = await loadModule("modules/asura-scans/index.js", { fetchv2: async () => response(JSON.stringify(body)) });
+    const run = () => m.extractImages("https://asurascans.com/comics/fixture-chronicle-a2cee785/chapter/0");
+    if (ok) assert.equal((await run()).length, 1, label);
+    else await assert.rejects(run, /invalid/i, label);
+  }
+  const otherHost = JSON.parse(JSON.stringify(stitched));
+  otherHost.data.chapter.pages[1].url = otherHost.data.chapter.pages[1].url.replace("cdn.asurascans.com", "evil.example.com");
+  const hostModule = await loadModule("modules/asura-scans/index.js", { fetchv2: async () => response(JSON.stringify(otherHost)) });
+  await assert.rejects(() => hostModule.extractImages("https://asurascans.com/comics/fixture-chronicle-a2cee785/chapter/0"), /invalid/i);
+  const pages = await module.extractImages("https://asurascans.com/comics/fixture-chronicle-a2cee785/chapter/0");
+  assert.equal(pages.length, 2);
+  assert.ok(pages.every((page) => page.url.includes("/chapters-stitched/") && /\?v=\d+$/.test(page.url)));
+  const details = await module.extractDetails("https://asurascans.com/comics/fixture-chronicle-a2cee785");
+  assert.equal(details.title, "Fixture Chronicle");
+  await assert.rejects(
+    () => module.extractDetails("https://asurascans.com/comics/adult-chronicle-a2cee785"),
+    /adult content is excluded|different series/i,
+  );
+  const results = await module.searchResults("title", 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(results.items.map((item) => item.title))), ["Ok Title"]);
 });
 
 test("MangaDex (Español) uses the public API with es/es-la scoping and deduplicated chapters", async () => {
@@ -5222,4 +5532,142 @@ test("ReadNovelFull hides adult titles in listings, details, chapters and text, 
   await assert.rejects(() => module.extractText("fixture-versioned-v1/other-book/chapter-2"), /Invalid/);
   await assert.rejects(() => module.extractText("fixture-sequel/chapter-1-t1"), /empty or incomplete|locked/);
   await assert.rejects(() => module.extractText("https://evil.example/a/chapter-1"), /Invalid/);
+});
+
+test("SushiScan parses search, details, chapters and reader images behind the adult gate", async () => {
+  const dir = "modules/sushiscan/fixtures";
+  const fx = {};
+  for (const name of ["search", "catalogue", "search-empty", "details", "details-ecchi", "details-nogenre", "details-novel", "details-empty", "chapter", "chapter-noimages", "chapter-noowner", "blocked-challenge"]) {
+    fx[name] = await text(`${dir}/${name}.html`);
+  }
+  const manifest = await json("modules/sushiscan/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["sushiscan.net", "*.sushiscan.net"]);
+  assert.equal(manifest.language, "fr");
+  assert.equal(manifest.contentType, "pageImages");
+  assert.ok(manifest.limits.timeoutMilliseconds <= 30000);
+  const requests = [];
+  const make = (overrides = {}) => loadModule("modules/sushiscan/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url, headers) => {
+      requests.push(url);
+      assert.equal(headers.Referer, "https://sushiscan.net/");
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      for (const [pattern, body] of Object.entries(overrides)) if (new RegExp(pattern).test(url)) return response(body);
+      if (/\/catalogue\/\?order=/.test(url)) return response(fx.catalogue);
+      if (url.includes("?s=zzz")) return response(fx["search-empty"]);
+      if (url.includes("?s=fixture")) return response(fx.search);
+      if (url.endsWith("/catalogue/fixture-alpha/") || url.endsWith("/catalogue/fixture-beta/")) return response(fx.details);
+      if (url.endsWith("/catalogue/fixture-ecchi/")) return response(fx["details-ecchi"]);
+      if (url.endsWith("/catalogue/fixture-nogenre/")) return response(fx["details-nogenre"]);
+      if (url.endsWith("/fixture-alpha-chapitre-3/")) return response(fx.chapter);
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const module = await make();
+
+  // Listings need no blocklist crawl: snapshot-blocked, wrong-type and
+  // adult-named cards are dropped without a request; snapshot-safe cards pass;
+  // unknown cards are checked on their title page (Ecchi and no-genre dropped).
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(plain(search.items.map((item) => item.id)), [
+    "https://sushiscan.net/catalogue/one-piece/",
+    "https://sushiscan.net/catalogue/fixture-beta/",
+  ]);
+  assert.equal(search.items[1].title, "Fixture & Beta");
+  assert.equal(search.items[0].image, "https://sushiscan.net/wp-content/uploads/one-piece.jpg?ver=1");
+  assert.equal(search.hasMore, true);
+  assert.deepEqual(requests.filter((url) => url.includes("/catalogue/")), [
+    "https://sushiscan.net/catalogue/fixture-beta/",
+    "https://sushiscan.net/catalogue/fixture-ecchi/",
+    "https://sushiscan.net/catalogue/fixture-nogenre/",
+  ]);
+  assert.ok(requests.some((url) => url.endsWith("/?s=fixture")));
+  assert.deepEqual(plain(await module.searchResults("zzz", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("   ", 1)), { items: [], hasMore: false });
+
+  const details = await module.extractDetails("https://sushiscan.net/catalogue/fixture-alpha/");
+  assert.equal(details.title, "Fixture Alpha");
+  assert.equal(details.author, "Auteur Test");
+  assert.deepEqual(plain(details.genres), ["Aventure", "Fantastique"]);
+  assert.equal(details.status, "En Cours");
+  assert.equal(details.type, "Manga");
+  assert.equal(details.description, "Un r\u00e9sum\u00e9 de test.\nDeuxi\u00e8me ligne & fin.");
+
+  const chapters = await module.extractChapters("https://sushiscan.net/catalogue/fixture-alpha/");
+  assert.deepEqual(plain(chapters.map((chapter) => [chapter.title, chapter.number, chapter.releaseDate, chapter.language])), [
+    ["Chapitre 3", 3, "2025-09-17", "fr"],
+    ["Chapitre 2", 2, "2025-06-30", "fr"],
+    ["Chapitre 1", 1, "2025-02-14", "fr"],
+    ["Volume 1", 1, "2020-12-01", "fr"],
+  ]);
+  assert.equal(chapters[0].id, "https://sushiscan.net/fixture-alpha-chapitre-3/");
+
+  const pages = await module.extractImages(chapters[0].id);
+  assert.deepEqual(plain(pages.map((page) => page.url)), [
+    "https://c.sushiscan.net/wp-content/uploads95/FixtureAlpha-01.webp",
+    "https://c.sushiscan.net/wp-content/uploads95/FixtureAlpha-02.webp",
+    "https://c.sushiscan.net/wp-content/uploads95/FixtureAlpha-03.webp",
+  ]);
+  assert.equal(pages[0].headers.Referer, "https://sushiscan.net/");
+
+  const before = requests.length;
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["popular", "latest"]);
+  assert.equal(requests.length - before, 2, "cold home is two listing requests (no blocklist crawl)");
+  assert.ok(requests.some((url) => url.endsWith("/catalogue/?order=popular")));
+  assert.ok(requests.some((url) => url.endsWith("/catalogue/?order=update")));
+  assert.equal((await module.discoveryFeed("latest", 1)).hasMore, true);
+  assert.equal((await module.discoveryFeed("latest", 2)).hasMore, false);
+  assert.ok(requests.some((url) => url.endsWith("/catalogue/?order=update&page=2")));
+
+  await assert.rejects(() => module.extractDetails("https://example.com/catalogue/x/"), /Invalid SushiScan/);
+  await assert.rejects(() => module.extractImages("https://sushiscan.net/catalogue/fixture-alpha/"), /Invalid SushiScan/);
+  await assert.rejects(() => module.extractImages("https://example.com/fixture-alpha-chapitre-3/"), /Invalid SushiScan/);
+});
+
+test("SushiScan refuses adult titles everywhere and fails closed when metadata cannot be read", async () => {
+  const dir = "modules/sushiscan/fixtures";
+  const read = async (name) => text(`${dir}/${name}.html`);
+  const fx = { search: await read("search"), details: await read("details"), chapter: await read("chapter"), challenge: await read("blocked-challenge") };
+  const make = (detailsBody, extra = {}) => loadModule("modules/sushiscan/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      for (const [pattern, body] of Object.entries(extra)) if (new RegExp(pattern).test(url)) return typeof body === "object" ? body : response(body);
+      if (url.includes("?s=")) return response(fx.search);
+      if (url.endsWith("/catalogue/fixture-alpha/")) return response(detailsBody);
+      if (url.includes("-chapitre-")) return response(fx.chapter);
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const series = "https://sushiscan.net/catalogue/fixture-alpha/";
+  const chapterURL = "https://sushiscan.net/fixture-alpha-chapitre-3/";
+  for (const [name, variant, reason] of [
+    ["ecchi", "details-ecchi", /Ecchi/],
+    ["no genre", "details-nogenre", /genres could not be read/],
+    ["novel type", "details-novel", /not a readable comic type/],
+  ]) {
+    const module = await make(await read(variant));
+    await assert.rejects(() => module.extractDetails(series), reason, name);
+    await assert.rejects(() => module.extractChapters(series), reason, name);
+    await assert.rejects(() => module.extractImages(chapterURL), reason, name);
+  }
+
+  // Unknown titles whose page cannot be read are hidden, and lookups are bounded.
+  const unreadable = await make(fx.details, { "/catalogue/fixture-beta/": { ok: false, status: 500, body: "no" } });
+  assert.deepEqual(JSON.parse(JSON.stringify((await unreadable.searchResults("fixture", 1)).items.map((item) => item.title))), ["One Piece"]);
+
+  // Chapter pages without a series link or without images are refused.
+  const noOwner = await make(fx.details, { "-chapitre-": await read("chapter-noowner") });
+  await assert.rejects(() => noOwner.extractImages(chapterURL), /did not identify its series/);
+  const noImages = await make(fx.details, { "-chapitre-": await read("chapter-noimages") });
+  await assert.rejects(() => noImages.extractImages(chapterURL), /no readable pages/);
+  const noChapters = await make(await read("details-empty"));
+  await assert.rejects(() => noChapters.extractChapters(series), /no chapters/);
+
+  // Challenge pages, empty bodies and HTTP errors throw.
+  await assert.rejects(async () => (await make(fx.challenge)).extractDetails(series), /bot-check/);
+  await assert.rejects(async () => (await make("")).extractDetails(series), /empty response/);
+  const failing = await make(fx.details, { "catalogue/fixture-alpha": { ok: false, status: 403, body: "no" } });
+  await assert.rejects(() => failing.extractDetails(series), /HTTP 403/);
 });

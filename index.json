@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T18:31:11Z",
+  "generatedAt": "2026-12-20T01:48:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -475,12 +475,12 @@
       "language": "fr",
       "manifest": {
         "path": "modules/poseidon-scans/manifest.json",
-        "sha256": "a4a9107adf192bdcd563a7701790039c6ede5767f88871b6820224db999fa013"
+        "sha256": "3d434722e60d007aa9084326e66fda88b09a0f271f0ebfea9e4e9c86519edfc6"
       },
-      "name": "Poseidon Scans (Retired)",
+      "name": "Poseidon Scans",
       "releaseTrack": "beta",
-      "status": "retired",
-      "version": "1.0.4",
+      "status": "active",
+      "version": "1.0.5",
       "sortPriority": 7
     },
     {
@@ -587,7 +587,7 @@
       "id": "asura-scans",
       "familyID": "asura-scans",
       "name": "Asura Scans",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -596,7 +596,7 @@
       "sortPriority": 92,
       "manifest": {
         "path": "modules/asura-scans/manifest.json",
-        "sha256": "f147774fa720add6ab3393794e95c68d0a69c3e253a00ffc6c87f30f2fd23f2f"
+        "sha256": "a66282c830f53dde24c747932efc0996d4d5f6afa3b90c7ddc190483c95f170e"
       },
       "icon": {
         "path": "modules/asura-scans/icon.png",
@@ -1225,6 +1225,25 @@
       }
     },
     {
+      "id": "aniverse",
+      "familyID": "aniverse",
+      "name": "Aniverse",
+      "version": "0.1.0",
+      "language": "fr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/aniverse/manifest.json",
+        "sha256": "cd3bc1a0749442669649e26fa693bd94745f317f20c28a9bfef4a33a61a4d03b"
+      },
+      "icon": {
+        "path": "modules/aniverse/icon.png",
+        "sha256": "ff01321df7493c7efc9fff30564cb0646af264f1333bb8faf78822c30a82994d"
+      }
+    },
+    {
       "id": "mangaberri",
       "familyID": "mangaberri",
       "name": "MangaBerri",
@@ -1623,6 +1642,25 @@
       "releaseTrack": "beta",
       "status": "active",
       "version": "0.1.0"
+    },
+    {
+      "id": "sushiscan",
+      "familyID": "sushiscan",
+      "name": "SushiScan",
+      "version": "0.1.0",
+      "language": "fr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/sushiscan/manifest.json",
+        "sha256": "e01c660399ff15639c471dd40464387d113677ea73691eca554d9975a891c73c"
+      },
+      "icon": {
+        "path": "modules/sushiscan/icon.png",
+        "sha256": "a6553665c18edd78d31b805a16eff1efdac0eff0fa51af77d18893aa4c826e3a"
+      }
     }
   ],
   "repository": {

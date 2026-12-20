@@ -8,6 +8,12 @@
     Accept: "text/html,application/json",
     Referer: `${BASE_URL}/`,
   };
+  // A page image is https://cdn.asurascans.com/asura-images/<folder>/<series-slug>/<chapter-id-or-number>/<file>.<ext>[?v=..]
+  // <folder> varies by pipeline (chapters, chapters-restored, chapters-stitched, chapters-merged, ...), and the
+  // chapter segment is a chapter number or an internal chapter id, so only the shape and character set are checked.
+  const PAGE_SEGMENT = /^[a-z0-9][a-z0-9._-]*$/i;
+  const PAGE_FILE = /^[a-z0-9_-]+\.(?:png|jpe?g|webp|avif|gif)$/i;
+  const ADULT_GENRE = /\b(?:adult|mature|ecchi|smut|hentai|sexual|erotic|erotica|nsfw|18\+|lemon|porn)/i;
   const SUPPORTED_TYPES = new Set(["manga", "manhwa", "manhua", "webtoon", "comic"]);
   const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 3;
@@ -232,25 +238,30 @@
     }
   }
 
-  function safePageURL(value, chapterNumber, expectedAssetSlug) {
+  function pageParts(value) {
     try {
       const parsed = new URL(decodeEntities(String(value || "").trim()));
       const parts = parsed.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
       if (
         parsed.protocol !== "https:"
         || parsed.hostname.toLowerCase() !== CDN_HOST
+        || parsed.username || parsed.password || parsed.port
         || parts.length !== 5
         || parts[0].toLowerCase() !== "asura-images"
-        || !new Set(["chapters", "chapters-restored"]).has(parts[1].toLowerCase())
-        || !expectedAssetSlug
-        || parts[2] !== expectedAssetSlug
-        || Number(parts[3]) !== Number(chapterNumber)
-        || !/^[a-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(parts[4])
-      ) return "";
-      return parsed.toString();
+        || !/^chapters[a-z0-9_-]*$/i.test(parts[1])
+        || !PAGE_SEGMENT.test(parts[2])
+        || !PAGE_SEGMENT.test(parts[3])
+        || !PAGE_FILE.test(parts[4])
+      ) return null;
+      return { url: parsed.toString(), slug: parts[2], chapter: parts[3] };
     } catch {
-      return "";
+      return null;
     }
+  }
+
+  function safePageURL(value, expected) {
+    const parts = pageParts(value);
+    return parts && parts.slug === expected.slug && parts.chapter === expected.chapter ? parts.url : "";
   }
 
   function normalizeQuery(query) {
@@ -299,12 +310,20 @@
     }
   }
 
+  function isAdultSeries(card, genres) {
+    if (card?.is_adult === true || card?.adult === true || card?.nsfw === true) return true;
+    const rating = String(card?.content_rating || card?.age_rating || "").toLowerCase();
+    if (/adult|mature|explicit|18/.test(rating)) return true;
+    return genres.some((genre) => ADULT_GENRE.test(genre));
+  }
+
   function normalizeCard(card) {
     if (!card || !isSupportedType(card.type)) return null;
     const href = cardURL(card);
     const title = stripHTML(card.title || "");
     if (!href || !title) return null;
     const genres = cardGenres(card);
+    if (isAdultSeries(card, genres)) return null;
     return {
       id: href,
       href,
@@ -371,7 +390,8 @@
   }
 
   function normalizeSeriesDetails(payload, href) {
-    const series = payload?.series;
+    // The API sometimes wraps the same body in {"data": {...}} (seen for slugs carrying the site URL token).
+    const series = payload?.series || payload?.data?.series;
     if (!series || typeof series !== "object") throw new Error("Asura Scans details did not contain a series.");
     if (!isSupportedType(series.type)) throw new Error("Asura Scans returned an unsupported series type.");
     if (series.public_url && normalizedPublicSeriesURL(series.public_url) !== href) {
@@ -379,6 +399,7 @@
     }
     const authors = uniqueStrings([series.author]);
     const genres = cardGenres(series);
+    if (isAdultSeries(series, genres)) throw new Error("Asura Scans series is not available (adult content is excluded).");
     const image = safeCoverURL(series.cover || series.image);
     return {
       id: href,
@@ -516,21 +537,14 @@
     const pages = Array.isArray(chapter.pages) ? chapter.pages : [];
     if (!pages.length) throw new Error("Asura Scans chapter returned no readable page images.");
     const firstURL = String(pages[0]?.url || pages[0] || "");
-    let firstParsed;
-    try { firstParsed = new URL(firstURL); } catch { throw new Error("Asura Scans chapter had an invalid page URL."); }
-    const firstParts = firstParsed.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
-    const assetSlug = firstParts.length === 5
-      && firstParts[0] === "asura-images"
-      && new Set(["chapters", "chapters-restored"]).has(firstParts[1].toLowerCase())
-      ? firstParts[2]
-      : "";
-    if (!assetSlug) throw new Error("Asura Scans chapter had an invalid page path.");
+    const expected = pageParts(firstURL);
+    if (!expected) throw new Error("Asura Scans chapter had an invalid page path.");
 
     const seen = new Set();
     const output = [];
     for (const entry of pages) {
       const rawURL = typeof entry === "string" ? entry : entry?.url;
-      const pageURL = safePageURL(rawURL, chapterInfo.number, assetSlug);
+      const pageURL = safePageURL(rawURL, expected);
       if (!pageURL || seen.has(pageURL)) throw new Error("Asura Scans returned an invalid or duplicate page manifest.");
       seen.add(pageURL);
       output.push({
