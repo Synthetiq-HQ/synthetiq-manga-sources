@@ -26,7 +26,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mangadoom/index.js",
-    "sha256": "c9ff9eff370233e514d4fb9d484589df3831071e9420b4f7d0435501de03628b"
+    "sha256": "0fb7c8566a8b098d8156c3cfc8ab09980bf63803c393c5da446f2f34fc3eb9ce"
   },
   "familyID": "mangadoom",
   "icon": {
@@ -48,5 +48,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mangadoom",
-  "version": "0.1.1"
+  "version": "0.1.2"
 }
