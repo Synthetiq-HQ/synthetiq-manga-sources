@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:48:00Z",
+  "generatedAt": "2026-12-20T02:49:58Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1222,6 +1222,25 @@
       "icon": {
         "path": "modules/mangapill/icon.png",
         "sha256": "355a1a161625f4b7b5bb182131c2108b8e6fe9da21dd0624aa16e4786ea223f9"
+      }
+    },
+    {
+      "id": "anime-sama",
+      "familyID": "anime-sama",
+      "name": "Anime-Sama (Scans)",
+      "version": "0.1.0",
+      "language": "fr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/anime-sama/manifest.json",
+        "sha256": "cb9f611b168c7682113ef1216e00fd4a8ece13de261a2a785a068c9fdb0a8555"
+      },
+      "icon": {
+        "path": "modules/anime-sama/icon.png",
+        "sha256": "4bad41700b2757f34f32e5ab9676c49761862f1b557fd5723ce980d6ecaa2a60"
       }
     },
     {

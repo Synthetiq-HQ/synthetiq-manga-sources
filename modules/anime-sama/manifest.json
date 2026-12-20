@@ -1,0 +1,56 @@
+{
+  "allowedHosts": [
+    "anime-sama.tv",
+    "*.anime-sama.tv",
+    "cdn.jsdelivr.net",
+    "raw.githubusercontent.com",
+    "s4.anilist.co",
+    "image.tmdb.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://anime-sama.tv"
+  },
+  "baseURL": "https://anime-sama.tv",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/anime-sama/index.js",
+    "sha256": "6980fd8a2601d6247c63941c2d6aee134c1b55100794983cd10a021edf549e2d"
+  },
+  "familyID": "anime-sama",
+  "icon": {
+    "path": "modules/anime-sama/icon.png",
+    "sha256": "4bad41700b2757f34f32e5ab9676c49761862f1b557fd5723ce980d6ecaa2a60"
+  },
+  "id": "anime-sama",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Anime-Sama (Scans)",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/anime-sama",
+  "version": "0.1.0"
+}

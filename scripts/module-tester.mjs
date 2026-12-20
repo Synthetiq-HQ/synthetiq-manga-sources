@@ -718,6 +718,14 @@ if (slug === "novelfire") {
           if (/\/search\?/i.test(u) && latest) return fixtureResponse(latest, 200, u);
           if (/\/json$/i.test(u) && header) return fixtureResponse(header, 200, u);
         }
+        if (slug === "anime-sama") {
+          // Anime-Sama: catalogue fragment JSON (search / feeds), the title page,
+          // the reader page (image folder name) and the chapter-count API.
+          if (/\/catalogue\/fragment\.php/i.test(u) && search) return fixtureResponse(search);
+          if (/get_nb_chap_et_img\.php/i.test(u)) return fixtureResponse(await fixture("counts.json"));
+          if (/\/catalogue\/[a-z0-9-]+\/[^/]+\/[^/]+\/$/i.test(u)) return fixtureResponse(await fixture("reader.html"));
+          if (/\/catalogue\/[a-z0-9-]+$/i.test(u) && details) return fixtureResponse(details);
+        }
         if (slug === "aniverse") {
           // Aniverse: JSON search/listing endpoints, the /manga trending page,
           // reader pages (flight payload) and title pages.
