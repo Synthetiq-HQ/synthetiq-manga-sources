@@ -109,6 +109,11 @@ async function validateCatalogue() {
       assert.equal(manifest[key], entry[key], `${entry.id} index/manifest mismatch for ${key}`);
     }
     assert.equal(manifest.contractVersion, 1, `${entry.id} contractVersion`);
+    // The app decodes these as required fields; a manifest without one cannot be installed.
+    assert.ok(Array.isArray(manifest.legacyIDs), `${entry.id} legacyIDs must be an array`);
+    for (const key of ["capabilities", "entry", "icon", "limits", "attribution"]) {
+      assert.ok(manifest[key] !== undefined && manifest[key] !== null, `${entry.id} manifest is missing ${key}`);
+    }
     assert.ok(versionPattern.test(manifest.minimumAppVersion), `${entry.id} minimumAppVersion`);
     assert.equal(new URL(manifest.baseURL).protocol, "https:");
     assert.equal(new URL(manifest.universalLink).protocol, "https:");

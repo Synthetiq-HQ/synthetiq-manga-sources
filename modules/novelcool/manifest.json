@@ -31,6 +31,7 @@
   },
   "id": "novelcool",
   "language": "en",
+  "legacyIDs": [],
   "limits": {
     "cacheTTLSeconds": 900,
     "maxConcurrentRequests": 1,
@@ -43,5 +44,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://www.novelcool.com",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

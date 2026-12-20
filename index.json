@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:49:58Z",
+  "generatedAt": "2026-12-20T18:00:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1579,18 +1579,18 @@
       "language": "en",
       "manifest": {
         "path": "modules/novelcool/manifest.json",
-        "sha256": "b3e2d7c6fbbce22c066b0534538904f1c485be9e02571f6d0cbf105ba89376a0"
+        "sha256": "665f49576110ede6c7c7e23bd57d66dad72842b95f899a3b8896ecb746b55b61"
       },
       "name": "NovelCool",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "id": "readnovelfull",
       "familyID": "readnovelfull",
       "name": "ReadNovelFull",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "language": "en",
       "contentType": "text",
       "contentRating": "suggestive",
@@ -1598,7 +1598,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/readnovelfull/manifest.json",
-        "sha256": "4424ac449ac7ae13fbd093c835c0d85f0b69c754af245cae51f418fbf37f05ea"
+        "sha256": "238b9183e3bd2bd7ced541130fd5491a548a3aeafbcb557b55239d73708ba98e"
       },
       "icon": {
         "path": "modules/readnovelfull/icon.png",
