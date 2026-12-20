@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "aniverse.fr",
+    "*.aniverse.fr",
+    "cdn.onefy.me"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://aniverse.fr"
+  },
+  "baseURL": "https://aniverse.fr",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/aniverse/index.js",
+    "sha256": "a9f4fc6dc846a1e2da876e22fa372b2aec9b97047fb1fd20533bf3d14bfe3d21"
+  },
+  "familyID": "aniverse",
+  "icon": {
+    "path": "modules/aniverse/icon.png",
+    "sha256": "ff01321df7493c7efc9fff30564cb0646af264f1333bb8faf78822c30a82994d"
+  },
+  "id": "aniverse",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Aniverse",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/aniverse",
+  "version": "0.1.0"
+}

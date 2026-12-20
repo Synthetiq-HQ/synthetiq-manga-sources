@@ -321,9 +321,17 @@
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
   },
+  "aniverse": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function chaptersFrom(rows, seriesURL)", "does not belong to the selected title"]
+  },
   "mangapill": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "mangaID"]
+  },
+  "sushiscan": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapterlist"]
   },
   "mangaberri": {
    "chapterScope": "selected-series-dom",

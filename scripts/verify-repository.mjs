@@ -26,6 +26,8 @@ const expectedHandlers = {
   readmanga: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangatown: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangapill: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  aniverse: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  sushiscan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangade: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   fanfox: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangahere: ["searchResults", "extractDetails", "extractChapters", "extractImages"],

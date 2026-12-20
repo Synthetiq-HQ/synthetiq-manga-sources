@@ -1,0 +1,167 @@
+{
+ "items": [
+  {
+   "id": "00000000-0000-4000-8000-000000264691",
+   "slug": "fixture-alpha",
+   "title": "Fixture Alpha",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-alpha/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000652187",
+   "slug": "fixture-beta",
+   "title": "Fixture & Beta",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-beta/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000078171",
+   "slug": "fixture-ecchi",
+   "title": "Fixture Ecchi",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-ecchi/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000816859",
+   "slug": "fixture-adultflag",
+   "title": "Fixture Adult Flag",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-adultflag/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000588521",
+   "slug": "fixture-nogenre",
+   "title": "Fixture No Genre",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-nogenre/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000497111",
+   "slug": "fixture-tagged",
+   "title": "Fixture Tagged",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-tagged/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000285568",
+   "slug": "fixture-broken",
+   "title": "Fixture Broken",
+   "titleEnglish": null,
+   "titleRomaji": null,
+   "titleNative": null,
+   "alId": 1,
+   "malId": 1,
+   "image": "https://cdn.onefy.me/t/manga/fixture-broken/poster.jpg",
+   "type": "Manga",
+   "status": "Ongoing",
+   "countryOfOrigin": "JP",
+   "totalChapters": null,
+   "latestChapters": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "number": "1",
+     "updatedAt": "2026-01-01T00:00:00.000Z",
+     "premiumUntil": null
+    }
+   ]
+  }
+ ],
+ "page": 1,
+ "hasNextPage": true
+}
