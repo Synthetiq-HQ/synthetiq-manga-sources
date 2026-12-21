@@ -4837,10 +4837,12 @@ test("MangaDoom gates every title by its categories, parses one title's chapters
   assert.deepEqual(plain((await module.searchResults("fresh", 1)).items.map((item) => item.title)), ["Fixture Beta"]);
   mode = "ok";
 
-  // hasMore is only true when the next site page still has visible titles.
+  // hasMore follows the site's own pager; a search page spans three site pages.
   mode = "hidden-next";
   module = await load();
-  assert.deepEqual(plain(await module.searchResults("fixture query", 1)), { ...fx.expected.search, hasMore: false });
+  calls.length = 0;
+  assert.deepEqual(plain(await module.searchResults("fixture query", 1)), fx.expected.search);
+  assert.equal(calls.some((call) => /page=4/.test(call)), false, "a search page spans three site pages and never probes beyond them");
   mode = "ok";
 
   // Titles whose pages live on dead legacy hosts are not listed, but still open.
@@ -4869,6 +4871,50 @@ test("MangaDoom gates every title by its categories, parses one title's chapters
   mode = "empty";
   module = await load();
   await assert.rejects(() => module.searchResults("empty-query", 1), /empty response/i);
+});
+
+test("MangaDoom lists snapshot-clean titles without per-title requests, hides snapshot-flagged ones, and caps live checks", async () => {
+  const dir = "modules/mangadoom/fixtures";
+  const searchHTML = await text(`${dir}/search.html`);
+  const detailsHTML = await text(`${dir}/details.html`);
+  const source = await text("modules/mangadoom/index.js");
+  const snapshot = JSON.parse(source.match(/const SNAPSHOT = (\{[^\n]*\});/)[1]);
+  const clean = snapshot.clean.split(" ");
+  const hidden = snapshot.hidden.split(" ");
+  const unreadable = snapshot.unreadable.split(" ");
+  assert.ok(clean.length >= 500 && hidden.length >= 5000 && unreadable.length >= 1000, "snapshot is populated");
+  assert.equal(clean.some((slug) => hidden.includes(slug) || unreadable.includes(slug)), false, "sets are disjoint");
+  assert.ok(Buffer.byteLength(source) < 262144, "script fits maxScriptBytes");
+  const card = (slug) => `<div class="row"><div class="col-md-4"><a href="https://manga-doom.com/${slug}"><img src="https://manga-doom.com/pictures/1/${slug}.jpg" class="img-responsive"></a></div><div class="col-md-8"><dl class="dl-horizontal"><dt class="manga-title"><a href="https://manga-doom.com/${slug}">Title ${slug}</a></dt></dl></div></div><div class="manga-separator"></div>`;
+  const page = (slugs, next) => `<html><body><div class="container"><div id="search-results">${slugs.map(card).join("")}<nav><ul class="pagination">${next ? '<li class="next"><a href="/x">&raquo;</a></li>' : ""}</ul></nav></div></div></body></html>`;
+  const unknown = Array.from({ length: 9 }, (_, index) => `fixture-unknown-${index}`);
+  const calls = [];
+  const module = await loadModule("modules/mangadoom/index.js", {
+    fetchv2: async (url) => {
+      calls.push(url);
+      if (/advanced-search/.test(url)) {
+        const number = Number((url.match(/page=(\d+)/) || [0, 1])[1]);
+        if (number === 1) return response(page([hidden[0], clean[0], unreadable[0]], true));
+        if (number === 2) return response(page(unknown, true));
+        return response(page([clean[1]], false));
+      }
+      return response(detailsHTML);
+    },
+    setTimeout: (fn) => fn(),
+  });
+  const result = await module.searchResults("broad", 1);
+  const ids = result.items.map((item) => item.id.split("/").pop());
+  assert.ok(ids.includes(clean[0]) && ids.includes(clean[1]), "snapshot-clean titles are listed");
+  assert.equal(ids.includes(hidden[0]), false);
+  assert.equal(ids.includes(unreadable[0]), false);
+  assert.equal(calls.some((call) => call.endsWith(`/${clean[0]}`) || call.endsWith(`/${hidden[0]}`)), false, "snapshot titles are not fetched");
+  assert.equal(calls.filter((call) => /fixture-unknown/.test(call)).length, 5, "live checks are capped per call");
+  assert.equal(ids.filter((id) => /fixture-unknown/.test(id)).length, 5);
+  assert.equal(result.hasMore, false);
+  // A snapshot-clean title is still re-checked live by details, chapters and images.
+  calls.length = 0;
+  await module.extractDetails(`https://manga-doom.com/${clean[0]}`);
+  assert.ok(calls.some((call) => call.endsWith(`/${clean[0]}`)), "details re-reads the title page");
 });
 
 test("MangaFreak parses search, filtered listings, series-owned chapters, and page images, and refuses adult-tagged titles", async () => {

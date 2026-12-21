@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T18:00:00Z",
+  "generatedAt": "2026-12-20T22:00:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1350,12 +1350,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangadoom/manifest.json",
-        "sha256": "6494182fbb51b093006649abf1299a6de0411bef4aa2ce76d487f4a0241618c0"
+        "sha256": "f4149781d045aa43d6e61ffd7a2f7ea6b34de9d61d1f4f6eac9516ee3f802ed2"
       },
       "name": "MangaDoom",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "contentRating": "suggestive",
