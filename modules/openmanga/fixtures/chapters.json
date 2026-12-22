@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "id": "22222222-2222-4222-8222-222222222201",
+   "volume": 1,
+   "chapter_number": 1,
+   "title": "Fixture",
+   "published_at": "2026-11-23T10:47:07.865732Z",
+   "created_at": "2026-11-23T10:47:07.865732Z",
+   "team_id": "a1358a05-3b8d-4ffd-841c-078e56e38217",
+   "team_name": "fixture",
+   "team_slug": "fixture",
+   "team_trusted": false,
+   "is_alternate_translation": false
+  },
+  {
+   "id": "22222222-2222-4222-8222-222222222202",
+   "volume": 1,
+   "chapter_number": 2,
+   "title": "Fixture",
+   "published_at": "2026-11-23T10:47:07.865732Z",
+   "created_at": "2026-11-23T10:47:07.865732Z",
+   "team_id": "a1358a05-3b8d-4ffd-841c-078e56e38217",
+   "team_name": "fixture",
+   "team_slug": "fixture",
+   "team_trusted": false,
+   "is_alternate_translation": false
+  },
+  {
+   "id": "22222222-2222-4222-8222-222222222212",
+   "volume": 1,
+   "chapter_number": 2,
+   "title": "Alternate two",
+   "published_at": "2026-11-23T10:47:07.865732Z",
+   "created_at": "2026-11-23T10:47:07.865732Z",
+   "team_id": "a1358a05-3b8d-4ffd-841c-078e56e38217",
+   "team_name": "fixture",
+   "team_slug": "fixture",
+   "team_trusted": false,
+   "is_alternate_translation": true
+  }
+ ],
+ "next_cursor": null
+}

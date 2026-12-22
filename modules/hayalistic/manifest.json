@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "hayalistic.site",
+    "*.hayalistic.site"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://hayalistic.site"
+  },
+  "baseURL": "https://hayalistic.site",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/hayalistic/index.js",
+    "sha256": "2ec8af26a74b690209ee916151be54dc71e0556182d7d65ebbde6a899ea86549"
+  },
+  "familyID": "hayalistic",
+  "icon": {
+    "path": "modules/hayalistic/icon.png",
+    "sha256": "04eadb4bc9893fa5b76b9b812ea858a2f2b240fbe6fe8a2ee7c4115379ce2317"
+  },
+  "id": "hayalistic",
+  "language": "tr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Hayalistic",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/hayalistic",
+  "version": "0.1.0"
+}

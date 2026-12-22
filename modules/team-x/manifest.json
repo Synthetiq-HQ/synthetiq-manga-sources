@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "fareeqx.com",
+    "cdn.fareeqx.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://fareeqx.com"
+  },
+  "baseURL": "https://fareeqx.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/team-x/index.js",
+    "sha256": "6655d0196b63bb1ee50227a8eac3b5aae0b55ae69e9cae0aa026ef9e67696f16"
+  },
+  "familyID": "team-x",
+  "icon": {
+    "path": "modules/team-x/icon.png",
+    "sha256": "1715b367f4a850d0d1c554cf1213d355d7ed961e9b2d1269313ec4a21f399c83"
+  },
+  "id": "team-x",
+  "language": "ar",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Team-X",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/team-x",
+  "version": "0.1.0"
+}

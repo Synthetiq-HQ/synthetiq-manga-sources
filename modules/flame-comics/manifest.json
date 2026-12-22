@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "flamecomics.xyz",
+    "cdn.flamecomics.xyz"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://flamecomics.xyz"
+  },
+  "baseURL": "https://flamecomics.xyz",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/flame-comics/index.js",
+    "sha256": "6e88078f4093b40324629605dc13e1e6f9340e740f70945fb0070a5ebed16423"
+  },
+  "familyID": "flame-comics",
+  "icon": {
+    "path": "modules/flame-comics/icon.png",
+    "sha256": "636ac5aee465333fcbb2e6629d3c955f447cbf2bf101a0f0266017a80746e7e5"
+  },
+  "id": "flame-comics",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Flame Comics",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/flame-comics",
+  "version": "0.1.0"
+}

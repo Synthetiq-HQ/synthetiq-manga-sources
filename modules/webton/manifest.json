@@ -1,0 +1,51 @@
+{
+  "id": "webton",
+  "familyID": "webton",
+  "name": "WebTon",
+  "version": "0.1.0",
+  "minimumAppVersion": "1.0.0",
+  "language": "tr",
+  "contentType": "pageImages",
+  "contentRating": "suggestive",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://web-ton.net",
+  "universalLink": "https://synthetiq.uk/manga/modules/webton",
+  "entry": {
+    "path": "modules/webton/index.js",
+    "sha256": "17cad711c0d8f37bd59f00cf6486dffe4539d3dc05c1ffd01f802a764deaf26d"
+  },
+  "icon": {
+    "path": "modules/webton/icon.png",
+    "sha256": "205b5ed4496812f8584a92997f19b4724088588ab6949434ab2116a419f4a908"
+  },
+  "allowedHosts": [
+    "web-ton.net"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "maxConcurrentRequests": 4,
+    "cacheTTLSeconds": 900
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://web-ton.net",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null
+  },
+  "legacyIDs": []
+}

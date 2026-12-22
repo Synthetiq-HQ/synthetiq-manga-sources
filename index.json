@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T20:00:00Z",
+  "generatedAt": "2026-12-23T02:00:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -2021,6 +2021,158 @@
       "icon": {
         "path": "modules/vortex-scans/icon.png",
         "sha256": "78d3147b8ad79ff6fe8742f468aecd238c90022cc0b129f0d976fff1fa43009b"
+      }
+    },
+    {
+      "id": "flame-comics",
+      "familyID": "flame-comics",
+      "name": "Flame Comics",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/flame-comics/manifest.json",
+        "sha256": "7d012c4816015bd87c71d09ed8d409aeb2dd04fb9befc2e314874fa577a384d7"
+      },
+      "icon": {
+        "path": "modules/flame-comics/icon.png",
+        "sha256": "636ac5aee465333fcbb2e6629d3c955f447cbf2bf101a0f0266017a80746e7e5"
+      }
+    },
+    {
+      "id": "mangaverse",
+      "familyID": "mangaverse",
+      "name": "Mangaverse",
+      "version": "0.1.0",
+      "language": "tr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/mangaverse/manifest.json",
+        "sha256": "c01702e38e8e95d62a8a336ded10d60dcb0e66c605bcaa7c6351129501a1dd9f"
+      },
+      "icon": {
+        "path": "modules/mangaverse/icon.png",
+        "sha256": "552e13b41864510646c34f10e8b721bcb6384c95bc9e6d97f90ad12d2f8c725a"
+      }
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "team-x",
+      "icon": {
+        "path": "modules/team-x/icon.png",
+        "sha256": "1715b367f4a850d0d1c554cf1213d355d7ed961e9b2d1269313ec4a21f399c83"
+      },
+      "id": "team-x",
+      "language": "ar",
+      "manifest": {
+        "path": "modules/team-x/manifest.json",
+        "sha256": "78ac685fead50b8c1c3a5484608d915eff41535cc0aaf4024044bf404853c843"
+      },
+      "name": "Team-X",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "juinjutsu",
+      "icon": {
+        "path": "modules/juinjutsu/icon.png",
+        "sha256": "a4d3f8e46e5c5d235521958337f936e67de15078fac526b087d4e25fbc9eadeb"
+      },
+      "id": "juinjutsu",
+      "language": "it",
+      "manifest": {
+        "path": "modules/juinjutsu/manifest.json",
+        "sha256": "75a7310cca95cfde35f83b8c5dbd5f03cb0636107b03010ed8889017a9f96d53"
+      },
+      "name": "Juin Jutsu Team Reader",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "openmanga",
+      "icon": {
+        "path": "modules/openmanga/icon.png",
+        "sha256": "93dd5d9c29fb10e07f988bbbce7e55ba7294706191c5829bcd17f21d8280aa28"
+      },
+      "id": "openmanga",
+      "language": "ru",
+      "manifest": {
+        "path": "modules/openmanga/manifest.json",
+        "sha256": "1ae72227fbafde55bb6af2ce1dc2c8ff3a6477bca2ff4a2b0a2e578764fd6783"
+      },
+      "name": "OpenManga",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "hayalistic",
+      "icon": {
+        "path": "modules/hayalistic/icon.png",
+        "sha256": "04eadb4bc9893fa5b76b9b812ea858a2f2b240fbe6fe8a2ee7c4115379ce2317"
+      },
+      "id": "hayalistic",
+      "language": "tr",
+      "manifest": {
+        "path": "modules/hayalistic/manifest.json",
+        "sha256": "3e81858dd12d45e1527ec3e9c032e5d2de8adfe6593728b878c0f5053151d750"
+      },
+      "name": "Hayalistic",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "id": "webton",
+      "familyID": "webton",
+      "name": "WebTon",
+      "version": "0.1.0",
+      "language": "tr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/webton/manifest.json",
+        "sha256": "1aae60783b0a15d6ae5054b8419f1b8e5a85ffe5cf7dbec4956e087647d8fae1"
+      },
+      "icon": {
+        "path": "modules/webton/icon.png",
+        "sha256": "205b5ed4496812f8584a92997f19b4724088588ab6949434ab2116a419f4a908"
+      }
+    },
+    {
+      "id": "lelmanga",
+      "familyID": "lelmanga",
+      "name": "LelManga",
+      "version": "0.1.0",
+      "language": "fr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/lelmanga/manifest.json",
+        "sha256": "263a3c368494ad65e6bf87ad28c74f9ed6b8952e4f3b42d0a28582b21f036e59"
+      },
+      "icon": {
+        "path": "modules/lelmanga/icon.png",
+        "sha256": "52531be5af3dfc97c304db22626784c40811dc52d8a387110fce8ab3ed67ba46"
       }
     }
   ],
