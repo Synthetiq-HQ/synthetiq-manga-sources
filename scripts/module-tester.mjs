@@ -45,6 +45,9 @@ const MODULE_DEFAULT_QUERIES = {
   inkora: "solo leveling",
   mangaberri: "kagurabachi",
   aniverse: "fixture",
+  "scan-vf": "one",
+  "tcb-scans": "one piece",
+  "vortex-scans": "fixture",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
   pulpmags: "argosy",
@@ -53,6 +56,7 @@ const MODULE_DEFAULT_QUERIES = {
   novelcool: "fixture",
   freeclassicaudiobooks: "huckleberry",
   classicshorts: "poe",
+  "manga-scantrad": "fixture",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -510,6 +514,17 @@ if (slug === "novelfire") {
           if (/\/book\//.test(u) && details) return fixtureResponse(details);
           if (home) return fixtureResponse(home);
         }
+        if (slug === "manga-scantrad") {
+          // Manga Scantrad (Madara, French): search/feeds share one card template; the full
+          // chapter list is the series ajax POST; chapter pages expose data-mst-reader-src images.
+          // Series fixtures describe "fixture-alpha"; re-serve them for whichever title is asked for.
+          const series = u.match(/\/manga\/([a-z0-9%-]+)\//)?.[1] || "fixture-alpha";
+          const forSeries = (body) => fixtureResponse(String(body).replaceAll("fixture-alpha", series));
+          if (/\/ajax\/chapters\/$/.test(u) && chapterList) return forSeries(chapterList);
+          if (/[?&]s=/.test(u) && search) return fixtureResponse(search);
+          if (/\/manga\/[^/]+\/[^/]+\/$/.test(u) && chapter) return forSeries(chapter);
+          if (/\/manga\/[^/]+\/$/.test(u) && details) return forSeries(details);
+        }
         if (slug === "lightnovelheaven") {
           // LightNovelHeaven: Madara search cards carry genres; title pages, the series ajax chapter list
           // and chapter pages are re-served per requested series so snapshot-clean titles resolve too.
@@ -788,6 +803,18 @@ if (slug === "novelfire") {
           if (/\/search\?/i.test(u) && latest) return fixtureResponse(latest, 200, u);
           if (/\/json$/i.test(u) && header) return fixtureResponse(header, 200, u);
         }
+        if (slug === "scan-vf") {
+          // Scan-VF: manga-list (two pages, categories on every card), latest-release,
+          // the series page (details + chapters) and the chapter reader page.
+          if (/\/manga-list\?page=2/i.test(u)) return fixtureResponse(await fixture("list-2.html"), 200, u);
+          if (/\/manga-list(?:\?|$)/i.test(u)) return fixtureResponse(await fixture("list-1.html"), 200, u);
+          if (/\/latest-release/i.test(u)) return fixtureResponse(await fixture("latest.html"), 200, u);
+          // Series and chapter fixtures describe "boruto"; re-serve them for the requested series.
+          const requested = (u.match(/scan-vf\.net\/([^/?]+)/i) || [])[1] || "boruto";
+          const forSeries = (body) => body.replaceAll("scan-vf.net/boruto", `scan-vf.net/${requested}`).replaceAll("/manga/boruto/", `/manga/${requested}/`);
+          if (/scan-vf\.net\/[^/]+\/[^/]+$/i.test(u) && chapter) return fixtureResponse(forSeries(chapter), 200, u);
+          if (details) return fixtureResponse(forSeries(details), 200, u);
+        }
         if (slug === "anime-sama") {
           // Anime-Sama: catalogue fragment JSON (search / feeds), the title page,
           // the reader page (image folder name) and the chapter-count API.
@@ -795,6 +822,17 @@ if (slug === "novelfire") {
           if (/get_nb_chap_et_img\.php/i.test(u)) return fixtureResponse(await fixture("counts.json"));
           if (/\/catalogue\/[a-z0-9-]+\/[^/]+\/[^/]+\/$/i.test(u)) return fixtureResponse(await fixture("reader.html"));
           if (/\/catalogue\/[a-z0-9-]+$/i.test(u) && details) return fixtureResponse(details);
+        }
+        if (slug === "vortex-scans") {
+          // Vortex Scans: /api/query JSON listing, series pages and chapter pages (seroval payloads).
+          const listing = await fixture("search.json");
+          if (/\/api\/query\?/i.test(u) && listing) return fixtureResponse(listing);
+          // The fixtures describe "fixture-alpha"; serve them under whichever listed series is requested.
+          const requested = decodeURIComponent((u.match(/\/series\/([^/?#]+)/) || [])[1] || "fixture-alpha");
+          const rewrite = (body) => body.split("fixture-alpha").join(requested);
+          const requestedChapter = decodeURIComponent((u.match(/\/(chapter-[^/?#]+)$/) || [])[1] || "chapter-5");
+          if (/\/series\/[^/]+\/chapter-[^/]+$/i.test(u) && chapter) return fixtureResponse(rewrite(chapter).replace(/chapterslug:"chapter-5"/, `chapterslug:"${requestedChapter}"`).replace(/(chapter:\$R\[\d+\]=\{id:11,slug:)"chapter-5"/, `$1"${requestedChapter}"`));
+          if (details) return fixtureResponse(rewrite(details));
         }
         if (slug === "aniverse") {
           // Aniverse: JSON search/listing endpoints, the /manga trending page,
@@ -818,6 +856,13 @@ if (slug === "novelfire") {
           if ((/\/search\?/i.test(u) || /\/chapters$/i.test(u)) && search) return fixtureResponse(search);
           if (/\/chapters\/\d+-\d+\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
+        }
+        if (slug === "tcb-scans") {
+          // TCB Scans: /projects (search + popular), / (latest), series pages and chapter pages.
+          if (/\/projects$/i.test(u) && search) return fixtureResponse(search);
+          if (/\/chapters\/\d+\//i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/mangas\/\d+\//i.test(u) && details) return fixtureResponse(details);
+          if (home) return fixtureResponse(home);
         }
         if (slug === "sushiscan") {
           // SushiScan: search / catalogue listings, reader pages and title pages
@@ -864,6 +909,50 @@ if (slug === "novelfire") {
           if (/\/search\?s=/i.test(u) && search) return fixtureResponse(search);
           if (/\/(?:top-manhua|top-manhwa|top-manga|new-manga)(?:\?|$)/i.test(u) && listing) return fixtureResponse(listing);
           if (/\/manhwa\/[^/]+\/[^/]+/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "onma") {
+          // Manga Online (onma.me): /manga-list + /latest-release cards,
+          // /manga/<slug> title page, /manga/<slug>/<chapter> reader page.
+          // The title and reader fixtures are rewritten to the requested slug
+          // because chapters and images are bound to the title's own slug.
+          const directory = await fixture("directory.html");
+          const latest = await fixture("latest.html");
+          const forSlug = (body) => {
+            const requested = (u.match(/\/manga\/([^/?#]+)/i) || [])[1];
+            const token = (u.match(/\/manga\/[^/?#]+\/([^/?#]+)/i) || [])[1];
+            const renamed = requested ? body.replace(/fixture-alpha/g, requested) : body;
+            return token ? renamed.replace(/\/chapters\/3\//g, `/chapters/${token}/`) : renamed;
+          };
+          if (/\/manga-list/i.test(u) && directory) return fixtureResponse(directory);
+          if (/\/latest-release/i.test(u) && latest) return fixtureResponse(latest);
+          if (/\/manga\/[^/]+\/[^/]+$/i.test(u) && chapter) return fixtureResponse(forSlug(chapter));
+          if (details) return fixtureResponse(forSlug(details));
+        }
+        if (slug === "azora-manga") {
+          // Azora Manga: /api/query (JSON listing), /series/<slug> (title page with chapter list)
+          // and /series/<slug>/<chapter> (chapter page with page images).
+          if (/\/api\/query\?/i.test(u) && search) return fixtureResponse(search);
+          // The fixture pages describe "fixture-alpha"; rewrite them to whichever title the module asks for.
+          const requested = u.match(/\/series\/([^/?]+)/i)?.[1];
+          const retitle = (body) => (requested ? body.replaceAll("fixture-alpha", decodeURIComponent(requested)) : body);
+          const chapterSlug = u.match(/\/series\/[^/?]+\/(chapter-(\d+))/i);
+          if (chapterSlug && chapter) {
+            return fixtureResponse(retitle(chapter)
+              .replace('chapterslug:"chapter-1"', `chapterslug:"${chapterSlug[1]}"`)
+              .replace('id:101,slug:"chapter-1",number:1', `id:${100 + Number(chapterSlug[2])},slug:"${chapterSlug[1]}",number:${chapterSlug[2]}`));
+          }
+          if (/\/series\/[^/?]+\/?$/i.test(u) && details) return fixtureResponse(retitle(details));
+        }
+        if (slug === "tortuga-ceviri") {
+          // Tortuga Ceviri: /manga/?m_orderby= listings, /?s= search, /manga/<slug>/
+          // title pages (+18 badge gate) and /manga/<slug>/<chapter>/ readers.
+          const listing = await fixture("listing.html");
+          const adult = await fixture("details-adult.html");
+          if (/\?m_orderby=/i.test(u) && listing) return fixtureResponse(listing);
+          if (/\?s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/manga\/(?:berserk|fixture-unknown)\/$/i.test(u) && adult) return fixtureResponse(adult);
+          if (/\/manga\/[^/]+\/[^/]+\/$/i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
         }
         if (slug === "mangadoom") {

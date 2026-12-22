@@ -34,6 +34,9 @@ const expectedHandlers = {
   mangatown: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangapill: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "anime-sama": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "scan-vf": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "tortuga-ceviri": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "vortex-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   aniverse: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   sushiscan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangade: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
@@ -58,7 +61,11 @@ const expectedHandlers = {
   "blue-lock": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "one-punch-man": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "kingdom": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "tcb-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  onma: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "manga-scantrad": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangadoom: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "azora-manga": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   webtoons: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
 };
 

@@ -1,0 +1,52 @@
+{
+  "id": "vortex-scans",
+  "familyID": "vortex-scans",
+  "name": "Vortex Scans",
+  "version": "0.1.0",
+  "minimumAppVersion": "1.0.0",
+  "language": "en",
+  "contentType": "pageImages",
+  "contentRating": "suggestive",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://vortexscans.org",
+  "universalLink": "https://synthetiq.uk/manga/modules/vortex-scans",
+  "entry": {
+    "path": "modules/vortex-scans/index.js",
+    "sha256": "6c006b5ef5bb8b9bbea00e95937c7e1a5e395f32ccb03f6d157c73302a4de1d5"
+  },
+  "icon": {
+    "path": "modules/vortex-scans/icon.png",
+    "sha256": "78d3147b8ad79ff6fe8742f468aecd238c90022cc0b129f0d976fff1fa43009b"
+  },
+  "allowedHosts": [
+    "vortexscans.org",
+    "storage.vortexscans.org"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "maxConcurrentRequests": 2,
+    "cacheTTLSeconds": 900
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://vortexscans.org",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null
+  },
+  "legacyIDs": []
+}

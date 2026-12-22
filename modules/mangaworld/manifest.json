@@ -1,17 +1,17 @@
 {
   "allowedHosts": [
-    "www.mangaworld.mx",
-    "mangaworld.mx",
-    "cdn.mangaworld.mx"
+    "www.mangaworld.me",
+    "mangaworld.me",
+    "cdn.mangaworld.me"
   ],
   "attribution": {
     "author": "Synthetiq-HQ",
     "authorizationURL": null,
     "licenseName": null,
     "licenseURL": null,
-    "website": "https://www.mangaworld.mx"
+    "website": "https://www.mangaworld.me"
   },
-  "baseURL": "https://www.mangaworld.mx",
+  "baseURL": "https://www.mangaworld.me",
   "capabilities": [
     "popular",
     "latest",
@@ -28,7 +28,7 @@
   "description": "Italian manga scanlation reader. Archive search, embedded-JSON series details, multi-chapter series with per-chapter CDN page images.",
   "entry": {
     "path": "modules/mangaworld/index.js",
-    "sha256": "c554e3d7c6a4a410e5d2ac734c9e8166a9ae1a7be94fb886132db33ecf9d42a0"
+    "sha256": "10defcfd0dad4855277a9c40832c18cd327e9fb9be2ab9196d3ee9b80e97ede7"
   },
   "familyID": "mangaworld",
   "icon": {
@@ -49,6 +49,6 @@
   "name": "MangaWorld",
   "releaseTrack": "beta",
   "status": "active",
-  "universalLink": "https://www.mangaworld.mx",
-  "version": "1.0.0"
+  "universalLink": "https://www.mangaworld.me",
+  "version": "1.0.1"
 }

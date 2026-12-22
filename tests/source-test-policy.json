@@ -153,7 +153,7 @@
   "mangaworld": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": [
-    "function extractChapterObjects(html)"
+    "function parseChapters(html, seriesURL)"
    ]
   },
   "yskcomics": {
@@ -448,6 +448,37 @@
   "baka-tsuki": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["async function owningProject(title)", "gapprefix: `${key}:`", "!title.startsWith(`${root}:`)"]
+  },
+  "scan-vf": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "does not belong to the selected title", "HIDDEN_SLUGS"]
+  },
+  "tcb-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["const REVIEWED_SERIES = {", "chapter.slug.startsWith(`${ref.slug}-`)", "chapter.slug.startsWith(`${owner.slug}-`)"]
+  },
+  "onma": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURLValue)", "does not belong to the selected title", "chapterListOf(html, slug)"]
+  },
+  "azora-manga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function readableChapters(data, slug, href)",
+    "function chapterIsFree(chapter)"
+   ]
+  },
+  "tortuga-ceviri": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix", "does not belong to the selected title"]
+  },
+  "manga-scantrad": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "vortex-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function publicChapters(series)", "chapter is not a public chapter of this series"]
   }
  }
 }

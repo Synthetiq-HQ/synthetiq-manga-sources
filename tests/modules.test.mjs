@@ -3933,49 +3933,95 @@ test("NovelFire parses search, details, complete chapters, and chapter text", as
   assert.equal(home.sections[0].items.length, 1);
 });
 
-test("MangaWorld parses archive search, embedded details, chapter list, and reader page images", async () => {
+test("MangaWorld parses archive search, series details, chapter list, and reader page images, and hides adult series", async () => {
   const fixtures = {
     search: await text("modules/mangaworld/fixtures/search.html"),
     details: await text("modules/mangaworld/fixtures/details.html"),
     reader: await text("modules/mangaworld/fixtures/chapter.html"),
-    home: await text("modules/mangaworld/fixtures/home.html"),
     expected: await json("modules/mangaworld/fixtures/expected.json"),
   };
+  const requested = [];
   const module = await loadModule("modules/mangaworld/index.js", {
     fetchv2: async (url) => {
       assert.equal(typeof url, "string");
+      assert.match(url, /^https:\/\/www\.mangaworld\.me\//);
+      requested.push(url);
       if (/\/read\//.test(url)) return response(fixtures.reader);
       if (/\/archive\?/.test(url)) return response(fixtures.search);
-      if (/mangaworld\.mx\/?$/.test(url)) return response(fixtures.home);
       return response(fixtures.details);
     },
   });
 
-  const search = await module.searchResults("one piece", 1);
+  const search = await module.searchResults("cat", 1);
   assert.deepEqual(JSON.parse(JSON.stringify(search)), fixtures.expected.search);
+  // The fixture also holds an adult-genre card and a card without genres: both hidden.
+  assert.equal(search.items.length, 3);
+  assert.ok(!search.items.some((item) => /Re\/member/.test(item.title)));
 
   const feed = await module.searchResults("__feed:popular", 1);
   assert.deepEqual(JSON.parse(JSON.stringify(feed)), fixtures.expected.feed);
+  assert.ok(requested.some((url) => /sort=most_read/.test(url)));
 
-  const seriesURL = "https://www.mangaworld.mx/manga/1708/one-piece";
+  const seriesURL = "https://www.mangaworld.me/manga/5079/a-cat-s-tale";
   const details = await module.extractDetails(seriesURL);
   assert.deepEqual(JSON.parse(JSON.stringify(details)), fixtures.expected.details);
-  assert.equal(details.title, "One Piece");
-  assert.ok(details.chapters === undefined || Array.isArray(details.genres));
+  assert.equal(details.title, "A Cat's Tale");
 
   const chapters = await module.extractChapters(seriesURL);
   assert.deepEqual(JSON.parse(JSON.stringify(chapters)), fixtures.expected.chapters);
-  assert.equal(chapters.length, fixtures.expected.chapters.length);
-  assert.equal(chapters[0].number, 1191);
+  assert.equal(chapters.length, 12);
 
-  const pages = await module.extractImages(chapters[0].id);
+  const readerURL = `${seriesURL}/read/6b1ad7ae295a334611091535`;
+  const pages = await module.extractImages(readerURL);
   assert.deepEqual(JSON.parse(JSON.stringify(pages)), fixtures.expected.images);
-  assert.ok(pages.length > 10, "chapter pages parsed");
-  assert.ok(pages.every((p) => /^https:\/\/cdn\.mangaworld\.mx\/chapters\//.test(p.url)));
+  assert.equal(pages.length, 2);
+  assert.ok(pages.every((p) => /^https:\/\/cdn\.mangaworld\.me\/chapters\//.test(p.url)));
+  assert.ok(pages.every((p) => p.headers.Referer === "https://www.mangaworld.me/"));
 
   const discovery = await module.discoveryHome();
   assert.deepEqual(JSON.parse(JSON.stringify(discovery)), fixtures.expected.discovery);
   assert.ok(discovery.sections.length >= 2, "home rails parsed");
+
+  // Adult series: details, chapters and reader content all refuse (fail-closed).
+  const adultDetails = fixtures.details.replace(/genre=seinen">Seinen/, 'genre=hentai">Hentai');
+  assert.notEqual(adultDetails, fixtures.details);
+  const adultModule = await loadModule("modules/mangaworld/index.js", {
+    fetchv2: async (url) => response(/\/read\//.test(url) ? fixtures.reader : adultDetails),
+  });
+  await assert.rejects(adultModule.extractDetails(seriesURL));
+  await assert.rejects(adultModule.extractChapters(seriesURL));
+  await assert.rejects(adultModule.extractImages(readerURL));
+
+  // Newly hidden genres (doujinshi, maturo, ecchi, yaoi, yuri) are refused too.
+  for (const [slug, label] of [["doujinshi", "Doujinshi"], ["maturo", "Maturo"], ["ecchi", "Ecchi"], ["yaoi", "Yaoi"], ["yuri", "Yuri"]]) {
+    const hidden = fixtures.details.replace(/genre=seinen">Seinen/, `genre=${slug}">${label}`);
+    const hiddenModule = await loadModule("modules/mangaworld/index.js", {
+      fetchv2: async (url) => response(/\/read\//.test(url) ? fixtures.reader : hidden),
+    });
+    await assert.rejects(hiddenModule.extractDetails(seriesURL), undefined, slug);
+    await assert.rejects(hiddenModule.extractChapters(seriesURL), undefined, slug);
+    await assert.rejects(hiddenModule.extractImages(readerURL), undefined, slug);
+    const hiddenCards = fixtures.search.replace(/genre=drammatico">Drammatico/, `genre=${slug}">${label}`);
+    const cardModule = await loadModule("modules/mangaworld/index.js", { fetchv2: async () => response(hiddenCards) });
+    assert.equal((await cardModule.searchResults("cat", 1)).items.length, 2, slug);
+  }
+
+  // All-digit and id: queries are plain keyword searches and never throw.
+  const queried = [];
+  const digitModule = await loadModule("modules/mangaworld/index.js", {
+    fetchv2: async (url) => { queried.push(url); return response(fixtures.search); },
+  });
+  for (const q of ["86", "1999", "id:3834"]) {
+    const result = await digitModule.searchResults(q, 1);
+    assert.equal(result.items.length, 3);
+  }
+  assert.ok(queried.every((url) => /\/archive\?keyword=(86|1999|3834)$/.test(url)), queried.join(","));
+  const emptyModule = await loadModule("modules/mangaworld/index.js", { fetchv2: async () => response("<main></main>") });
+  assert.deepEqual(JSON.parse(JSON.stringify(await emptyModule.searchResults("123456789", 1))), { items: [], hasMore: false });
+
+  // A reader URL not listed by its series, or on another host, is refused.
+  await assert.rejects(module.extractImages(`${seriesURL}/read/6b1ad7ae295a33461109ffff`));
+  await assert.rejects(module.extractImages("https://www.mangaworld.mx/manga/5079/a-cat-s-tale/read/6b1ad7ae295a334611091535"));
 });
 
 test("YSK Comics parses JSON search, detail chapters, and CDN page images", async () => {
@@ -5716,4 +5762,246 @@ test("SushiScan refuses adult titles everywhere and fails closed when metadata c
   await assert.rejects(async () => (await make("")).extractDetails(series), /empty response/);
   const failing = await make(fx.details, { "catalogue/fixture-alpha": { ok: false, status: 403, body: "no" } });
   await assert.rejects(() => failing.extractDetails(series), /HTTP 403/);
+});
+
+test("Azora Manga hides adult/unknown/novel titles, never serves paid chapters, and binds chapters to their series", async () => {
+  const dir = "modules/azora-manga/fixtures";
+  const read = (name) => text(`${dir}/${name}`);
+  const fx = {
+    search: await read("search.json"),
+    details: await read("details.html"),
+    adult: await read("details-adult.html"),
+    rated: await read("details-rated.html"),
+    chapter: await read("chapter.html"),
+    otherSeries: await read("chapter-other-series.html"),
+    protectedChapter: await read("chapter-protected.html"),
+  };
+  const manifest = await json("modules/azora-manga/manifest.json");
+  assert.deepEqual(manifest.allowedHosts.slice().sort(), ["azorafly.com", "storage.azorafly.com"]);
+  assert.equal(manifest.language, "ar");
+  const series = "https://azorafly.com/series/fixture-alpha";
+  const make = async (pages = {}) => {
+    const seen = [];
+    const context = await loadModule("modules/azora-manga/index.js", {
+      fetchv2: async (url, headers) => {
+        seen.push({ url, headers });
+        const parsed = new URL(url);
+        assert.equal(parsed.hostname, "azorafly.com");
+        if (parsed.pathname === "/api/query") return response(pages.search ?? fx.search);
+        if (/^\/series\/fixture-adult\/?$/.test(parsed.pathname)) return response(fx.adult);
+        if (/^\/series\/fixture-alpha\/chapter-\d+$/.test(parsed.pathname)) return response(pages.chapter ?? fx.chapter);
+        if (/^\/series\/fixture-alpha\/?$/.test(parsed.pathname)) return response(pages.details ?? fx.details);
+        return response("not found", 404);
+      },
+    });
+    return { module: context.SynthetiqModule, seen };
+  };
+
+  // Listing: only the clean image-type titles survive (adult tag, ecchi tag, no genres, novel, no chapters, explicit title).
+  const { module, seen } = await make();
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(search.items.map((item) => item.title))), ["Fixture Alpha", "Fixture & Beta"]);
+  assert.equal(search.hasMore, true);
+  assert.equal(search.items[0].id, series);
+  assert.equal(search.items[0].image, "https://storage.azorafly.com/upload/series/featured/aaa/alpha.jpg");
+  assert.equal(search.items[1].image, undefined, "covers outside the CDN host are dropped");
+  assert.ok(search.items[1].genres.includes("حريم عكسي"));
+  assert.ok(seen[0].url.startsWith("https://azorafly.com/api/query?"));
+  assert.match(seen[0].url, /searchTerm=fixture/);
+  assert.match(seen[0].url, /seriesType=MANHWA%2CMANGA%2CMANHUA/);
+  const home = await module.discoveryHome();
+  assert.deepEqual(JSON.parse(JSON.stringify(home.sections.map((section) => section.id))), ["popular", "latest"]);
+  assert.ok(seen.some((entry) => /orderBy=totalViews/.test(entry.url)));
+  assert.ok(seen.some((entry) => /orderBy=lastChapterAddedAt/.test(entry.url)));
+
+  // Details.
+  const details = await module.extractDetails(series);
+  assert.equal(details.title, "Fixture Alpha");
+  assert.equal(details.description, "ملخص الحبكة & أكثر.\nسطر ثان.");
+  assert.deepEqual(JSON.parse(JSON.stringify(details.authors)), ["Fixture Author", "Fixture Artist"]);
+  assert.equal(details.status, "Ongoing");
+
+  // Chapters: coin-locked, short-link-locked and permanently locked chapters are never listed.
+  const chapters = await module.extractChapters(series);
+  assert.deepEqual(JSON.parse(JSON.stringify(chapters.map((chapter) => chapter.number))), [1, 2]);
+  assert.ok(chapters.every((chapter) => chapter.id.startsWith(`${series}/chapter-`) && chapter.language === "ar"));
+  assert.equal(chapters.some((chapter) => "_slug" in chapter || "_sourceIDs" in chapter), false);
+
+  // Images: ordered by the site's order field, with the app Referer, and never for locked chapters.
+  const pages = await module.extractImages(`${series}/chapter-1`);
+  assert.deepEqual(JSON.parse(JSON.stringify(pages.map((page) => page.url))), [
+    "https://storage.azorafly.com/upload/series/fixture-alpha/uuid/page-0001.jpg",
+    "https://storage.azorafly.com/upload/series/fixture-alpha/uuid/page-0002.jpg",
+    "https://storage.azorafly.com/upload/series/fixture-alpha/uuid/page-0003.jpg",
+  ]);
+  assert.equal(pages[0].headers.Referer, "https://azorafly.com/");
+  for (const locked of ["chapter-3", "chapter-4", "chapter-5", "chapter-99"]) {
+    await assert.rejects(() => module.extractImages(`${series}/${locked}`), /locked|paid|does not belong/, locked);
+  }
+
+  // Ownership and safety re-checks.
+  await assert.rejects(() => module.extractImages("https://azorafly.com/series/fixture-adult/chapter-1"), /not available/);
+  await assert.rejects(() => module.extractDetails("https://azorafly.com/series/fixture-adult"), /not available/);
+  await assert.rejects(() => module.extractChapters("https://azorafly.com/series/fixture-adult"), /not available/);
+  await assert.rejects(() => module.extractDetails("https://example.com/series/fixture-alpha"), /outside the source host/);
+  await assert.rejects(() => module.extractDetails("https://azorafly.com/series/fixture-alpha/chapter-1"), /Invalid Azora Manga series/);
+  await assert.rejects(() => module.extractImages(series), /Invalid Azora Manga chapter/);
+  const other = await make({ chapter: fx.otherSeries });
+  await assert.rejects(() => other.module.extractImages(`${series}/chapter-1`), /different series/);
+  const protectedFetch = await make({ chapter: fx.protectedChapter });
+  await assert.rejects(() => protectedFetch.module.extractImages(`${series}/chapter-1`), /authenticated fetch/);
+  const rated = await make({ details: fx.rated });
+  await assert.rejects(() => rated.module.extractDetails(series), /not available/);
+
+  // Challenge pages, empty bodies and HTTP errors throw.
+  await assert.rejects(async () => (await make({ details: "<title>Just a moment...</title>" })).module.extractDetails(series), /challenge/);
+  await assert.rejects(async () => (await make({ details: "" })).module.extractDetails(series), /empty response/);
+  const failing = await loadModule("modules/azora-manga/index.js", { fetchv2: async () => response("no", 403) });
+  await assert.rejects(() => failing.SynthetiqModule.extractDetails(series), /HTTP 403/);
+});
+
+test("Vortex Scans parses the JSON listing, series pages, public chapters and page images behind the adult gate", async () => {
+  const dir = "modules/vortex-scans/fixtures";
+  const fx = {
+    search: await text(`${dir}/search.json`),
+    details: await text(`${dir}/details.html`),
+    chapter: await text(`${dir}/chapter.html`),
+  };
+  const requests = [];
+  const module = await loadModule("modules/vortex-scans/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url, headers) => {
+      requests.push({ url, headers });
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      assert.equal(headers["User-Agent"], undefined);
+      if (url.includes("/api/query?") && url.includes("searchTerm=zzzz")) return response('{"posts":[],"totalCount":0}');
+      if (url.includes("/api/query?")) return response(fx.search);
+      if (/\/series\/fixture-alpha\/chapter-5$/.test(url)) return response(fx.chapter);
+      if (/\/series\/fixture-alpha$/.test(url)) return response(fx.details);
+      // Unknown listed series get a live safety check on their own page.
+      if (/\/series\/fixture-[^/]+$/.test(url)) return response(fx.details.split("fixture-alpha").join(decodeURIComponent(url.split("/").pop())));
+      throw new Error(`unexpected request ${url}`);
+    },
+  });
+  const manifest = await json("modules/vortex-scans/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["vortexscans.org", "storage.vortexscans.org"]);
+
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual([...search.items.map((item) => item.title)], ["Fixture Alpha", "Fixture Beta & Co", "Fixture Foreign Cover"]);
+  assert.equal(search.items[1].id, "https://vortexscans.org/series/fixture-beta%27s-tale");
+  assert.equal(search.items[1].image, "https://storage.vortexscans.org/upload/2025/05/09/cover_1.webp");
+  assert.equal(search.items[2].image, undefined);
+  assert.equal(search.hasMore, false);
+  assert.equal((await module.searchResults("zzzz", 1)).items.length, 0);
+  assert.deepEqual([...(await module.searchResults({ text: "x", tags: ["Fantasy"] }, 1)).items.map((item) => item.title)], ["Fixture Alpha"]);
+  const home = await module.discoveryHome();
+  assert.deepEqual([...home.sections.map((section) => section.id)], ["popular", "latest"]);
+  assert.ok(requests.some((r) => r.url.includes("orderBy=rating")) && requests.some((r) => r.url.includes("orderBy=latest")));
+  assert.equal((await module.discoveryFeed("latest", 1)).items.length, 3);
+
+  const series = "https://vortexscans.org/series/fixture-alpha";
+  const details = await module.extractDetails(series);
+  assert.equal(details.title, "Fixture Alpha");
+  assert.match(details.description, /returns/);
+  assert.deepEqual([...details.genres], ["Action", "Fantasy"]);
+  assert.equal(details.author, "Fixture Author, Fixture Artist");
+
+  const chapters = await module.extractChapters(series);
+  // chapter-4 is coin-locked, chapter-3 has a future unlock date, chapter-0 carries a price: none are listed.
+  assert.deepEqual([...chapters.map((chapter) => chapter.number)], [1, 2, 5]);
+  assert.equal(chapters[0].title, "Chapter 1");
+  assert.ok(chapters.every((chapter) => !/null|undefined/.test(chapter.title)));
+  // Two records share the slug of chapter 2 (a re-upload the site's reader cannot address separately): listed once.
+  assert.equal(new Set(chapters.map((chapter) => chapter.id)).size, chapters.length);
+  assert.equal(chapters[1].title, "Chapter 2 - The Gate {open}");
+  assert.ok(chapters.every((chapter) => chapter.id.startsWith(`${series}/chapter-`) && chapter.language === "en"));
+
+  const pages = await module.extractImages(chapters[2].id);
+  assert.equal(pages.length, 3);
+  // An apostrophe in the image path is percent-encoded instead of refusing the chapter.
+  assert.equal(pages[1].url, "https://storage.vortexscans.org/upload/series/fixture-alpha-folder/aaaa-bbbb/page-0002_0001_it%27s-1.webp");
+  assert.ok(pages.every((page) => /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/.test(page.url) && !page.url.includes("'")));
+  assert.ok(pages.every((page) => page.url.startsWith("https://storage.vortexscans.org/upload/series/") && page.headers.Referer === "https://vortexscans.org/"));
+});
+
+test("Vortex Scans hides reviewed non-safe series and limits live checks for unknown ones", async () => {
+  const details = await text("modules/vortex-scans/fixtures/details.html");
+  const card = (slug) => ({ id: 1, slug, postTitle: slug, featuredImage: null, isNovel: false, seriesType: "MANHWA", seriesStatus: "ONGOING", genres: [{ name: "Action" }], chapters: [] });
+  const slugs = ["absolute-domination", "solo-leveling", ...Array.from({ length: 8 }, (_, n) => `fixture-new-${n}`)];
+  let seriesFetches = 0;
+  const module = await loadModule("modules/vortex-scans/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (url.includes("/api/query?")) return response(JSON.stringify({ posts: slugs.map(card), totalCount: 10 }));
+      seriesFetches += 1;
+      return response(details.split("fixture-alpha").join(decodeURIComponent(url.split("/").pop())));
+    },
+  });
+  const result = await module.discoveryFeed("popular", 1);
+  const titles = [...result.items.map((item) => item.title)];
+  assert.ok(!titles.includes("absolute-domination"), "reviewed non-safe series must be hidden");
+  assert.ok(titles.includes("solo-leveling"), "reviewed clean series is listed without a fetch");
+  assert.equal(seriesFetches, 5);
+  assert.equal(titles.length, 6);
+});
+
+test("Vortex Scans refuses adult, untagged, locked and foreign content (fail closed)", async () => {
+  const dir = "modules/vortex-scans/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const chapter = await text(`${dir}/chapter.html`);
+  const lockedChapter = await text(`${dir}/chapter-locked.html`);
+  const edit = (html, from, to) => html.split(from).join(to);
+  const make = (variant) => loadModule("modules/vortex-scans/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (/\/chapter-5$/.test(url)) {
+        if (variant === "locked-page") return response(lockedChapter);
+        if (variant === "other-series") return response(edit(chapter, 'mangaslug:"fixture-alpha"', 'mangaslug:"someone-else"'));
+        if (variant === "other-chapter") return response(edit(chapter, 'chapterslug:"chapter-5"', 'chapterslug:"chapter-6"'));
+        if (variant === "foreign-image") return response(edit(chapter, "https://storage.vortexscans.org/upload/series/fixture-alpha-folder/aaaa-bbbb/page-0002", "https://evil.example/upload/series/x/page-0002"));
+        if (variant === "gap") return response(edit(chapter, "order:1,", "order:7,"));
+        if (variant === "no-images") return response(edit(chapter, "publicImages:$R[72]=[", "publicImages:$R[72]=[]//"));
+        return response(chapter);
+      }
+      if (variant === "mature") return response(edit(details, 'name:"Action"', 'name:"Mature"'));
+      if (variant === "harem") return response(edit(details, 'name:"Action"', 'name:"Harem"'));
+      if (variant === "ecchi") return response(edit(details, 'name:"Fantasy"', 'name:"Ecchi"'));
+      if (variant === "rated") return response(edit(details, 'contentRating:"safe"', 'contentRating:"suggestive"'));
+      if (variant === "untagged") return response(details.replace(/genres:\$R\[69\]=\[[^\]]*\]/, "genres:$R[69]=[]"));
+      if (variant === "novel") return response(edit(details, "isNovel:!1,featuredImage", "isNovel:!0,featuredImage"));
+      if (variant === "wrong-slug") return response(edit(details, 'id:1,slug:"fixture-alpha"', 'id:1,slug:"other"'));
+      if (variant === "short-list") return response(edit(details, "chapters:7,covers", "chapters:8,covers"));
+      if (variant === "dup-locked") return response(details.replace(/(\$R\[207\]=\{[\s\S]*?)isLocked:!1/, "$1isLocked:!0"));
+      if (variant === "all-locked") return response(edit(details, "isLocked:!1", "isLocked:!0"));
+      if (variant === "challenge") return response("<html><title>Just a moment...</title></html>");
+      return response(details);
+    },
+  });
+  const series = "https://vortexscans.org/series/fixture-alpha";
+  const chapterURL = `${series}/chapter-5`;
+  for (const variant of ["mature", "harem", "ecchi", "rated", "untagged", "novel"]) {
+    await assert.rejects(async () => (await make(variant)).extractDetails(series), /not available/, variant);
+    await assert.rejects(async () => (await make(variant)).extractChapters(series), /not available/, variant);
+    await assert.rejects(async () => (await make(variant)).extractImages(chapterURL), /not available/, variant);
+  }
+  await assert.rejects(async () => (await make("wrong-slug")).extractDetails(series), /different series/);
+  await assert.rejects(async () => (await make("short-list")).extractChapters(series), /incomplete/);
+  // If any record behind a shared slug is locked, the slug is never listed or served.
+  assert.deepEqual([...(await (await make("dup-locked")).extractChapters(series)).map((chapter) => chapter.number)], [1, 5]);
+  await assert.rejects(async () => (await make("dup-locked")).extractImages(`${series}/chapter-2`), /not a public chapter/);
+  await assert.rejects(async () => (await make("all-locked")).extractChapters(series), /no public chapters/);
+  await assert.rejects(async () => (await make("challenge")).extractDetails(series), /challenge/);
+  // A locked chapter (4), a timed chapter (3) and a priced chapter (0) are refused before any page request.
+  for (const locked of ["chapter-4", "chapter-3", "chapter-0", "chapter-9"]) {
+    await assert.rejects(async () => (await make("ok")).extractImages(`${series}/${locked}`), /not a public chapter/, locked);
+  }
+  await assert.rejects(async () => (await make("locked-page")).extractImages(chapterURL), /locked/);
+  await assert.rejects(async () => (await make("other-series")).extractImages(chapterURL), /different chapter/);
+  await assert.rejects(async () => (await make("other-chapter")).extractImages(chapterURL), /different chapter/);
+  await assert.rejects(async () => (await make("foreign-image")).extractImages(chapterURL), /invalid or duplicate/);
+  await assert.rejects(async () => (await make("gap")).extractImages(chapterURL), /incomplete/);
+  await assert.rejects(async () => (await make("no-images")).extractImages(chapterURL), /no readable page images/);
+  await assert.rejects(async () => (await make("ok")).extractDetails("https://evil.example/series/fixture-alpha"), /outside the source host/);
+  await assert.rejects(async () => (await make("ok")).extractImages(series), /Invalid Vortex Scans chapter/);
+  await assert.rejects(async () => (await make("ok")).extractDetails(`${series}/chapter-5`), /Invalid Vortex Scans series/);
 });

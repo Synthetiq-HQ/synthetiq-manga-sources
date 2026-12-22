@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "manga-scantrad.com",
+    "stockage.manga-scantrad.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://manga-scantrad.com"
+  },
+  "baseURL": "https://manga-scantrad.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/manga-scantrad/index.js",
+    "sha256": "0644153e564ca815a95ff1c8c3d20a194e6f66aea015cfce3c3aa0fef678c954"
+  },
+  "familyID": "manga-scantrad",
+  "icon": {
+    "path": "modules/manga-scantrad/icon.png",
+    "sha256": "895b615f73f219c786eeb05aed59e4991f9deb3b81332e85245cd3b255889f97"
+  },
+  "id": "manga-scantrad",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Manga Scantrad",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/manga-scantrad",
+  "version": "0.1.0"
+}

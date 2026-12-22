@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T12:00:00Z",
+  "generatedAt": "2026-12-22T20:00:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -495,12 +495,12 @@
       "language": "it",
       "manifest": {
         "path": "modules/mangaworld/manifest.json",
-        "sha256": "cef658a5b49b51adb0c3094114bca855b82f16b417441455f131e0dd10000a02"
+        "sha256": "11c82da3bd727a5c7a7452aa7dfb37d59452da14ce1b38f0d681c6ed093fae14"
       },
       "name": "MangaWorld",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "sortPriority": 82
     },
     {
@@ -1888,6 +1888,139 @@
       "icon": {
         "path": "modules/baka-tsuki/icon.png",
         "sha256": "57429d3725e6d8122e8c604cfc85d0d394c9a2c93b80388b301214288c7a4fa4"
+      }
+    },
+    {
+      "id": "scan-vf",
+      "familyID": "scan-vf",
+      "name": "Scan-VF",
+      "version": "0.1.0",
+      "language": "fr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/scan-vf/manifest.json",
+        "sha256": "601ac78f7a5e8dfea8c552c6f7312c952db56daf51ec80d46b2f1ed78e1e8fa0"
+      },
+      "icon": {
+        "path": "modules/scan-vf/icon.png",
+        "sha256": "8eb5c504323d2df9bebdc5eb0d05c9573c420d7d69d037c29301095d1c13049d"
+      }
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "tcb-scans",
+      "icon": {
+        "path": "modules/tcb-scans/icon.png",
+        "sha256": "3f10f74377a38ab6b1dff3dcf167e59a639ccb27af14e01c2cb52e3ea852c6de"
+      },
+      "id": "tcb-scans",
+      "language": "en",
+      "manifest": {
+        "path": "modules/tcb-scans/manifest.json",
+        "sha256": "32c1816e57543dc25eff78d35365c93db07187cdcb543e2b53bd1758997c25ac"
+      },
+      "name": "TCB Scans",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "onma",
+      "icon": {
+        "path": "modules/onma/icon.png",
+        "sha256": "d70fa788c080237e21fe93eff273934ab1d805c80d98af26c3019f10f2c8d654"
+      },
+      "id": "onma",
+      "language": "ar",
+      "manifest": {
+        "path": "modules/onma/manifest.json",
+        "sha256": "045e15bcc56abe76b8cbe2e8777bd1590d93f33df85533c009ec963a55230a8b"
+      },
+      "name": "Manga Online (onma.me)",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "azora-manga",
+      "icon": {
+        "path": "modules/azora-manga/icon.png",
+        "sha256": "35b99ea0fc33e30ad41d367c3c0dab6db89bc206fef919554274496b17102dbe"
+      },
+      "id": "azora-manga",
+      "language": "ar",
+      "manifest": {
+        "path": "modules/azora-manga/manifest.json",
+        "sha256": "ce64c3e4cba36a9b587ead1a9f124eb160a133093beef551a0afd0d2f952b3c3"
+      },
+      "name": "Azora Manga (ازورا مانجا)",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "tortuga-ceviri",
+      "icon": {
+        "path": "modules/tortuga-ceviri/icon.png",
+        "sha256": "3d9cbb061d95a3b371a9a2c8b27be6fa809e87724c594adc6dc41823901d79be"
+      },
+      "id": "tortuga-ceviri",
+      "language": "tr",
+      "manifest": {
+        "path": "modules/tortuga-ceviri/manifest.json",
+        "sha256": "dfe4f60ec24af37f4ac5b3e8f74a5de4e0d93d501a1b78dea593a6919b54965b"
+      },
+      "name": "Tortuga Çeviri",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "pageImages",
+      "familyID": "manga-scantrad",
+      "icon": {
+        "path": "modules/manga-scantrad/icon.png",
+        "sha256": "895b615f73f219c786eeb05aed59e4991f9deb3b81332e85245cd3b255889f97"
+      },
+      "id": "manga-scantrad",
+      "language": "fr",
+      "manifest": {
+        "path": "modules/manga-scantrad/manifest.json",
+        "sha256": "4fdc4ebcb6a61d9de6890442050d6182bdf91b46cbc0f75c4ba51524830a330c"
+      },
+      "name": "Manga Scantrad",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "id": "vortex-scans",
+      "familyID": "vortex-scans",
+      "name": "Vortex Scans",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/vortex-scans/manifest.json",
+        "sha256": "2d0ca9ce34cbd15acc6f312a5ab4ecb4cb6bd23c44911b5eee2f03b8d02c6d0f"
+      },
+      "icon": {
+        "path": "modules/vortex-scans/icon.png",
+        "sha256": "78d3147b8ad79ff6fe8742f468aecd238c90022cc0b129f0d976fff1fa43009b"
       }
     }
   ],

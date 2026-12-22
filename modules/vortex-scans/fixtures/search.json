@@ -1,0 +1,146 @@
+{
+ "posts": [
+  {
+   "id": 1,
+   "slug": "fixture-alpha",
+   "postTitle": "Fixture Alpha",
+   "featuredImage": "https://storage.vortexscans.org/upload/series/featured/1/fixture-alpha.png",
+   "isNovel": false,
+   "seriesType": "MANHWA",
+   "seriesStatus": "ONGOING",
+   "genres": [
+    {
+     "id": 1,
+     "name": "Action",
+     "color": ""
+    },
+    {
+     "id": 8,
+     "name": "Fantasy",
+     "color": ""
+    }
+   ],
+   "chapters": [
+    {
+     "id": 11,
+     "number": 5,
+     "title": "",
+     "slug": "chapter-5",
+     "createdAt": "2026-12-20T10:00:00.000Z",
+     "isLocked": false,
+     "isAccessible": true
+    }
+   ],
+   "averageRating": 9.1
+  },
+  {
+   "id": 2,
+   "slug": "fixture-novel",
+   "postTitle": "Fixture Novel",
+   "featuredImage": null,
+   "isNovel": true,
+   "seriesType": "NOVEL",
+   "seriesStatus": "ONGOING",
+   "genres": [
+    {
+     "id": 1,
+     "name": "Action",
+     "color": ""
+    }
+   ],
+   "chapters": [],
+   "averageRating": 8
+  },
+  {
+   "id": 3,
+   "slug": "fixture-mature",
+   "postTitle": "Fixture Mature",
+   "featuredImage": "https://storage.vortexscans.org/upload/series/featured/1/fixture-alpha.png",
+   "isNovel": false,
+   "seriesType": "MANHWA",
+   "seriesStatus": "ONGOING",
+   "genres": [
+    {
+     "id": 1,
+     "name": "Action",
+     "color": ""
+    },
+    {
+     "id": 9,
+     "name": "Mature",
+     "color": ""
+    }
+   ],
+   "chapters": [],
+   "averageRating": 7
+  },
+  {
+   "id": 4,
+   "slug": "fixture-harem",
+   "postTitle": "Fixture Harem",
+   "featuredImage": "https://storage.vortexscans.org/upload/series/featured/1/fixture-alpha.png",
+   "isNovel": false,
+   "seriesType": "MANHWA",
+   "seriesStatus": "ONGOING",
+   "genres": [
+    {
+     "id": 1,
+     "name": "Harem",
+     "color": ""
+    }
+   ],
+   "chapters": [],
+   "averageRating": 7
+  },
+  {
+   "id": 5,
+   "slug": "fixture-untagged",
+   "postTitle": "Fixture Untagged",
+   "featuredImage": "https://storage.vortexscans.org/upload/series/featured/1/fixture-alpha.png",
+   "isNovel": false,
+   "seriesType": "MANHWA",
+   "seriesStatus": "ONGOING",
+   "genres": [],
+   "chapters": [],
+   "averageRating": 0
+  },
+  {
+   "id": 6,
+   "slug": "fixture-beta's-tale",
+   "postTitle": "Fixture Beta &amp; Co",
+   "featuredImage": "https://storage.vortexscans.org//upload/2025/05/09/cover_1.webp",
+   "isNovel": false,
+   "seriesType": "MANHUA",
+   "seriesStatus": "COMPLETED",
+   "genres": [
+    {
+     "id": 2,
+     "name": "Drama",
+     "color": ""
+    }
+   ],
+   "chapters": [],
+   "averageRating": 8.2
+  },
+  {
+   "id": 7,
+   "slug": "fixture-foreign-cover",
+   "postTitle": "Fixture Foreign Cover",
+   "featuredImage": "https://evil.example/upload/x.png",
+   "isNovel": false,
+   "seriesType": "MANGA",
+   "seriesStatus": "HIATUS",
+   "genres": [
+    {
+     "id": 2,
+     "name": "Drama",
+     "color": ""
+    }
+   ],
+   "chapters": [],
+   "averageRating": 6
+  }
+ ],
+ "totalCount": 7,
+ "searchTerm": ""
+}
