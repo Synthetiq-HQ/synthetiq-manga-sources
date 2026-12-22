@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "openmanga.net",
+    "api.openmanga.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://openmanga.net"
+  },
+  "baseURL": "https://openmanga.net",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/openmanga/index.js",
+    "sha256": "ea13ebec31f1c8935413b15d2f355bda7e6f78fd4eaa98cb7ed8acd364991796"
+  },
+  "familyID": "openmanga",
+  "icon": {
+    "path": "modules/openmanga/icon.png",
+    "sha256": "93dd5d9c29fb10e07f988bbbce7e55ba7294706191c5829bcd17f21d8280aa28"
+  },
+  "id": "openmanga",
+  "language": "ru",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "OpenManga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/openmanga",
+  "version": "0.1.0"
+}

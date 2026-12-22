@@ -1,0 +1,28 @@
+{
+ "pages": [
+  {
+   "id": "33333333-3333-4333-8333-333333333301",
+   "page_number": 1,
+   "image_url": "https://api.openmanga.net/manga-images/cold/chapters/22222222-2222-4222-8222-222222222201/pages/1.webp",
+   "width": 1000,
+   "height": 1500,
+   "processing_status": "done"
+  },
+  {
+   "id": "33333333-3333-4333-8333-333333333302",
+   "page_number": 2,
+   "image_url": "https://api.openmanga.net/manga-images/cold/chapters/22222222-2222-4222-8222-222222222201/pages/2.webp",
+   "width": 1000,
+   "height": 1500,
+   "processing_status": "done"
+  },
+  {
+   "id": "33333333-3333-4333-8333-333333333303",
+   "page_number": 3,
+   "image_url": "https://api.openmanga.net/manga-images/cold/chapters/22222222-2222-4222-8222-222222222201/pages/3.webp",
+   "width": 1000,
+   "height": 1500,
+   "processing_status": "done"
+  }
+ ]
+}

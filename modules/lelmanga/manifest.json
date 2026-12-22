@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "www.lelmanga.com",
+    "lelmanga.com",
+    "*.lelmanga.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.lelmanga.com"
+  },
+  "baseURL": "https://www.lelmanga.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/lelmanga/index.js",
+    "sha256": "b05f3e82424fd9b3af0cbd8836f43e480f93caf5e2358637185d0db92b93a089"
+  },
+  "familyID": "lelmanga",
+  "icon": {
+    "path": "modules/lelmanga/icon.png",
+    "sha256": "52531be5af3dfc97c304db22626784c40811dc52d8a387110fce8ab3ed67ba46"
+  },
+  "id": "lelmanga",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "LelManga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/lelmanga",
+  "version": "0.1.0"
+}

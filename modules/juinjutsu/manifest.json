@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "juinjutsureader.ovh"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://juinjutsureader.ovh"
+  },
+  "baseURL": "https://juinjutsureader.ovh",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/juinjutsu/index.js",
+    "sha256": "a14d5022bf81c6fae7068e53fd9ab63224875104fd8a588c09a7f76201bcfcc5"
+  },
+  "familyID": "juinjutsu",
+  "icon": {
+    "path": "modules/juinjutsu/icon.png",
+    "sha256": "a4d3f8e46e5c5d235521958337f936e67de15078fac526b087d4e25fbc9eadeb"
+  },
+  "id": "juinjutsu",
+  "language": "it",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Juin Jutsu Team Reader",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/juinjutsu",
+  "version": "0.1.0"
+}

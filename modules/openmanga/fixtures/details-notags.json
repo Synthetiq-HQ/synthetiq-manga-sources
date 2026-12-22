@@ -1,0 +1,31 @@
+{
+ "id": "11111111-1111-4111-8111-111111111109",
+ "slug": "fixture-notags",
+ "title": "Без тегов",
+ "title_original": "Fixture Notags",
+ "alt_titles": [],
+ "description": "Fixture description.",
+ "cover_url": "https://api.openmanga.net/manga-images/manga/11111111-1111-4111-8111-111111111109/cover_lg.webp",
+ "cover_thumbnail_url": "https://api.openmanga.net/manga-images/manga/11111111-1111-4111-8111-111111111109/cover_sm.webp",
+ "cover_medium_url": "https://api.openmanga.net/manga-images/manga/11111111-1111-4111-8111-111111111109/cover_md.webp",
+ "type": "manga",
+ "status": "ongoing",
+ "content_status": "approved",
+ "year": 2021,
+ "authors": [
+  {
+   "id": 1,
+   "name": "Fixture Author"
+  }
+ ],
+ "artists": [
+  {
+   "id": 2,
+   "name": "Fixture Artist"
+  }
+ ],
+ "age_rating": "16plus",
+ "is_hidden": false,
+ "chapters_count": 3,
+ "tags": null
+}

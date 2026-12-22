@@ -1,0 +1,40 @@
+{
+ "count": 3,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 5001,
+   "number": "1.00",
+   "title": "",
+   "published_at": "2026-12-01T01:00:00+03:00",
+   "total_views": 1,
+   "is_read": false,
+   "progress_percentage": null,
+   "page_number": null,
+   "comments_locked": false
+  },
+  {
+   "id": 5002,
+   "number": "2.00",
+   "title": "Özel",
+   "published_at": "2026-12-02T01:00:00+03:00",
+   "total_views": 1,
+   "is_read": false,
+   "progress_percentage": null,
+   "page_number": null,
+   "comments_locked": false
+  },
+  {
+   "id": 5003,
+   "number": "3.00",
+   "title": "",
+   "published_at": "2026-12-03T01:00:00+03:00",
+   "total_views": 1,
+   "is_read": false,
+   "progress_percentage": null,
+   "page_number": null,
+   "comments_locked": false
+  }
+ ]
+}

@@ -479,6 +479,48 @@
   "vortex-scans": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function publicChapters(series)", "chapter is not a public chapter of this series"]
+  },
+  "flame-comics": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "if (!entry || String(entry.series_id) !== number) continue;",
+    "String(chapter.series_id) !== chapterRef.series"
+   ]
+  },
+  "mangaverse": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function chaptersFrom(rows, seriesURL)", "does not belong to the selected title"]
+  },
+  "team-x": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function chapterRows(html, seriesURL, selector)",
+    "seriesPrefix"
+   ]
+  },
+  "juinjutsu": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "parsed.slug !== slug"]
+  },
+  "openmanga": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "String(chapter.manga_id) !== String(title.id)",
+    "does not belong to the requested title",
+    "function assertTitleAllowed(record)"
+   ]
+  },
+  "hayalistic": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+  },
+  "webton": {
+   "chapterScope": "api",
+   "requiredCodeFragments": ["does not belong to the selected title", "function isSafeSeries(series)", "textOf(entry.series.slug).toLowerCase() !== slug"]
+  },
+  "lelmanga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapterlist"]
   }
  }
 }

@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "www.mangaverse.site",
+    "media.mangaverse.site"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mangaverse.site"
+  },
+  "baseURL": "https://www.mangaverse.site",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangaverse/index.js",
+    "sha256": "4d16272e74a6ef290936923c609033f66cdb51d4754153a0d5559df57d889014"
+  },
+  "familyID": "mangaverse",
+  "icon": {
+    "path": "modules/mangaverse/icon.png",
+    "sha256": "552e13b41864510646c34f10e8b721bcb6384c95bc9e6d97f90ad12d2f8c725a"
+  },
+  "id": "mangaverse",
+  "language": "tr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Mangaverse",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangaverse",
+  "version": "0.1.0"
+}

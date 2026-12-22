@@ -1,0 +1,83 @@
+{
+ "id": 5001,
+ "number": "1.00",
+ "title": "",
+ "published_at": "2026-12-01T01:00:00+03:00",
+ "comments_locked": false,
+ "summary": "",
+ "series": {
+  "id": 901,
+  "title": "Fixture Alpha",
+  "original_title": "",
+  "slug": "fixture-alpha",
+  "description": "Fixture açıklaması.",
+  "cover": "/api/v1/media/assets/346a8528-b4d3-499d-8e70-2dffc7282089.webp",
+  "genres": [
+   {
+    "id": 0,
+    "name": "Romantizm",
+    "slug": "romantizm"
+   },
+   {
+    "id": 1,
+    "name": "Dram",
+    "slug": "dram"
+   }
+  ],
+  "format": "webtoon",
+  "demographic": "josei",
+  "status": "ongoing",
+  "status_label": "Devam ediyor",
+  "age_rating": "all",
+  "chapter_count": 3,
+  "is_sample": false,
+  "authors": [],
+  "artists": [],
+  "tags": []
+ },
+ "images": [
+  {
+   "id": 1000,
+   "image": "/api/v1/media/assets/1ed82e60-374c-453d-9206-bea2e9868b83.webp",
+   "video": null,
+   "kind": "image",
+   "position": 1,
+   "alt_text": "x",
+   "width": 690,
+   "height": 3000
+  },
+  {
+   "id": 999,
+   "image": null,
+   "video": "/api/v1/media/assets/ad42f434-10dc-4d9d-967e-01eb7338d521.mp4",
+   "kind": "video",
+   "position": 1,
+   "alt_text": "",
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": 1001,
+   "image": "/api/v1/media/assets/a2db08f1-6bff-4647-889b-f8c3d5aeef79.webp",
+   "video": null,
+   "kind": "image",
+   "position": 2,
+   "alt_text": "x",
+   "width": 690,
+   "height": 3000
+  },
+  {
+   "id": 1002,
+   "image": "/api/v1/media/assets/904f24db-34f0-43c8-9ae5-57a77687c4ec.webp",
+   "video": null,
+   "kind": "image",
+   "position": 3,
+   "alt_text": "x",
+   "width": 690,
+   "height": 3000
+  }
+ ],
+ "previous_chapter": null,
+ "next_chapter": 5002,
+ "source_links": []
+}
