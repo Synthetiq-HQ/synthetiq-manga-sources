@@ -1,0 +1,19 @@
+{
+ "chapterSlug": "fixture-alpha-chapitre-1",
+ "chapterTitle": "Chapitre 1",
+ "mangaTitle": "Fixture Alpha",
+ "mangaSlug": "fixture-alpha",
+ "cover": "/covers/fixture-alpha.jpg",
+ "totalPages": 4,
+ "prevSlug": null,
+ "nextSlug": "fixture-alpha-chapitre-2",
+ "images": [
+  "/proxy/scan?id=aHR0cHM6Ly9leGFtcGxlLm9yZy8wMS5qcGc",
+  "/proxy/scan?id=aHR0cHM6Ly9leGFtcGxlLm9yZy8wMi5wbmc&fallback=fixture&p=2&ch=01&total=5",
+  "https://cmdxd98sb0x3yprd.mangadex.network/data/4930b7c8aa498299dd13f0bd168d735d/1-73e5fc97ea8a8cbd.jpg",
+  "https://evil.example/x.jpg",
+  "https://mangadex.network.evil.example/data/aa/b.jpg",
+  "/proxy/scan?id=aHR0cHM6Ly9leGFtcGxlLm9yZy8wMS5qcGc",
+  "/proxy/scan?id=x&evil=<script>"
+ ]
+}

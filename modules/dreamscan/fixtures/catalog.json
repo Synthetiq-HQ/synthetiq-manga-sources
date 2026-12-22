@@ -1,0 +1,73 @@
+{
+ "page": 1,
+ "totalPages": 3,
+ "totalItems": 60,
+ "hasNext": true,
+ "hasPrev": false,
+ "items": [
+  {
+   "slug": "fixture-alpha",
+   "title": "Fixture Alpha",
+   "cover": "/covers/fixture-alpha.jpg",
+   "type": "Manga",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0"
+  },
+  {
+   "slug": "fixture-beta",
+   "title": "Fixture & Beta",
+   "cover": "/covers/fixture-beta.jpg",
+   "type": "Manga",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0"
+  },
+  {
+   "slug": "fixture-flagged",
+   "title": "Fixture Flagged",
+   "cover": "/covers/fixture-flagged.jpg",
+   "type": "Manga",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0",
+   "isNsfw": true
+  },
+  {
+   "slug": "fixture-album",
+   "title": "Fixture Album",
+   "cover": "/covers/fixture-album.jpg",
+   "type": "Comics",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0"
+  },
+  {
+   "slug": "fixture-sexy",
+   "title": "Sexy Fixture",
+   "cover": "/covers/fixture-sexy.jpg",
+   "type": "Manga",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0"
+  },
+  {
+   "slug": "fixture alpha",
+   "title": "Spaced Slug",
+   "cover": "/covers/fixture alpha.jpg",
+   "type": "Manga",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0"
+  },
+  {
+   "slug": "fixture-alpha",
+   "title": "Fixture Alpha",
+   "cover": "/covers/fixture-alpha.jpg",
+   "type": "Manga",
+   "isPartner": false,
+   "partnerName": null,
+   "rating": "7.0"
+  }
+ ]
+}

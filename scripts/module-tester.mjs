@@ -57,6 +57,7 @@ const MODULE_DEFAULT_QUERIES = {
   truyenqq: "fixture",
   toonary: "fixture",
   leercapitulo: "fixture",
+  dreamscan: "fixture",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
   pulpmags: "argosy",
@@ -909,6 +910,18 @@ if (slug === "novelfire") {
           if (/\/manga\/\?/i.test(u) && grid) return fixtureResponse(grid);
           if (/\/leer\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
+        }
+        if (slug === "dreamscan") {
+          // DreamScan: JSON catalog / search / series / reader endpoints.
+          if (/\/api\/search\?/i.test(u) && (await fixture("search.json"))) return fixtureResponse(await fixture("search.json"));
+          if (/\/api\/catalog\?/i.test(u) && (await fixture("catalog.json"))) return fixtureResponse(await fixture("catalog.json"));
+          if (/\/api\/read\//i.test(u) && (await fixture("read.json"))) {
+            // The reader response names the requested chapter, as the live API does.
+            const read = JSON.parse(await fixture("read.json"));
+            read.chapterSlug = decodeURIComponent(u.split("/api/read/")[1].split("?")[0]);
+            return fixtureResponse(JSON.stringify(read));
+          }
+          if (/\/api\/manga\//i.test(u) && (await fixture("series.json"))) return fixtureResponse(await fixture("series.json"));
         }
         if (slug === "aniverse") {
           // Aniverse: JSON search/listing endpoints, the /manga trending page,

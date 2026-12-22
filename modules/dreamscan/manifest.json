@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "dreamscan.cc",
+    "*.mangadex.network"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://dreamscan.cc"
+  },
+  "baseURL": "https://dreamscan.cc",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/dreamscan/index.js",
+    "sha256": "6c0fe46dcab6089225082d1f38d5c6f5771d4a9f4a5c052873a1327b33ed7be0"
+  },
+  "familyID": "dreamscan",
+  "icon": {
+    "path": "modules/dreamscan/icon.png",
+    "sha256": "3b0f16096234d2a035cc6e02c933fc3d427c0e5cbb976ff5c0e98e1745814560"
+  },
+  "id": "dreamscan",
+  "language": "multi",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "DreamScan",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/dreamscan",
+  "version": "0.1.0"
+}

@@ -1,0 +1,79 @@
+{
+ "slug": "fixture-alpha",
+ "title": "Fixture Alpha",
+ "cover": "/covers/fixture-alpha.jpg",
+ "synopsis": "Un manga de test.\n\nDeuxième ligne &amp; fin.",
+ "status": "En Cours",
+ "year": "2020",
+ "author": "Auteur Un",
+ "type": "Manga",
+ "format": "Manga",
+ "isComic": false,
+ "isFrancoBelge": false,
+ "isWebtoon": false,
+ "genres": [
+  "Action",
+  "Aventure"
+ ],
+ "isNsfw": false,
+ "chapters": [
+  {
+   "num": "Chapitre 3",
+   "slug": "fixture-alpha-chapitre-3",
+   "title": "Chapitre 3 : Titre 3",
+   "date": "18 juil. 2026",
+   "lang": "fr",
+   "langLabel": "FR"
+  },
+  {
+   "num": "Chapitre 2",
+   "slug": "fixture-alpha-chapitre-2",
+   "title": "Chapitre 2 : Titre 2",
+   "date": "18 juil. 2026",
+   "lang": "fr",
+   "langLabel": "FR"
+  },
+  {
+   "num": "Chapitre 1",
+   "slug": "fixture-alpha-chapitre-1",
+   "title": "Chapitre 1 : Titre 1",
+   "date": "18 juil. 2026",
+   "lang": "fr",
+   "langLabel": "FR"
+  },
+  {
+   "num": "Chapitre 2.5",
+   "slug": "rolia-1-2.5",
+   "title": "Chapitre 2.5 : Titre 2.5",
+   "date": "18 juil. 2026",
+   "lang": "en",
+   "langLabel": "EN"
+  },
+  {
+   "num": "Chapitre 1",
+   "slug": "rolia-1-1",
+   "title": "Chapitre 1 : Titre 1",
+   "date": "18 juil. 2026",
+   "lang": "en",
+   "langLabel": "EN"
+  },
+  {
+   "num": "Chapitre 4",
+   "slug": "fixture-alpha-chapitre-4",
+   "title": "Chapitre 4 : Titre 4",
+   "date": "18 juil. 2026",
+   "lang": "fr",
+   "langLabel": "FR",
+   "paid": true
+  },
+  {
+   "num": "Chapitre 5",
+   "slug": "fixture-alpha-chapitre-5",
+   "title": "Chapitre 5 : Titre 5",
+   "date": "18 juil. 2026",
+   "lang": "fr",
+   "langLabel": "FR",
+   "locked": true
+  }
+ ]
+}

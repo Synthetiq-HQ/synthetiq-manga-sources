@@ -38,6 +38,7 @@ const expectedHandlers = {
   "tortuga-ceviri": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "vortex-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   toonary: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  dreamscan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   aniverse: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangaverse: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   webton: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
