@@ -574,6 +574,14 @@
     "function parseChapters(entry, list)",
     "function chapterFromId(id)"
    ]
+  },
+  "komikcast": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapter-grid", "does not belong to the checked title"]
+  },
+  "leercapitulo": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function chaptersFrom(html, seriesURL)", "does not belong to the selected title"]
   }
  }
 }

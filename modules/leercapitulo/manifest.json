@@ -1,0 +1,55 @@
+{
+  "allowedHosts": [
+    "www.leercapitulo.co",
+    "leercapitulo.co",
+    "*.leercapitulo.co",
+    "t34798ndc.com",
+    "*.t34798ndc.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.leercapitulo.co"
+  },
+  "baseURL": "https://www.leercapitulo.co",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/leercapitulo/index.js",
+    "sha256": "1aef6dba77e832f37d52169a0b174b231a73260bded9f8c8067e00e725e92bcf"
+  },
+  "familyID": "leercapitulo",
+  "icon": {
+    "path": "modules/leercapitulo/icon.png",
+    "sha256": "448feeb456184c1f414a1e69d57996f604bf2474ab12bafc2a3872cd4112e6aa"
+  },
+  "id": "leercapitulo",
+  "language": "es",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "LeerCapitulo",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/leercapitulo",
+  "version": "0.1.0"
+}

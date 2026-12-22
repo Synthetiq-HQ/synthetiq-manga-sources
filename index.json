@@ -2326,6 +2326,44 @@
       "releaseTrack": "beta",
       "status": "active",
       "version": "0.1.0"
+    },
+    {
+      "id": "komikcast",
+      "familyID": "komikcast",
+      "name": "Komikcast",
+      "version": "0.1.0",
+      "language": "id",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/komikcast/manifest.json",
+        "sha256": "eb26aff0125c28d10c161b7a2d3465910f9e069a8d1b6fb2df0d62ee9d29b67c"
+      },
+      "icon": {
+        "path": "modules/komikcast/icon.png",
+        "sha256": "7eb5291fdb5772b6fc86e486ee75a8ddb425ce4fa78af461279289d9c6818693"
+      }
+    },
+    {
+      "id": "leercapitulo",
+      "familyID": "leercapitulo",
+      "name": "LeerCapitulo",
+      "version": "0.1.0",
+      "language": "es",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/leercapitulo/manifest.json",
+        "sha256": "ff370cc682657f2f0655dc61f2489e3ba79718bf5fcdbe6b83eb43ae4fe1f0e2"
+      },
+      "icon": {
+        "path": "modules/leercapitulo/icon.png",
+        "sha256": "448feeb456184c1f414a1e69d57996f604bf2474ab12bafc2a3872cd4112e6aa"
+      }
     }
   ],
   "repository": {

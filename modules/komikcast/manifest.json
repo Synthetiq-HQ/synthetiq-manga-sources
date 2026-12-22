@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "komikcast.ac",
+    "v2.komikcast.ac",
+    "komikcast-media.sgp1.vultrobjects.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://komikcast.ac"
+  },
+  "baseURL": "https://v2.komikcast.ac",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/komikcast/index.js",
+    "sha256": "0d8816a0323e512aac7acd24e9470370a3efdf769d1672d11a29b03023548889"
+  },
+  "familyID": "komikcast",
+  "icon": {
+    "path": "modules/komikcast/icon.png",
+    "sha256": "7eb5291fdb5772b6fc86e486ee75a8ddb425ce4fa78af461279289d9c6818693"
+  },
+  "id": "komikcast",
+  "language": "id",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Komikcast",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/komikcast",
+  "version": "0.1.0"
+}

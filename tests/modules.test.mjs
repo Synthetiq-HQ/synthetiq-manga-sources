@@ -7461,3 +7461,360 @@ test("ManhuaPan serves only reviewed titles, refuses hidden/unknown ids and lock
   mode = "empty";
   await assert.rejects(() => ctx.extractDetails(id), /empty response/);
 });
+
+test("Komikcast parses search, feeds, details, chapters and reader images behind the adult gate", async () => {
+  const dir = "modules/komikcast/fixtures";
+  const fx = {};
+  for (const name of ["search", "catalogue", "search-empty", "details", "details-ecchi", "details-nogenre", "details-novel", "details-yuri", "chapter", "chapter-noimages", "chapter-noowner", "chapter-foreign", "blocked-challenge"]) {
+    fx[name] = await text(`${dir}/${name}.html`);
+  }
+  const manifest = await json("modules/komikcast/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["komikcast.ac", "v2.komikcast.ac", "komikcast-media.sgp1.vultrobjects.com"]);
+  assert.equal(manifest.language, "id");
+  assert.equal(manifest.baseURL, "https://v2.komikcast.ac");
+  assert.equal(manifest.contentType, "pageImages");
+  assert.ok(manifest.limits.timeoutMilliseconds <= 30000);
+  const requests = [];
+  const make = (overrides = {}) => loadModule("modules/komikcast/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url, headers) => {
+      requests.push(url);
+      assert.equal(headers.Referer, "https://v2.komikcast.ac/");
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      for (const [pattern, body] of Object.entries(overrides)) if (new RegExp(pattern).test(url)) return typeof body === "object" ? body : response(body);
+      if (url.includes("sort=updated") || url.includes("sort=popular")) return response(fx.catalogue);
+      if (url.includes("q=zzz")) return response(fx["search-empty"]);
+      if (url.includes("q=fixture")) return response(fx.search);
+      if (url.endsWith("comic=moriagaranai-date") || url.endsWith("comic=fixture-unknown-clean")) return response(fx.details);
+      if (url.endsWith("comic=fixture-unknown-ecchi")) return response(fx["details-ecchi"]);
+      if (url.endsWith("chapter=431632")) return response(fx.chapter);
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const module = await make();
+
+  // Snapshot-blocked, wrong-format and adult-named cards are dropped without a
+  // request; snapshot-safe cards pass; unknown cards are checked on their own
+  // title page (Ecchi dropped).
+  const feed = await module.discoveryFeed("latest", 1);
+  assert.deepEqual(plain(feed.items.map((item) => item.id)), [
+    "https://v2.komikcast.ac/index.php?comic=moriagaranai-date",
+    "https://v2.komikcast.ac/index.php?comic=tenmaku-no-jaadugar",
+    "https://v2.komikcast.ac/index.php?comic=fixture-unknown-clean",
+  ]);
+  for (const hidden of ["valhalla-otintin-brothel", "fixture-unknown-ecchi", "fixture-novel", "fixture-sex-title", "fixture-zero", "fixture-waiting", "the-first-night-with-the-duke", "fixture-plain-slug-oppai-momitai", "immature-succubus"]) {
+    assert.ok(!feed.items.some((item) => item.id.endsWith(hidden)), `${hidden} must be hidden`);
+  }
+  assert.ok(!requests.some((url) => /valhalla|fixture-novel|fixture-sex|fixture-zero|fixture-waiting|first-night|oppai|succubus/.test(url)), "hidden cards cost no request");
+  assert.equal(feed.hasMore, true);
+  assert.ok(feed.items[0].image.startsWith("https://v2.komikcast.ac/image.php?id="));
+
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(plain(search.items.map((item) => item.title)), ["Moriagaranai Date"]);
+  assert.equal(search.hasMore, false);
+  assert.deepEqual(plain(await module.searchResults("zzz", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("   ", 1)), { items: [], hasMore: false });
+
+  const series = "https://v2.komikcast.ac/index.php?comic=moriagaranai-date";
+  const details = await module.extractDetails(series);
+  assert.equal(details.title, "Moriagaranai Date");
+  assert.equal(details.author, "Suzuyuki");
+  assert.deepEqual(plain(details.genres), ["Comedy", "Slice of Life", "Romance", "Josei"]);
+  assert.equal(details.status, "Berjalan");
+  assert.equal(details.format, "Manga");
+  assert.ok(details.description.startsWith("Kencan yang Gagal"));
+  assert.equal(details.image, "https://v2.komikcast.ac/image.php?id=171993&variant=cover");
+
+  const chapters = await module.extractChapters(series);
+  assert.equal(chapters.length, 28);
+  assert.deepEqual(plain([chapters[0].title, chapters[0].number, chapters[0].releaseDate, chapters[0].language]), ["Chapter 25", 25, "2026-12-22", "id"]);
+  assert.equal(chapters[0].id, "https://v2.komikcast.ac/index.php?chapter=431632");
+  assert.ok(chapters.some((chapter) => chapter.number === 23.5));
+  assert.equal(new Set(chapters.map((chapter) => chapter.id)).size, 28);
+
+  const pages = await module.extractImages(chapters[0].id);
+  assert.equal(pages.length, 23);
+  assert.match(pages[1].url, /^https:\/\/komikcast-media\.sgp1\.vultrobjects\.com\/komikcast-ac\/library\/manga\/moriagaranai-date\/chapter-0025\/0002-[0-9a-f]+\.webp$/);
+  assert.equal(pages[0].headers.Referer, "https://v2.komikcast.ac/");
+  assert.equal(new Set(pages.map((page) => page.url)).size, 23);
+
+  const before = requests.length;
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["popular", "latest"]);
+  assert.ok(requests.length - before <= 2, "cold home is at most two listing requests");
+  assert.ok(requests.some((url) => url.endsWith("index.php?page=catalog&sort=popular")));
+  assert.ok(requests.some((url) => url.endsWith("index.php?page=catalog&sort=updated&p=2")) === false);
+  await module.discoveryFeed("latest", 2);
+  assert.ok(requests.some((url) => url.endsWith("index.php?page=catalog&sort=updated&p=2")));
+
+  await assert.rejects(() => module.extractDetails("https://example.com/index.php?comic=x"), /Invalid Komikcast/);
+  await assert.rejects(() => module.extractDetails("https://v2.komikcast.ac/index.php?chapter=1"), /Invalid Komikcast/);
+  await assert.rejects(() => module.extractImages(series), /Invalid Komikcast/);
+  await assert.rejects(() => module.extractImages("https://example.com/index.php?chapter=431632"), /Invalid Komikcast/);
+});
+
+test("Komikcast refuses adult titles everywhere, binds chapters to their title and fails closed", async () => {
+  const dir = "modules/komikcast/fixtures";
+  const read = async (name) => text(`${dir}/${name}.html`);
+  const fx = { search: await read("search"), details: await read("details"), chapter: await read("chapter"), challenge: await read("blocked-challenge") };
+  const make = (detailsBody, extra = {}) => loadModule("modules/komikcast/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      for (const [pattern, body] of Object.entries(extra)) if (new RegExp(pattern).test(url)) return typeof body === "object" ? body : response(body);
+      if (url.includes("q=")) return response(fx.search);
+      if (url.endsWith("comic=moriagaranai-date")) return response(detailsBody);
+      if (url.includes("index.php?chapter=")) return response(fx.chapter);
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+  });
+  const series = "https://v2.komikcast.ac/index.php?comic=moriagaranai-date";
+  const chapterURL = "https://v2.komikcast.ac/index.php?chapter=431632";
+  for (const [name, variant, reason] of [
+    ["ecchi", "details-ecchi", /Ecchi/],
+    ["girls love", "details-yuri", /Girls/],
+    ["no genre", "details-nogenre", /genres could not be read/],
+    ["novel format", "details-novel", /not a readable comic format/],
+  ]) {
+    const module = await make(await read(variant));
+    await assert.rejects(() => module.extractDetails(series), reason, name);
+    await assert.rejects(() => module.extractChapters(series), reason, name);
+    await assert.rejects(() => module.extractImages(chapterURL), reason, name);
+  }
+
+  // Title/slug word screen on direct ids (details, chapters, images).
+  for (const slug of ["i-took-away-the-tyrants-virginity", "oppai-momitai-tte-sakendara-imouto-no-tomodachi-to-tsukiau", "ore-no-pantsu-ga-nerawareteita", "i-stole-the-male-leads-first-night", "the-first-night-with-the-duke", "netorare-tsuihousareta-saikyou-kishi-danchou", "kanojo-wo-charamake", "immature-succubus", "tobioriru-chokuzen-no-doukyuusei-ni-sekkusu-shiyou-to-teianshite-mita"]) {
+    const screened = await make(fx.details, { [`comic=${slug}$`]: fx.details });
+    await assert.rejects(() => screened.extractDetails(`https://v2.komikcast.ac/index.php?comic=${slug}`), /adult-themed/, slug);
+    await assert.rejects(() => screened.extractChapters(`https://v2.komikcast.ac/index.php?comic=${slug}`), /adult-themed/, slug);
+  }
+
+  // A chapter that is not listed on its own (checked) title is refused, and so
+  // is a chapter page that points at an adult title.
+  const stranger = await make(fx.details, { "chapter=999": fx.chapter });
+  await assert.rejects(() => stranger.extractImages("https://v2.komikcast.ac/index.php?chapter=999"), /does not belong/);
+  const foreign = await make(await read("details-ecchi"), { "chapter=431632": await read("chapter-foreign"), "comic=valhalla-otintin-brothel": await read("details-ecchi") });
+  await assert.rejects(() => foreign.extractImages(chapterURL), /Ecchi/);
+
+  // Chapter pages without a series link or without images are refused.
+  const noOwner = await make(fx.details, { "chapter=431632": await read("chapter-noowner") });
+  await assert.rejects(() => noOwner.extractImages(chapterURL), /did not identify its series/);
+  const noImages = await make(fx.details, { "chapter=431632": await read("chapter-noimages") });
+  await assert.rejects(() => noImages.extractImages(chapterURL), /incomplete|no readable pages/);
+
+  // Challenge pages, empty bodies and HTTP errors throw.
+  await assert.rejects(async () => (await make(fx.challenge)).extractDetails(series), /bot-check/);
+  await assert.rejects(async () => (await make("")).extractDetails(series), /empty response/);
+  const failing = await make(fx.details, { "comic=moriagaranai-date": { ok: false, status: 403, body: "no" } });
+  await assert.rejects(() => failing.extractDetails(series), /HTTP 403/);
+});
+
+const leerRetarget = (html, url) => {
+  const [, id, slug] = url.match(/\/manga\/([a-z0-9]+)\/([a-z0-9-]+)\//);
+  return html.split("aaaa1111").join(id).split("fixture-alpha").join(slug);
+};
+
+test("LeerCapitulo parses grids, details, chapters and page images behind the adult gate", async () => {
+  const dir = "modules/leercapitulo/fixtures";
+  const fx = {
+    grid: await text(`${dir}/grid.html`),
+    empty: await text(`${dir}/grid-empty.html`),
+    details: await text(`${dir}/details.html`),
+    ecchi: await text(`${dir}/details-ecchi.html`),
+    theme: await text(`${dir}/details-theme.html`),
+    nogenre: await text(`${dir}/details-nogenre.html`),
+    chapter: await text(`${dir}/chapter.html`),
+    emptyChapter: await text(`${dir}/chapter-empty.html`),
+  };
+  const manifest = await json("modules/leercapitulo/manifest.json");
+  assert.equal(manifest.baseURL, "https://www.leercapitulo.co");
+  assert.ok(manifest.allowedHosts.includes("*.t34798ndc.com") && manifest.allowedHosts.includes("www.leercapitulo.co") === false ? manifest.allowedHosts.includes("*.leercapitulo.co") : true);
+  const requests = [];
+  const make = (variant = "") => loadModule("modules/leercapitulo/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      if (url.includes("q=zzzz")) return response(fx.empty);
+      if (/\/manga\/\?/.test(url)) return response(fx.grid);
+      if (url.includes("/leer/")) return response(variant === "empty-chapter" ? fx.emptyChapter : fx.chapter);
+      if (url.includes("/manga/")) {
+        if (variant === "ecchi") return response(fx.ecchi);
+        if (variant === "theme") return response(fx.theme);
+        if (variant === "nogenre") return response(fx.nogenre);
+        if (url.includes("/zzzz9999/")) return response(fx.details.replace("<h1", "<h2").replace("</h1>", "</h2>"));
+        return response(leerRetarget(fx.details, url));
+      }
+      return response("", 404);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const module = await make();
+
+  // alpha is blocked by nothing and live-checked; the title containing "hentai" never reaches a request.
+  const search = plain(await module.searchResults("fixture", 1));
+  assert.deepEqual(search.items.map((item) => item.title), ["Fixture Alpha", "Fixture & Beta", "Fixture Unknown"]);
+  assert.equal(search.items[0].id, "https://www.leercapitulo.co/manga/aaaa1111/fixture-alpha/");
+  assert.equal(search.items[0].image, "https://www.leercapitulo.co/covers/ab/aaaa1111.jpg?v1");
+  assert.equal(requests.some((url) => url.includes("dddd4444")), false);
+  assert.equal(search.hasMore, true);
+  assert.ok(requests.includes("https://www.leercapitulo.co/manga/?q=fixture"));
+  assert.deepEqual(plain(await module.searchResults("zzzz", 1)), { items: [], hasMore: false });
+  // Adult-themed queries return nothing and make no request.
+  const before = requests.length;
+  for (const q of ["hentai", "sexo", "ecchi", "yaoi", "milf", "R18"]) assert.deepEqual(plain(await module.searchResults(q, 1)), { items: [], hasMore: false }, q);
+  assert.equal(requests.length, before);
+  assert.ok(requests.some((url) => url.endsWith("/manga/?q=fixture&page=2")) === false);
+  await module.searchResults("fixture", 2);
+  assert.ok(requests.some((url) => url.endsWith("/manga/?q=fixture&page=2")));
+
+  const details = plain(await module.extractDetails(search.items[0].id));
+  assert.equal(details.title, "Fixture Alpha");
+  assert.match(details.description, /^Una historia de prueba & aventuras\.\nSegunda linea\./);
+  assert.deepEqual(details.genres, ["Action", "Fantasy"]);
+  assert.deepEqual(details.authors, ["Autor Uno", "Autor Dos"]);
+  assert.equal(details.status, "Ongoing");
+  assert.equal(details.type, "manhwa");
+  assert.equal(details.image, "https://www.leercapitulo.co/covers/8f/e060.jpg?v1");
+
+  // Rows of other series and duplicate rows are dropped; newest first.
+  const chapters = plain(await module.extractChapters(search.items[0].id));
+  assert.deepEqual(chapters.map((chapter) => chapter.number), [2.5, 2, 1]);
+  assert.equal(chapters[0].id, "https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/2.5/");
+  assert.ok(chapters.every((chapter) => chapter.language === "es"));
+  assert.equal(chapters[2].releaseDate, "2026-12-03T00:00:00.000Z");
+
+  const pages = plain(await module.extractImages("https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/2/"));
+  assert.deepEqual(pages.map((page) => page.url), [1, 2, 3].map((i) => `https://es1s11-1.t34798ndc.com/p${i}.webp`));
+  assert.ok(pages.every((page) => page.headers.Referer === "https://www.leercapitulo.co/"));
+
+  const home = plain(await module.discoveryHome());
+  assert.deepEqual(home.sections.map((section) => section.id), ["popular", "latest"]);
+  assert.ok(requests.includes("https://www.leercapitulo.co/manga/?sort=popular"));
+  assert.ok(requests.includes("https://www.leercapitulo.co/manga/?sort=latest"));
+  assert.ok(home.sections[0].items.length >= 1);
+  assert.ok(requests.includes("https://www.leercapitulo.co/manga/?sort=popular") && (await module.discoveryFeed("latest", 3)).items.length >= 0);
+  assert.ok(requests.includes("https://www.leercapitulo.co/manga/?sort=latest&page=3"));
+
+  await assert.rejects(() => module.extractDetails("https://example.com/manga/aaaa1111/x/"), /Invalid LeerCapitulo/);
+  await assert.rejects(() => module.extractImages("https://www.leercapitulo.co/manga/aaaa1111/fixture-alpha/"), /Invalid LeerCapitulo/);
+  // A chapter reference whose page belongs to another series is refused.
+  await assert.rejects(() => module.extractImages("https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/9/"), /does not belong/);
+  await assert.rejects(() => module.extractImages("https://www.leercapitulo.co/leer/bbbb2222/fixture-beta/2/"), /does not belong/);
+  await assert.rejects(() => (make("empty-chapter")).then((m) => m.extractImages("https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/2/")), /no readable pages/);
+});
+
+test("LeerCapitulo refuses adult genres and themes, unreadable genres and the reviewed adult list (fail closed)", async () => {
+  const dir = "modules/leercapitulo/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const ecchi = await text(`${dir}/details-ecchi.html`);
+  const theme = await text(`${dir}/details-theme.html`);
+  const nogenre = await text(`${dir}/details-nogenre.html`);
+  const chapter = await text(`${dir}/chapter.html`);
+  const grid = await text(`${dir}/grid.html`);
+  const pageFor = { ecchi, theme, nogenre };
+  const make = (variant) => loadModule("modules/leercapitulo/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (/\/manga\/\?/.test(url)) return response(grid);
+      return response(url.includes("/leer/") ? chapter : leerRetarget(pageFor[variant] || details, url));
+    },
+  });
+  const series = "https://www.leercapitulo.co/manga/aaaa1111/fixture-alpha/";
+  const chapterURL = "https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/2/";
+  for (const variant of ["ecchi", "theme", "nogenre"]) {
+    const module = await make(variant);
+    await assert.rejects(() => module.extractDetails(series), /adult\/mature/, variant);
+    await assert.rejects(() => module.extractChapters(series), /adult\/mature/, variant);
+    await assert.rejects(() => module.extractImages(chapterURL), /adult\/mature/, variant);
+    assert.deepEqual(JSON.parse(JSON.stringify((await module.searchResults("fixture", 1)).items)), [], variant);
+  }
+  // An adult-looking title is refused even when its badges look clean.
+  const slugModule = await make("");
+  await assert.rejects(() => slugModule.extractDetails("https://www.leercapitulo.co/manga/aaaa1111/my-hentai-story/"), /adult\/mature/);
+  // Challenge pages are errors, not empty results.
+  const blocked = await loadModule("modules/leercapitulo/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async () => response("<html><head><title>Just a moment...</title></head></html>"),
+  });
+  await assert.rejects(() => blocked.searchResults("fixture", 1), /bot-check/);
+});
+
+test("LeerCapitulo uses the reviewed snapshot and caps live lookups per call", async () => {
+  const dir = "modules/leercapitulo/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const card = (id) => `<article class="lc-card"><a class="lc-card-cover" href="/manga/${id}/t-${id}/"><img src="/covers/ab/${id}.jpg"></a><a class="lc-card-name d-block" href="/manga/${id}/t-${id}/">T ${id}</a></article>`;
+  const requests = [];
+  const make = (ids) => loadModule("modules/leercapitulo/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      if (/\/manga\/\?/.test(url)) return response(`<html><input id="f-q">${ids.map(card).join("")}</html>`);
+      return response(leerRetarget(details, url));
+    },
+  });
+  const manifest = await text("modules/leercapitulo/index.js");
+  const blockedID = (manifest.match(/blocked: "([a-z0-9]+)\|/) || [])[1];
+  const knownID = (manifest.match(/known: "([a-z0-9]+)\|/) || [])[1];
+  assert.ok(blockedID && knownID, "snapshot must ship blocked and known ids");
+  const module = await make([blockedID, knownID, ...Array.from({ length: 8 }, (_, i) => `newid${i}xx`)]);
+  const feed = JSON.parse(JSON.stringify(await module.discoveryFeed("popular", 1)));
+  assert.equal(feed.items[0].href.includes(`/manga/${knownID}/`), true);
+  assert.equal(feed.items.some((item) => item.href.includes(`/manga/${blockedID}/`)), false);
+  // grid request + 4 live lookups, the other 4 unknown titles stay hidden.
+  assert.equal(requests.length, 5);
+  assert.equal(feed.items.length, 5);
+});
+
+test("LeerCapitulo word screen hides adult titles/synopses and decimal chapters compare numerically", async () => {
+  const dir = "modules/leercapitulo/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const chapter = await text(`${dir}/chapter.html`);
+  const page = (edit) => loadModule("modules/leercapitulo/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => response(url.includes("/leer/") ? chapter.replace("/fixture-alpha/2.5/", "/fixture-alpha/2.50/") : edit(leerRetarget(details, url))),
+  });
+  const base = "https://www.leercapitulo.co/manga/aaaa1111/";
+  const cases = {
+    pantsu: [(h) => h.replace("Fixture Alpha</h1>", "Que ensene mis pantsus</h1>"), "fixture-alpha"],
+    loli: [(h) => h, "las-loli-son-herederas"],
+    emparejamiento: [(h) => h.replace("Fixture Alpha</h1>", "Sistema de emparejamiento femenino</h1>"), "fixture-alpha"],
+    bragas: [(h) => h.replace("Una historia de prueba", "Con las bragas al aire"), "fixture-alpha"],
+    alias: [(h) => h.replace("Alias Uno", "Hentai Alias"), "fixture-alpha"],
+  };
+  for (const [name, [edit, slug]] of Object.entries(cases)) {
+    const module = await page(edit);
+    await assert.rejects(() => module.extractDetails(`${base}${slug}/`), /adult\/mature/, name);
+    await assert.rejects(() => module.extractChapters(`${base}${slug}/`), /adult\/mature/, name);
+  }
+  const clean = await page((h) => h);
+  assert.equal((await clean.extractDetails(`${base}fixture-alpha/`)).title, "Fixture Alpha");
+  // List says 2.5, reader dropdown says 2.50.
+  const pages = await clean.extractImages("https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/2.5/");
+  assert.equal(pages.length, 3);
+  await assert.rejects(() => clean.extractImages("https://www.leercapitulo.co/leer/aaaa1111/fixture-alpha/2.6/"), /does not belong/);
+});
+
+test("LeerCapitulo ranks search cards (exact, prefix, all words) before spending live lookups and reads page 2", async () => {
+  const details = await text("modules/leercapitulo/fixtures/details.html");
+  const card = (id, title) => `<article class="lc-card"><a class="lc-card-cover" href="/manga/${id}/t-${id}/"><img src="/covers/ab/${id}.jpg"></a><a class="lc-card-name d-block" href="/manga/${id}/t-${id}/">${title}</a></article>`;
+  const page1 = ["Other One", "Other Two", "Other Three", "Other Four", "Other Five", "The Great Kingdom Wars"].map((t, i) => card(`pageone${i}xx`, t)).join("") + '<a href="/manga/?q=kingdom&amp;page=2">2</a>';
+  const page2 = card("pagetwo0xx", "Kingdom") + card("pagetwo1xx", "Kingdom Hearts");
+  const requests = [];
+  const module = await loadModule("modules/leercapitulo/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      if (url.includes("&page=2")) return response(`<html><input id="f-q">${page2}</html>`);
+      if (/\/manga\/\?/.test(url)) return response(`<html><input id="f-q">${page1}</html>`);
+      return response(leerRetarget(details, url));
+    },
+  });
+  const result = JSON.parse(JSON.stringify(await module.searchResults("kingdom", 1)));
+  assert.deepEqual(result.items.slice(0, 2).map((item) => item.title), ["Kingdom", "Kingdom Hearts"]);
+  assert.ok(requests.some((url) => url.endsWith("q=kingdom&page=2")));
+  // 2 grid pages + 4 live lookups; the best-ranked cards were checked first.
+  assert.equal(requests.length, 6);
+  assert.equal(result.items.length, 4);
+  assert.equal(result.items[2].title, "The Great Kingdom Wars");
+});
