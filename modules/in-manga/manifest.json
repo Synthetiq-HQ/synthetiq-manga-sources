@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "in-manga.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://in-manga.com"
+  },
+  "baseURL": "https://in-manga.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/in-manga/index.js",
+    "sha256": "93b6340cad3a7017b180b02d488b56e15c56489ba5addf9d2357d99a56139439"
+  },
+  "familyID": "in-manga",
+  "icon": {
+    "path": "modules/in-manga/icon.png",
+    "sha256": "bcb1e9feef80fe0838e8e30a9681c5c32b37f6229334b7cfaf8a8442c7be6861"
+  },
+  "id": "in-manga",
+  "language": "th",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "In-Manga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/in-manga",
+  "version": "0.1.0"
+}

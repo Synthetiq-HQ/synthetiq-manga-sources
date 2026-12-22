@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "trmanga.com",
+    "cdn.trmanga.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://trmanga.com"
+  },
+  "baseURL": "https://trmanga.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/trmanga/index.js",
+    "sha256": "251f9a398b9c6e913db38021b3f4cd8095d60733a09e2c5c113124a2d0a0bc21"
+  },
+  "familyID": "trmanga",
+  "icon": {
+    "path": "modules/trmanga/icon.png",
+    "sha256": "878293056e5094a25690d2f346eec8e6407d7b363e1ada07764e35c7fc62fd11"
+  },
+  "id": "trmanga",
+  "language": "tr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "TRManga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/trmanga",
+  "version": "0.1.0"
+}

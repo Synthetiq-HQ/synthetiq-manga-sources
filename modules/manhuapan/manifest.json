@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "www.manhuapan.com",
+    "img.fzacg.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.manhuapan.com"
+  },
+  "baseURL": "https://www.manhuapan.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/manhuapan/index.js",
+    "sha256": "ea60bad1406b8cc4202d263dc09ba6b8729e8a42ffb77839d2cb53498ff56a16"
+  },
+  "familyID": "manhuapan",
+  "icon": {
+    "path": "modules/manhuapan/icon.png",
+    "sha256": "b67f99a019def1bca23da52878b1cab2a23ceef0a3295caf3ab914002d55dbaf"
+  },
+  "id": "manhuapan",
+  "language": "zh",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "漫画盘 (ManhuaPan)",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/manhuapan",
+  "version": "0.1.0"
+}

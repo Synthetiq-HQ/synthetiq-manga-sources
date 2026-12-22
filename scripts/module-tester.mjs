@@ -23,6 +23,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -53,6 +54,8 @@ const MODULE_DEFAULT_QUERIES = {
   openmanga: "one piece",
   webton: "fixture",
   lelmanga: "fixture",
+  truyenqq: "fixture",
+  toonary: "fixture",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
   pulpmags: "argosy",
@@ -62,6 +65,8 @@ const MODULE_DEFAULT_QUERIES = {
   freeclassicaudiobooks: "huckleberry",
   classicshorts: "poe",
   "manga-scantrad": "fixture",
+  trmanga: "love",
+  "in-manga": "crimson",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -612,6 +617,19 @@ if (slug === "novelfire") {
           if (/\/list\?title_no=/i.test(u) && details) return fixtureResponse(forTitle(details), 200, u);
           if (search) return fixtureResponse(search, 200, u);
         }
+        if (slug === "mangarw") {
+          // Series pages carry the series id in their breadcrumb; the reader
+          // page links back to the series it belongs to (the one just opened).
+          const seriesMatch = u.match(/\/manga\/[^/]+\/(\d+)(?:\?|$)/);
+          if (seriesMatch && details) {
+            globalThis.__mangarwSeries = seriesMatch[1];
+            return fixtureResponse(details.replaceAll("/100\"", `/${seriesMatch[1]}\"`));
+          }
+          if (/\/read\?id=/i.test(u) && chapter) {
+            return fixtureResponse(chapter.replaceAll("/100\"", `/${globalThis.__mangarwSeries || "100"}\"`));
+          }
+          if (home) return fixtureResponse(home);
+        }
         if (slug === "fanfox" || slug === "mangahere") {
           // Search and directory share one grid fixture; the mobile roll
           // reader serves page images, the series page serves details and
@@ -861,6 +879,29 @@ if (slug === "novelfire") {
           if (/\/api\/v1\/series\/[^/?]+\/$/i.test(u) && details) return fixtureResponse(asSlug(details, wanted), 200, u);
           if (/\/api\/v1\/series\/\?/i.test(u) && search) return fixtureResponse(search, 200, u);
         }
+        if (slug === "toonary") {
+          // Toonary: Next.js flight payloads. /latest and /popular listings
+          // (rating + genres on every card), /content/<slug> title pages and
+          // /content/<slug>/episode/<no> reader pages.
+          const latest = await fixture("latest.html");
+          const popular = await fixture("popular.html");
+          const empty = await fixture("search-empty.html");
+          if (/\/latest\?q=zzzz/i.test(u) && empty) return fixtureResponse(empty);
+          if (/\/latest(?:\?|$)/i.test(u) && latest) return fixtureResponse(latest);
+          if (/\/popular(?:\?|$)/i.test(u) && popular) return fixtureResponse(popular);
+          // Fixtures describe fixture-alpha; every listed fixture title is
+          // served as itself (own slug, title id and episode image paths).
+          const own = (html) => {
+            const wanted = (u.match(/\/content\/([^/?#]+)/i) || [])[1];
+            const number = (u.match(/\/episode\/([0-9.]+)/i) || [])[1];
+            const episodeID = number ? `ep${number.replace(".", "")}` : "ep1";
+            return wanted
+              ? html.split("fixture-alpha").join(wanted).split("cidfixturealpha").join(`cid${wanted.replace(/-/g, "")}`).split("/episodes/ep1/").join(`/episodes/${episodeID}/`)
+              : html;
+          };
+          if (/\/episode\//i.test(u) && chapter) return fixtureResponse(own(chapter));
+          if (details) return fixtureResponse(own(details));
+        }
         if (slug === "aniverse") {
           // Aniverse: JSON search/listing endpoints, the /manga trending page,
           // reader pages (flight payload) and title pages.
@@ -1059,6 +1100,95 @@ if (slug === "novelfire") {
           if (/\/series\/fixture-beta\//i.test(u) && beta) return fixtureResponse(beta);
           if (details) return fixtureResponse(details);
         }
+        if (slug === "trmanga") {
+          // TRManga: /webtoon-listesi (search + feeds), /webtoon/<slug> (title page with the
+          // full chapter list) and /webtoon/<slug>/<n> (page images). Fixtures use one
+          // title, re-slugged to whatever the module asks for so ownership checks hold.
+          const m = u.match(/\/webtoon\/([^/?#]+)(?:\/([0-9.-]+))?$/);
+          if (/\/webtoon-listesi\?/i.test(u) && search) {
+            return fixtureResponse(/q=zzz/i.test(u) ? await fixture("search-empty.html") : search, 200, u);
+          }
+          if (m && m[2] && chapter) return fixtureResponse(chapter.replace(/endless-yearning\/1\b/g, `${m[1]}/${m[2]}`), 200, u);
+          if (m && details) return fixtureResponse(details.replace(/endless-yearning/g, m[1]), 200, u);
+        }
+        if (slug === "mangaswan") {
+          // MangaSwan: home, ?s= search, title pages, admin-ajax load-more
+          // (series_grid / chapters) and chapter pages. Unknown titles are
+          // checked through their title page, so every title has one.
+          const home = await fixture("home.html");
+          const adult = await fixture("details-adult.html");
+          if (/admin-ajax\.php$/i.test(u)) {
+            return fixtureResponse(/type=series_grid/.test(String(options?.body ?? body ?? "")) ? await fixture("ajax-grid.json") : await fixture("ajax-chapters.json"));
+          }
+          if (/\/en\/\?s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/en\/$/i.test(u) && home) return fixtureResponse(home);
+          if (/\/fixture-alpha\/fixture-alpha-chapter-[\d-]+\.html$/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/manga\/fixture-adult\.html$/i.test(u) && adult) return fixtureResponse(adult);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "mangaclub") {
+          // MangaClub: home, ?s= search, title pages, admin-ajax load-more
+          // (series_grid / chapters) and chapter pages. Unknown titles are
+          // checked through their title page, so every title has one.
+          const home = await fixture("home.html");
+          const adult = await fixture("details-adult.html");
+          if (/admin-ajax\.php$/i.test(u)) {
+            return fixtureResponse(/type=series_grid/.test(String(options?.body ?? body ?? "")) ? await fixture("ajax-grid.json") : await fixture("ajax-chapters.json"));
+          }
+          if (/\/de\/\?s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/de\/$/i.test(u) && home) return fixtureResponse(home);
+          if (/\/fixture-alpha\/fixture-alpha-kapitel-[\d-]+\.html$/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/\/manga\/fixture-adult\.html$/i.test(u) && adult) return fixtureResponse(adult);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "manhuapan") {
+          // ManhuaPan: SvelteKit "<page>/__data.json" twins. Root = home data,
+          // /<slug>/__data.json = title + chapter list, /<slug>/<chapter>/__data.json = page paths.
+          // The fixtures describe "naruto"; rewrite them for whichever reviewed title is asked.
+          const decode = (nodes) => {
+            const resolve = (i) => {
+              const v = nodes[i];
+              if (Array.isArray(v)) return v.map((x) => (Number.isInteger(x) && x >= 0 ? resolve(x) : x));
+              if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number.isInteger(x) && x >= 0 ? resolve(x) : x]));
+              return v;
+            };
+            return resolve(0);
+          };
+          const encode = (root) => {
+            const nodes = [];
+            const add = (v) => {
+              if (v && typeof v === "object") {
+                const i = nodes.push(null) - 1;
+                nodes[i] = Array.isArray(v) ? v.map(add) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, add(x)]));
+                return i;
+              }
+              return nodes.push(v) - 1;
+            };
+            add(root);
+            return nodes;
+          };
+          const respond = (text, rewrite) => {
+            const json = JSON.parse(text);
+            const data = decode(json.nodes[1].data);
+            rewrite(data);
+            json.nodes[1].data = encode(data);
+            return fixtureResponse(JSON.stringify(json), 200, u);
+          };
+          const entries = [...readFileSync(path.join(root, "modules", slug, "index.js"), "utf8").matchAll(/\["([^"]+)",(\d+),"([^"]+)","[^"]*"(?:,[01])?\]/g)];
+          const entryFor = (s) => entries.find((m) => decodeURIComponent(s) === m[1]);
+          if (/^https:\/\/img\.fzacg\.com\//i.test(u)) return fixtureResponse("", 206, u);
+          if (/^https:\/\/www\.manhuapan\.com\/__data\.json$/i.test(u) && home) return fixtureResponse(home, 200, u);
+          let m = u.match(/^https:\/\/www\.manhuapan\.com\/([^/]+)\/([^/]+)\/__data\.json$/i);
+          if (m && chapter && entryFor(m[1])) return respond(chapter, (d) => { d.comicTitle = entryFor(m[1])[3]; });
+          m = u.match(/^https:\/\/www\.manhuapan\.com\/([^/]+)\/__data\.json$/i);
+          if (m && details && entryFor(m[1])) {
+            const e = entryFor(m[1]);
+            return respond(details, (d) => {
+              d.mhinfo.id = Number(e[2]); d.mhinfo.title = e[3]; d.mhinfo.url = e[1];
+              for (const c of d.mhlist) if (c.cid === 1) c.cid = Number(e[2]);
+            });
+          }
+        }
         if (slug === "mangadoom") {
           // MangaDoom: /advanced-search, /popular-manga, /latest-chapters,
           // /<slug>/<chapter>/1 (page images) and /<slug> (title page).
@@ -1074,6 +1204,31 @@ if (slug === "novelfire") {
           if (/\/[^/]+\/[^/]+\/1$/i.test(u) && chapter) return fixtureResponse(chapter);
           if (/\/fixture-adult$/i.test(u) && adult) return fixtureResponse(adult);
           if (/\/fixture-beta$/i.test(u) && beta) return fixtureResponse(beta);
+          if (details) return fixtureResponse(details);
+        }
+        if (slug === "in-manga") {
+          // In-Manga: /search-index.json (search), /latest/ (tiles), /<slug>/ (title page with
+          // genres + chapter list), /<slug>-<chapter>/ (page images). fixture-adult is the
+          // mature-tagged title page.
+          const adult = await fixture("details-adult.html");
+          const latest = await fixture("latest.html");
+          const index = await fixture("search-index.json");
+          if (/\/search-index\.json$/i.test(u) && index) return fixtureResponse(index, 200, u);
+          if (/\/latest\//i.test(u) && latest) return fixtureResponse(latest, 200, u);
+          if (/\/star-embracing-swordmaster\/$/i.test(u) && adult) return fixtureResponse(adult, 200, u);
+          if (/%E0%B8%95%E0%B8%AD%E0%B8%99/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "truyenqq") {
+          // TruyenQQ: POST quick search, /tim-kiem-nang-cao feeds (server-side
+          // genre exclusion + card tags), chapter pages and /truyen-tranh/<slug>-<id>
+          // title pages (unknown listed titles are checked on their own page).
+          const feed = await fixture("feed.html");
+          const adult = await fixture("details-adult.html");
+          if (/\/frontend\/search\/search$/i.test(u) && search) return fixtureResponse(search);
+          if (/\/tim-kiem-nang-cao/i.test(u) && feed) return fixtureResponse(feed);
+          if (/-chap-\d/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/fixture-(?:adult|tagged)-\d+$/i.test(u) && adult) return fixtureResponse(adult);
           if (details) return fixtureResponse(details);
         }
         if (slug === "ichi-the-witch") {

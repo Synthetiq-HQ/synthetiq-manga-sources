@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "mangarw.com",
+    "cdn.mangaraw123.com",
+    "storage.mangabuzz.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://mangarw.com"
+  },
+  "baseURL": "https://mangarw.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangarw/index.js",
+    "sha256": "53776c9d84a9e688c6c8af07be0080c696422d184cb2084b9f596149d7a88dee"
+  },
+  "familyID": "mangarw",
+  "icon": {
+    "path": "modules/mangarw/icon.png",
+    "sha256": "5855fef99e10e4fccd97640662e6c8046c91dee38710b9946eff683e37dc30f5"
+  },
+  "id": "mangarw",
+  "language": "ja",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Manga Raw (mangarw)",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangarw",
+  "version": "0.1.0"
+}

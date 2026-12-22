@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "toonary.com",
+    "www.toonary.com",
+    "storage.toonary.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://toonary.com"
+  },
+  "baseURL": "https://toonary.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/toonary/index.js",
+    "sha256": "2e7fe058f62700f9f40bed3ef8eae043ef70eb6dcba1c11ed0a2538cc0d7e975"
+  },
+  "familyID": "toonary",
+  "icon": {
+    "path": "modules/toonary/icon.png",
+    "sha256": "f39e3413ea9cfaa5bdd4dc046c6a5f8f107fdf7cfc27d61e1612822a7cec6c93"
+  },
+  "id": "toonary",
+  "language": "th",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Toonary",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/toonary",
+  "version": "0.1.0"
+}

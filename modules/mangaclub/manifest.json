@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "www.mangaclub.net",
+    "mangaclub.net",
+    "cdn.mangaclub.net",
+    "www.mangaswan.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mangaclub.net"
+  },
+  "baseURL": "https://www.mangaclub.net",
+  "capabilities": [
+    "popular",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangaclub/index.js",
+    "sha256": "a670b0d60f336d8d76f6b8ea52106ba1b21414c8ca280f10a3fbb6b3d326b30d"
+  },
+  "familyID": "mangaclub",
+  "icon": {
+    "path": "modules/mangaclub/icon.png",
+    "sha256": "270287636526ed364440318e1bb29a2abd0ac0a45283c581a3e1df3e11222acb"
+  },
+  "id": "mangaclub",
+  "language": "de",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaClub (DE)",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangaclub",
+  "version": "0.1.0"
+}
