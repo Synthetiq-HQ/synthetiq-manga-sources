@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "www.mangaswan.com",
+    "cdn.mangaswan.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.mangaswan.com"
+  },
+  "baseURL": "https://www.mangaswan.com",
+  "capabilities": [
+    "popular",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/mangaswan/index.js",
+    "sha256": "0e6c844d664aba0a409cf40aa1f783305dad2ef782fdf8582006e51bbb4cdb6f"
+  },
+  "familyID": "mangaswan",
+  "icon": {
+    "path": "modules/mangaswan/icon.png",
+    "sha256": "be0e2acf4bc63dc9930b3589d2276a3d25dad9715feb557e4792b5923d5fd2fc"
+  },
+  "id": "mangaswan",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "MangaSwan",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/mangaswan",
+  "version": "0.1.0"
+}

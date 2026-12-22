@@ -6705,3 +6705,759 @@ test("LelManga refuses snapshot-blocked ids, normalises genre names strictly and
     await assert.rejects(() => module.extractImages("https://www.lelmanga.com/fixture-alpha-3"), /description flags adult/, marker);
   }
 });
+
+test("TruyenQQ gates titles by card tags, snapshot and title page, parses chapters, and reads owned page images", async () => {
+  const dir = "modules/truyenqq/fixtures";
+  const fx = {};
+  for (const name of ["search", "search-empty", "feed", "details", "details-adult", "details-nogenre", "details-nohead", "chapter"]) fx[name] = await text(`${dir}/${name}.html`);
+  const manifest = await json("modules/truyenqq/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["truyenqqko.com", "hinhhinh.com", "*.hinhhinh.com", "truyenvua.com", "*.truyenvua.com", "hinhtruyen.com", "*.hinhtruyen.com", "tintruyen.net", "*.tintruyen.net"]);
+  assert.equal(manifest.baseURL, "https://truyenqqko.com");
+  assert.equal(manifest.language, "vi");
+  let mode = "ok";
+  const calls = [];
+  const load = () => loadModule("modules/truyenqq/index.js", {
+    fetchv2: async (url, headers, method, body) => {
+      assert.equal(new URL(url).hostname, "truyenqqko.com");
+      assert.equal(headers["User-Agent"], undefined, "no browser User-Agent is needed or sent");
+      calls.push(`${method} ${url}${body ? ` ${body}` : ""}`);
+      if (mode === "challenge") return response("<html><head><title>Just a moment...</title></head><body>cf-browser-verification</body></html>", 403);
+      if (mode === "empty") return response("   ");
+      if (/\/frontend\/search\/search$/.test(url)) {
+        assert.equal(method, "POST");
+        assert.match(headers["Content-Type"], /x-www-form-urlencoded/);
+        return response(/nothing/.test(body) ? fx["search-empty"] : mode === "junk-search" ? "<html>oops</html>" : fx.search);
+      }
+      if (/\/tim-kiem-nang-cao/.test(url)) return response(mode === "leaky-feed" ? fx.feed.replace(">Adventure<", ">Ecchi<").replace(">Action<", ">Harem<").replace(">Drama<", ">Mature<") : fx.feed);
+      if (/fixture-adult-990300$|fixture-tagged-990500$/.test(url)) return response(fx["details-adult"]);
+      if (/fixture-nohead-990970$/.test(url)) return response(fx["details-nohead"]);
+      const wording = url.match(/fixture-word(\d)-9909(?:7\d)$/);
+      if (wording) {
+        const bad = ["họ có quan hệ xác thịt", "cô ấy bị ép làm món đồ chơi", "tớ muốn làm người lớn", "truyện H nặng", "Adult romance", "cảnh dâm đãng", "hiến thân", "yêu cầu cậu ấy \"ấy ấy\"", "18+ only", "scenes of sex"][Number(wording[1])];
+        return response(fx.details.replace("Một câu chuyện thử nghiệm về cuộc phiêu lưu.", bad));
+      }
+      if (/fixture-altname-990980$/.test(url)) return response(fx.details.replace("Tên gốc: Fixture<br />", "Tên gọi khác: Hot Smut Story<br />"));
+      if (/fixture-nogenre-990900$/.test(url)) return response(fx["details-nogenre"]);
+      if (/fixture-down-990950$/.test(url)) return response("down", 500);
+      if (/fixture-agedup-990960$/.test(url)) return response(fx.details.replace("<p class=\"col-xs-9\">13+</p>", "<p class=\"col-xs-9\">18+</p>"));
+      if (/fixture-alpha-990100-chap-3$/.test(url)) {
+        if (mode === "no-images") return response(fx.chapter.replace(/<img decoding[^>]*>/g, ""));
+        if (mode === "alt-hosts") return response(fx.chapter.replaceAll("hinhhinh.com", "i125.truyenvua.com"));
+        if (mode === "foreign-images") return response(fx.chapter.replace(/hinhhinh\.com/g, "evil.example"));
+        if (mode === "partial-images") return response(fx.chapter.replaceAll("hinhhinh.com/990100/3/1.jpg", "evil.example/990100/3/1.jpg"));
+        if (mode === "other-series-images") return response(fx.chapter.replaceAll("hinhhinh.com/990100/3/1.jpg", "hinhhinh.com/555/3/1.jpg"));
+        return response(fx.chapter);
+      }
+      if (/other-series-990200-chap-1$/.test(url)) return response(fx.chapter); // names fixture-alpha-990100 as its owner
+      if (/-chap-/.test(url)) return response(fx.chapter);
+      if (/fixture-alpha-990100$/.test(url) || /fixture-notag-990600$/.test(url) || /fixture-clean-two-990800$/.test(url) || /other-series-990200$/.test(url)) {
+        if (mode === "truncated-list" && /alpha/.test(url)) return response(fx.details.slice(0, fx.details.indexOf("Chương 2.5")));
+        return response(fx.details);
+      }
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+    setTimeout: (fn) => fn(),
+  });
+  let module = await load();
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const alpha = "https://truyenqqko.com/truyen-tranh/fixture-alpha-990100";
+
+  // Search: POST form, clean title kept, adult-tagged (live check) and explicit-word titles dropped.
+  const search = plain(await module.searchResults("fixture query", 1));
+  assert.deepEqual(search, {
+    items: [{ id: alpha, href: alpha, title: "Fixture Alpha", image: "https://i.hinhhinh.com/ebook/80x105/fixture-alpha.jpg?gt=hdfgdfg&mobile=2" }],
+    hasMore: false,
+  });
+  assert.ok(calls.some((call) => call === "POST https://truyenqqko.com/frontend/search/search search=fixture%20query&type=0"));
+  assert.equal(calls.some((call) => /fixture-adult-990300$/.test(call)), false, "a title with an explicit word (adult) is dropped without a request");
+  assert.equal(calls.some((call) => /hentai/.test(call)), false, "explicit-word titles are dropped without a request");
+  assert.deepEqual(plain(await module.searchResults("nothing", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("   ", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("fixture query", 2)), { items: [], hasMore: false });
+
+  // Feeds: the request asks the site to exclude every adult genre; card tags are read.
+  calls.length = 0;
+  const latest = plain(await module.discoveryFeed("latest", 1));
+  assert.match(calls[0], /\/tim-kiem-nang-cao\?status=-1&country=0&sort=2&category=&notcategory=48,50,68,97,47,70,75,45,86,98,96,66,73,94,93&minchapter=0$/);
+  assert.deepEqual(latest.items.map((item) => item.title), ["Fixture Alpha", "Fixture NoTag", "Fixture Clean Two"]);
+  assert.equal(latest.hasMore, true);
+  assert.equal(latest.items[2].image, "", "covers on hosts outside the allowlist are dropped");
+  assert.equal(latest.items.some((item) => /tagged|nochapter/.test(item.id)), false);
+  assert.match((await module.discoveryFeed("popular", 2)).items.length ? calls.at(-1) : "", /trang-2\?status=-1&country=0&sort=4/);
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["latest", "popular"]);
+
+  // Details / chapters / images: only the selected title's chapters, strict URLs, owned images.
+  const details = plain(await module.extractDetails(alpha));
+  assert.deepEqual(details.genres, ["Adventure", "Comedy"]);
+  assert.equal(details.author, "Author One, Author Two");
+  assert.equal(details.status, "Đang ra");
+  assert.equal(details.description, "Một câu chuyện thử nghiệm về cuộc phiêu lưu.");
+  assert.equal(details.image, "https://i178.hinhhinh.com/ebook/190x247/fixture-alpha.jpg?gt=hdfgdfg&mobile=2");
+  const chapters = plain(await module.extractChapters(alpha));
+  assert.deepEqual(chapters.map((chapter) => [chapter.id.split("/").pop(), chapter.number, chapter.releaseDate]), [
+    ["fixture-alpha-990100-chap-3", 3, "2026-12-22"],
+    ["fixture-alpha-990100-chap-2-5", 2.5, "2026-12-01"],
+    ["fixture-alpha-990100-chap-1", 1, "2026-10-01"],
+  ]);
+  assert.equal(chapters.some((chapter) => /other-series/.test(chapter.id)), false, "other titles' chapters are excluded (does not belong to the selected title)");
+  const pages = plain(await module.extractImages(chapters[0].id));
+  assert.deepEqual(pages.map((page) => page.url), [0, 1, 2].map((n) => `https://hinhhinh.com/990100/3/${n}.jpg?gt=hdfgdfg`));
+  assert.ok(pages.every((page) => page.headers.Referer === "https://truyenqqko.com/"));
+  assert.deepEqual(plain(await module.extractImages("https://truyenqq.com/truyen-tranh/fixture-alpha-990100-chap-3")).length, 3);
+
+  // Identifiers and ownership.
+  await assert.rejects(() => module.extractDetails("https://example.com/truyen-tranh/fixture-alpha-990100"), /Invalid TruyenQQ series/);
+  await assert.rejects(() => module.extractDetails("https://truyenqqko.com/the-loai/ecchi-50"), /Invalid TruyenQQ series/);
+  await assert.rejects(() => module.extractImages(alpha), /Invalid TruyenQQ chapter/);
+  await assert.rejects(() => module.extractImages("https://truyenqqko.com/truyen-tranh/other-series-990200-chap-1"), /does not belong to the selected title/);
+
+  // Content gate: refused everywhere, fail closed.
+  for (const adult of ["fixture-adult-990300", "fixture-tagged-990500"]) {
+    const url = `https://truyenqqko.com/truyen-tranh/${adult}`;
+    await assert.rejects(() => module.extractDetails(url), /age warning|tagged|explicit word/);
+    await assert.rejects(() => module.extractChapters(url), /age warning|tagged|explicit word/);
+    await assert.rejects(() => module.extractImages(`${url}-chap-1`), /age warning|tagged|explicit word/);
+  }
+  await assert.rejects(() => module.extractDetails("https://truyenqqko.com/truyen-tranh/fixture-hentai-saga-990400"), /explicit word/);
+  await assert.rejects(() => module.extractDetails("https://truyenqqko.com/truyen-tranh/fixture-nogenre-990900"), /genre list/);
+  await assert.rejects(() => module.extractDetails("https://truyenqqko.com/truyen-tranh/fixture-agedup-990960"), /rated 18\+/);
+  await assert.rejects(() => module.extractDetails("https://truyenqqko.com/truyen-tranh/fixture-down-990950"), /HTTP 500/);
+
+  // Descriptions: a page with no <h3> still yields prose (generic SEO paragraphs dropped).
+  const nohead = plain(await module.extractDetails("https://truyenqqko.com/truyen-tranh/fixture-nohead-990970"));
+  assert.equal(nohead.description, "Cậu bé Chihiro luyện tập rèn kiếm mỗi ngày.");
+  // Adult / coercive wording in description or alternative titles is refused in details, chapters and images.
+  for (let n = 0; n < 10; n += 1) {
+    const url = `https://truyenqqko.com/truyen-tranh/fixture-word${n}-99097${n}`;
+    await assert.rejects(() => module.extractDetails(url), /explicit word/, `wording ${n}`);
+    await assert.rejects(() => module.extractChapters(url), /explicit word/);
+    await assert.rejects(() => module.extractImages(`${url}-chap-1`), /explicit word/);
+  }
+  await assert.rejects(() => module.extractDetails("https://truyenqqko.com/truyen-tranh/fixture-altname-990980"), /explicit word/);
+  // Innocent wording is not mistaken for adult wording ("đặc sắc", "đam mê", "màu sắc").
+  assert.ok((await module.extractDetails(alpha)).description.length > 0);
+
+  // Real descriptions of mainstream titles whose text holds "xuất sắc" / "sâu sắc" etc. must pass.
+  const real = await json(`${dir}/real-descriptions.json`);
+  assert.equal(real.length, 7);
+  for (const entry of real) {
+    const html = fx.details.replace(/<h1>[^<]*<\/h1>/, `<h1>${entry.title}</h1>`).replace(/<div class="story-detail-info detail-content">[\s\S]*?<\/div>\n<div class="list_chapter">/, `<div class="story-detail-info detail-content">${entry.info}</div>\n<div class="list_chapter">`);
+    assert.match(html, /story-detail-info/);
+    const m2 = await loadModule("modules/truyenqq/index.js", { fetchv2: async () => response(html), setTimeout: (fn) => fn() });
+    const out = await m2.extractDetails(`https://truyenqqko.com/truyen-tranh/${entry.slug}`);
+    assert.ok(out.description.length > 100, `${entry.slug} keeps its description`);
+    await assert.rejects(() => m2.extractChapters(`https://truyenqqko.com/truyen-tranh/${entry.slug}`), /no chapters/, "the gate passes (only the fixture chapter list is foreign)");
+  }
+  // Suggestive titles and phrases are refused.
+  for (const bad of ["cuoc-song-ve-dem-cua-nguoi-vo-18-tuoi-3625", "thanh-nu-xin-hay-dung-ngay-nhung-tro-quai-dan-cua-co-di-12754"]) {
+    await assert.rejects(() => module.extractDetails(`https://truyenqqko.com/truyen-tranh/${bad}`), /explicit word|HTTP|Unexpected/);
+  }
+
+  // A feed that stops honouring the genre exclusion is refused rather than served.
+  mode = "leaky-feed";
+  module = await load();
+  await assert.rejects(() => module.discoveryFeed("latest", 1), /no longer filtering adult genres/);
+  mode = "alt-hosts";
+  module = await load();
+  assert.ok((await module.extractImages(`${alpha}-chap-3`)).every((page) => page.url.startsWith("https://i125.truyenvua.com/990100/3/")), "the site's other image CDNs are accepted");
+  mode = "truncated-list";
+  module = await load();
+  await assert.rejects(() => module.extractChapters(alpha), /incomplete|no chapters/i);
+  for (const [name, pattern] of [["foreign-images", /outside the allowed hosts/], ["partial-images", /partial chapter/], ["other-series-images", /partial chapter/], ["no-images", /no readable pages/i]]) {
+    mode = name;
+    module = await load();
+    await assert.rejects(() => module.extractImages(`${alpha}-chap-3`), pattern, name);
+  }
+  mode = "junk-search";
+  module = await load();
+  await assert.rejects(() => module.searchResults("x", 1), /not recognised/);
+  mode = "challenge";
+  module = await load();
+  await assert.rejects(() => module.extractDetails(alpha), /bot-check/i);
+  await assert.rejects(() => module.searchResults("challenge-query", 1), /bot-check/i);
+  mode = "empty";
+  module = await load();
+  await assert.rejects(() => module.searchResults("empty-query", 1), /empty response/i);
+});
+
+test("TruyenQQ snapshot hides adult ids, lists clean ids without requests, and caps live checks", async () => {
+  const source = await text("modules/truyenqq/index.js");
+  assert.ok(Buffer.byteLength(source) < 262144, "script fits maxScriptBytes");
+  const snapshot = JSON.parse(source.match(/const SNAPSHOT = (\{[^\n]*\});/)[1]);
+  const decode = (value) => {
+    let current = 0;
+    return value.split(",").filter(Boolean).map((token) => (current += parseInt(token, 36)));
+  };
+  const hidden = decode(snapshot.hidden);
+  const clean = decode(snapshot.clean);
+  assert.ok(hidden.length >= 1000 && clean.length >= 5000, "snapshot is populated");
+  assert.ok([4073, 8077, 3625, 12754].every((id) => hidden.includes(id)), "reviewed-hidden ids stay hidden");
+  const cleanSet = new Set(clean);
+  assert.equal(hidden.some((id) => cleanSet.has(id)), false, "sets are disjoint");
+  const item = (id, title) => `<li><a href="https://truyenqqko.com/truyen-tranh/title-${id}"><div class="search_info"><p class="name">${title}</p><p>Chương 1</p></div></a></li>`;
+  const unknown = Array.from({ length: 9 }, (_, index) => 800000 + index);
+  const calls = [];
+  const details = await text("modules/truyenqq/fixtures/details.html");
+  const module = await loadModule("modules/truyenqq/index.js", {
+    fetchv2: async (url) => {
+      calls.push(url);
+      if (/\/frontend\/search\/search$/.test(url)) {
+        return response([hidden[0], clean[0], clean[1], ...unknown].map((id) => item(id, `Title ${id}`)).join(""));
+      }
+      return response(details);
+    },
+    setTimeout: (fn) => fn(),
+  });
+  const result = JSON.parse(JSON.stringify(await module.searchResults("many", 1)));
+  const ids = result.items.map((entry) => Number(entry.id.match(/-(\d+)$/)[1]));
+  assert.equal(ids.includes(hidden[0]), false, "snapshot-hidden id is dropped");
+  assert.ok(ids.includes(clean[0]) && ids.includes(clean[1]), "snapshot-clean ids are listed");
+  assert.equal(calls.filter((call) => /\/truyen-tranh\//.test(call)).length, 4, "at most 4 live title checks per call; the rest stay hidden");
+  assert.equal(ids.filter((id) => unknown.includes(id)).length, 4);
+});
+
+test("Toonary lists only G/PG titles, gates details/chapters/images, hides paid episodes and binds images to the chapter", async () => {
+  const dir = "modules/toonary/fixtures";
+  const names = ["latest", "latest-page3", "popular", "popular-page2", "search-empty", "details", "details-nc", "details-yaoi", "details-nogenre", "details-r", "details-wrong-slug", "chapter", "chapter-foreign", "chapter-offhost", "chapter-locked", "chapter-legacy", "chapter-legacy-other"];
+  const fx = {};
+  for (const name of names) fx[name] = await text(`${dir}/${name}.html`);
+  const manifest = await json("modules/toonary/manifest.json");
+  assert.deepEqual(manifest.allowedHosts.slice().sort(), ["storage.toonary.com", "toonary.com", "www.toonary.com"]);
+  assert.equal(manifest.language, "th");
+  const requests = [];
+  const make = (variants = {}) => loadModule("modules/toonary/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      assert.ok(manifest.allowedHosts.includes(new URL(url).hostname), `host not allowed: ${url}`);
+      const parsed = new URL(url);
+      if (parsed.pathname === "/latest") {
+        if (parsed.searchParams.get("q") === "zzzz") return response(fx["search-empty"]);
+        return response(parsed.searchParams.get("page") === "3" ? fx["latest-page3"] : fx.latest);
+      }
+      if (parsed.pathname === "/popular") return response(parsed.searchParams.get("page") === "2" ? fx["popular-page2"] : fx.popular);
+      if (parsed.pathname.includes("/episode/")) {
+        if (variants.chapter) return response(variants.chapter);
+        // Every reader serves episode 1's images, so any other episode must be refused.
+        return response(fx.chapter);
+      }
+      return response(variants.details || fx.details);
+    },
+  });
+  const module = await make();
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  // Only the two clean, rated G/PG titles survive: NC, R, a BL (yaoi) genre,
+  // missing genres, a missing rating, an explicit name and the duplicate are hidden.
+  const latest = plain(await module.discoveryFeed("latest", 1));
+  assert.deepEqual(latest.items.map((item) => item.title), ["Fixture Alpha - ฟิกเจอร์อัลฟา", "Fixture & Beta - เบต้า"]);
+  assert.equal(latest.items[0].id, "https://toonary.com/content/fixture-alpha");
+  assert.match(latest.items[0].image, /^https:\/\/storage\.toonary\.com\//);
+  assert.equal(latest.hasMore, true);
+  assert.equal((await module.discoveryFeed("latest", 3)).hasMore, false);
+  const popular = plain(await module.discoveryFeed("popular", 1));
+  assert.deepEqual(popular.items.map((item) => item.id.split("/").pop()), ["fixture-alpha", "fixture-beta"]);
+  assert.ok(requests.some((url) => url === "https://toonary.com/popular?page=2"), "popular spans several site pages");
+  const home = plain(await module.discoveryHome());
+  assert.deepEqual(home.sections.map((section) => section.id), ["latest", "popular"]);
+  assert.ok(home.sections.every((section) => section.items.every((item) => !/NC|Fixture R|Yaoi|NoGenre|NoRating|Hentai|Side/.test(item.title))));
+
+  const search = plain(await module.searchResults("fixture", 1));
+  assert.deepEqual(search.items.map((item) => item.title), ["Fixture Alpha - ฟิกเจอร์อัลฟา", "Fixture & Beta - เบต้า"]);
+  assert.ok(requests.some((url) => url === "https://toonary.com/latest?q=fixture"));
+  assert.deepEqual(plain(await module.searchResults("zzzz", 1)), { items: [], hasMore: false });
+  for (const explicit of ["hentai", "sex", "yaoi", "18+", "adult", "  "]) {
+    const before = requests.length;
+    assert.deepEqual(plain(await module.searchResults(explicit, 1)), { items: [], hasMore: false });
+    assert.equal(requests.length, before, `explicit query "${explicit}" must not reach the site`);
+  }
+
+  const details = plain(await module.extractDetails(search.items[0].id));
+  assert.equal(details.title, "Fixture Alpha - ฟิกเจอร์อัลฟา");
+  assert.equal(details.description, "เรื่องย่อ & ทดสอบ\nบรรทัดสอง");
+  assert.deepEqual(details.genres, ["Drama - ไทย", "Manhwa - ไทย"]);
+  assert.equal(details.type, "manhwa");
+  assert.match(details.image, /^https:\/\/storage\.toonary\.com\//);
+
+  // Premium, future unlockAt, future publishedAt and a missing premium flag are never listed.
+  const chapters = plain(await module.extractChapters("https://toonary.com/content/fixture-alpha/"));
+  assert.deepEqual(chapters.map((chapter) => chapter.number), [2.5, 2, 1, 0]);
+  assert.equal(chapters[1].title, "ตอนที่ 2 - ชื่อตอน");
+  assert.equal(chapters[0].title, "ตอนที่ 2.5");
+  assert.equal(chapters[0].id, "https://toonary.com/content/fixture-alpha/episode/2.5");
+  assert.ok(chapters.every((chapter) => chapter.language === "th" && chapter.id.startsWith("https://toonary.com/content/fixture-alpha/episode/")));
+
+  const pages = plain(await module.extractImages("https://toonary.com/content/fixture-alpha/episode/1"));
+  assert.equal(pages.length, 3);
+  assert.ok(pages.every((page) => /^https:\/\/storage\.toonary\.com\/derived\/.*\/content\/cidfixturealpha\/episodes\/ep1\//.test(page.url) && page.headers.Referer === "https://toonary.com/"));
+
+  // Older episodes keep their images under /content/<titleId>/<episodeNo>/.
+  const legacy = plain(await (await make({ chapter: fx["chapter-legacy"] })).extractImages("https://toonary.com/content/fixture-alpha/episode/1"));
+  assert.equal(legacy.length, 2);
+  await assert.rejects(async () => (await make({ chapter: fx["chapter-legacy-other"] })).extractImages("https://toonary.com/content/fixture-alpha/episode/1"), /does not belong to the selected chapter/);
+
+  // Locked / paid / unknown episodes are refused even when the reader would serve images.
+  for (const no of ["3", "4", "5", "6", "99"]) {
+    await assert.rejects(() => module.extractImages(`https://toonary.com/content/fixture-alpha/episode/${no}`), /locked|does not belong/, `episode ${no}`);
+  }
+  // A reader that serves another chapter's (or title's, or host's) images is refused.
+  await assert.rejects(() => module.extractImages("https://toonary.com/content/fixture-alpha/episode/2"), /does not belong to the selected chapter/);
+  await assert.rejects(async () => (await make({ chapter: fx["chapter-foreign"] })).extractImages("https://toonary.com/content/fixture-alpha/episode/1"), /does not belong to the selected chapter/);
+  await assert.rejects(async () => (await make({ chapter: fx["chapter-offhost"] })).extractImages("https://toonary.com/content/fixture-alpha/episode/1"), /does not belong to the selected chapter/);
+  await assert.rejects(async () => (await make({ chapter: fx["chapter-locked"] })).extractImages("https://toonary.com/content/fixture-alpha/episode/1"), /not readable/);
+
+  // Fail-closed gate on every handler.
+  for (const [variant, pattern] of [["details-nc", /rated NC/], ["details-r", /rated R/], ["details-yaoi", /yaoi/i], ["details-nogenre", /genres could not be read/]]) {
+    const gated = await make({ details: fx[variant] });
+    await assert.rejects(() => gated.extractDetails("https://toonary.com/content/fixture-alpha"), pattern, variant);
+    await assert.rejects(() => gated.extractChapters("https://toonary.com/content/fixture-alpha"), /adult\/mature content is excluded/, variant);
+    await assert.rejects(() => gated.extractImages("https://toonary.com/content/fixture-alpha/episode/1"), /adult\/mature content is excluded/, variant);
+  }
+  // A title page whose data belongs to another slug is not accepted.
+  await assert.rejects(async () => (await make({ details: fx["details-wrong-slug"] })).extractDetails("https://toonary.com/content/fixture-alpha"), /did not contain title data/);
+
+  await assert.rejects(() => module.extractDetails("https://example.com/content/x"), /Invalid Toonary/);
+  await assert.rejects(() => module.extractChapters("https://toonary.com/latest"), /Invalid Toonary/);
+  await assert.rejects(() => module.extractImages("https://toonary.com/content/fixture-alpha"), /Invalid Toonary/);
+  await assert.rejects(() => module.extractImages("https://toonary.com/content/fixture-alpha/episode/x"), /Invalid Toonary/);
+});
+
+test("Toonary treats a missing pager as one page, hides harem-premise and reviewed titles, and skips NC queries", async () => {
+  const dir = "modules/toonary/fixtures";
+  const single = await text(`${dir}/search-single.html`);
+  const harem = await text(`${dir}/details-harem.html`);
+  const empty = await text(`${dir}/search-empty.html`);
+  const requests = [];
+  const module = await loadModule("modules/toonary/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      if (url.includes("/latest?")) return response(url.includes("q=nothing") ? empty : single);
+      return response(harem);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const result = plain(await module.searchResults("dandadan", 1));
+  assert.deepEqual(result.items.map((item) => item.id.split("/").pop()), ["fixture-alpha"]);
+  assert.equal(result.hasMore, false);
+  assert.equal(requests.filter((url) => url.includes("/latest?")).length, 1, "a single page needs no further site page");
+  assert.deepEqual(plain(await module.searchResults("nothing", 1)), { items: [], hasMore: false });
+  for (const query of ["NC", "nc", " NC "]) {
+    const before = requests.length;
+    assert.deepEqual(plain(await module.searchResults(query, 1)), { items: [], hasMore: false });
+    assert.equal(requests.length, before);
+  }
+  await assert.rejects(() => module.extractDetails("https://toonary.com/content/fixture-alpha"), /harem premise/);
+  await assert.rejects(() => module.extractChapters("https://toonary.com/content/fixture-alpha"), /harem premise/);
+  await assert.rejects(() => module.extractImages("https://toonary.com/content/fixture-alpha/episode/1"), /harem premise/);
+});
+
+test("MangaSwan gates titles by explicit-word screen and snapshot, lists chapters through the theme's AJAX paging, and binds images to the checked owner", async () => {
+  const dir = "modules/mangaswan/fixtures";
+  const fx = {};
+  for (const name of ["home", "search", "search-empty", "details", "details-adult", "details-nodesc", "details-short", "details-long", "chapter", "chapter-foreign", "chapter-noimages", "chapter-noowner"]) {
+    fx[name] = await text(`${dir}/${name}.html`);
+  }
+  fx.ajaxChapters = await text(`${dir}/ajax-chapters.json`);
+  fx.ajaxGrid = await text(`${dir}/ajax-grid.json`);
+  const manifest = await json("modules/mangaswan/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["www.mangaswan.com", "cdn.mangaswan.com"]);
+  const source = await text("modules/mangaswan/index.js");
+  let mode = "ok";
+  const calls = [];
+  const load = () => loadModule("modules/mangaswan/index.js", {
+    fetchv2: async (url, headers, method, body) => {
+      assert.equal(typeof url, "string");
+      assert.equal(new URL(url).hostname, "www.mangaswan.com");
+      assert.equal(headers["User-Agent"], undefined, "no browser User-Agent is faked");
+      calls.push({ url, method, body });
+      if (mode === "challenge") return response("<html><head><title>Just a moment...</title></head><body>cf-browser-verification</body></html>", 403);
+      if (mode === "empty") return response("   ");
+      if (/admin-ajax\.php$/.test(url)) {
+        assert.equal(method, "POST");
+        assert.match(body, /action=mangaverse_load_more/);
+        assert.match(body, /nonce=abc123def4/);
+        if (mode === "stale-nonce" && /nonce=abc123def4/.test(body) && !calls.some((c) => c.refreshed)) {
+          calls[calls.length - 1].refreshed = true;
+          return response("0", 403);
+        }
+        if (/type=series_grid/.test(body)) return response(fx.ajaxGrid);
+        if (/type=series&/.test(body) && /category_id=278/.test(body)) return response(fx.ajaxChapters);
+        throw new Error(`Unexpected AJAX body: ${body}`);
+      }
+      if (/\/en\/\?s=nothing/.test(url)) return response(fx["search-empty"]);
+      if (/\/en\/\?s=/.test(url)) return response(fx.search);
+      if (/\/en\/$/.test(url)) return response(fx.home);
+      if (/\/manga\/(?:my-dress-up-darling|goodnight-punpun)\.html$/.test(url)) return response(fx.details);
+      if (/\/fixture-long\/fixture-long-chapter-3\.html$/.test(url)) return response(fx.chapter.replace("manga/fixture-alpha.html", "manga/fixture-long.html"));
+      if (/\/manga\/fixture-adult\.html$/.test(url)) return response(fx["details-adult"]);
+      if (/\/manga\/fixture-nodesc\.html$/.test(url)) return response(fx["details-nodesc"]);
+      if (/\/manga\/fixture-beta\.html$/.test(url)) return response(fx["details-short"]);
+      if (/\/manga\/fixture-long\.html$/.test(url)) return response(fx["details-long"]);
+      if (/\/manga\/fixture-alpha\.html$/.test(url)) return response(fx.details);
+      if (/\/manga\/fixture-unknown\.html$/.test(url)) return response(fx.details.replace("Fixture Alpha", "Fixture Unknown"));
+      if (/\/fixture-alpha\/fixture-alpha-chapter-12\.html$/.test(url)) return response(mode === "no-images" ? fx["chapter-noimages"] : mode === "foreign" ? fx["chapter-foreign"] : mode === "no-owner" ? fx["chapter-noowner"] : fx.chapter);
+      if (/\/fixture-beta\/fixture-beta-chapter-1\.html$/.test(url)) return response(fx.chapter); // owner link names fixture-alpha
+      if (/\/fixture-adult\/fixture-adult-chapter-3\.html$/.test(url)) return response(fx.chapter.replace("manga/fixture-alpha.html", "manga/fixture-adult.html"));
+      if (/\/fixture-alpha\/fixture-alpha-chapter-9\.html$/.test(url)) return response(fx.chapter.replace("manga/fixture-alpha.html", "manga/fixture-beta.html"));
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+    setTimeout: (fn) => fn(),
+  });
+  let module = await load();
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const ids = (result) => plain(result.items.map((item) => item.title));
+
+  // Search: clean titles are kept, the explicit one is dropped, entities are decoded, chapter hits are ignored.
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(ids(search), ["Fixture Alpha", "Fixture Beta's Day"]);
+  assert.equal(search.hasMore, false);
+  assert.equal(search.items[0].id, "https://www.mangaswan.com/en/manga/fixture-alpha.html");
+  assert.equal(search.items[0].image, "https://www.mangaswan.com/wp-content/uploads/fixture-alpha.webp");
+  assert.equal(search.items[1].image, "");
+  assert.match(calls.find((call) => call.url.includes("?s=")).url, /\/en\/\?s=fixture&lang=en$/);
+  assert.deepEqual(plain(await module.searchResults("nothing", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("   ", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("fixture", 2)), { items: [], hasMore: false });
+
+  // Home: featured and all-series sections; adult and over-long titles are hidden.
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["featured", "all"]);
+  assert.deepEqual(plain(home.sections[0].items.map((item) => item.title)), ["Fixture Alpha"]);
+  assert.deepEqual(plain(home.sections[1].items.map((item) => item.title)), ["Fixture Alpha", "Fixture Beta's Day", "Fixture Unknown"]);
+
+  // Feed page 2 goes through the theme's AJAX endpoint with the page nonce.
+  const feed = await module.discoveryFeed("all", 2);
+  assert.deepEqual(ids(feed), ["Fixture Beta's Day"]);
+  assert.equal(feed.hasMore, false);
+  assert.deepEqual(ids(await module.discoveryFeed("featured", 1)), ["Fixture Alpha"]);
+
+  // Details.
+  const alpha = "https://www.mangaswan.com/en/manga/fixture-alpha.html";
+  const details = await module.extractDetails(alpha);
+  assert.equal(details.title, "Fixture Alpha");
+  assert.match(details.description, /bakery/);
+  assert.equal(details.image, "https://www.mangaswan.com/wp-content/uploads/fixture-alpha.webp");
+  await assert.rejects(() => module.extractDetails("https://www.mangaswan.com/en/manga/fixture-adult.html"), /adult content is excluded/);
+  await assert.rejects(() => module.extractDetails("https://www.mangaswan.com/en/manga/fixture-nodesc.html"), /cannot be checked/);
+  await assert.rejects(() => module.extractDetails("https://evil.example/en/manga/fixture-alpha.html"), /Invalid MangaSwan series/);
+  await assert.rejects(() => module.extractDetails("https://www.mangaswan.com/en/fixture-alpha/fixture-alpha-chapter-1.html"), /Invalid MangaSwan series/);
+
+  // Chapters: first 10 from the title page, the rest through AJAX; only this title's directory is accepted.
+  const chapters = await module.extractChapters(alpha);
+  assert.equal(chapters.length, 13);
+  assert.equal(chapters[0].title, "Chapter 12");
+  assert.equal(chapters[0].number, 12);
+  assert.equal(chapters[0].id, "https://www.mangaswan.com/en/fixture-alpha/fixture-alpha-chapter-12.html");
+  assert.equal(chapters.at(-1).number, 0.5);
+  assert.equal(new Set(chapters.map((chapter) => chapter.id)).size, 13);
+  assert.ok(chapters.every((chapter) => chapter.id.startsWith("https://www.mangaswan.com/en/fixture-alpha/")));
+  const shortList = await module.extractChapters("https://www.mangaswan.com/en/manga/fixture-beta.html");
+  assert.deepEqual(plain(shortList.map((chapter) => chapter.number)), [3, 2, 1]);
+  await assert.rejects(() => module.extractChapters("https://www.mangaswan.com/en/manga/fixture-long.html"), /too long to list completely/);
+  // Hidden titles are refused everywhere by direct id: too long for the time limit, or hidden in the reviewed snapshot.
+  await assert.rejects(() => module.extractDetails("https://www.mangaswan.com/en/manga/fixture-long.html"), /too long to list completely/);
+  await assert.rejects(() => module.extractImages("https://www.mangaswan.com/en/fixture-long/fixture-long-chapter-3.html"), /too long to list completely/);
+  for (const hidden of ["my-dress-up-darling", "goodnight-punpun"]) {
+    await assert.rejects(() => module.extractDetails(`https://www.mangaswan.com/en/manga/${hidden}.html`), /adult content is excluded/);
+    await assert.rejects(() => module.extractChapters(`https://www.mangaswan.com/en/manga/${hidden}.html`), /adult content is excluded/);
+  }
+  await assert.rejects(() => module.extractChapters("https://www.mangaswan.com/en/manga/fixture-adult.html"), /adult content is excluded/);
+
+  // Images: only the page images of the entry content, deduplicated, on the CDN host, with the Referer.
+  const pages = await module.extractImages(chapters[0].id);
+  assert.equal(pages.length, 3);
+  assert.equal(pages[0].url, "https://cdn.mangaswan.com/cdn/Fixture%20EN/Fixture%20Alpha/Chapter%2012/page-0001.webp");
+  assert.equal(pages[0].headers.Referer, "https://www.mangaswan.com/");
+  assert.ok(pages.every((page) => new URL(page.url).hostname === "cdn.mangaswan.com"));
+
+  // Ownership: a chapter reference whose owner is another/unscreened title is refused.
+  await assert.rejects(() => module.extractImages("https://www.mangaswan.com/en/fixture-adult/fixture-adult-chapter-3.html"), /adult content is excluded/);
+  await assert.rejects(() => module.extractImages("https://www.mangaswan.com/en/fixture-alpha/fixture-alpha-chapter-9.html"), /does not belong to the title that was checked/);
+  await assert.rejects(() => module.extractImages("https://www.mangaswan.com/en/manga/fixture-alpha.html"), /Invalid MangaSwan chapter/);
+  await assert.rejects(() => module.extractImages("https://evil.example/en/fixture-alpha/fixture-alpha-chapter-12.html"), /Invalid MangaSwan chapter/);
+
+  // Failure modes throw instead of returning partial data.
+  mode = "no-images"; module = await load();
+  await assert.rejects(() => module.extractImages(chapters[0].id), /no readable pages/);
+  mode = "foreign"; module = await load();
+  await assert.rejects(() => module.extractImages(chapters[0].id), /unsupported host/);
+  mode = "no-owner"; module = await load();
+  await assert.rejects(() => module.extractImages(chapters[0].id), /does not name its series/);
+  mode = "challenge"; module = await load();
+  await assert.rejects(() => module.searchResults("fixture", 1), /bot-check/);
+  mode = "empty"; module = await load();
+  await assert.rejects(() => module.discoveryHome(), /empty response/);
+  mode = "stale-nonce"; module = await load();
+  assert.deepEqual(ids(await module.discoveryFeed("all", 2)), ["Fixture Beta's Day"]);
+
+  // Source-level guards (the module never fakes a browser identity or reads outside its hosts).
+  assert.ok(!/User-Agent/i.test(source));
+  assert.ok(source.includes("does not belong to the title that was checked"));
+});
+
+test("MangaClub gates titles by explicit-word screen and snapshot, lists chapters through the theme's AJAX paging, and binds images to the checked owner", async () => {
+  const dir = "modules/mangaclub/fixtures";
+  const fx = {};
+  for (const name of ["home", "search", "search-empty", "details", "details-adult", "details-nodesc", "details-short", "details-long", "chapter", "chapter-foreign", "chapter-noimages", "chapter-noowner"]) {
+    fx[name] = await text(`${dir}/${name}.html`);
+  }
+  fx.ajaxChapters = await text(`${dir}/ajax-chapters.json`);
+  fx.ajaxGrid = await text(`${dir}/ajax-grid.json`);
+  const manifest = await json("modules/mangaclub/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["www.mangaclub.net", "mangaclub.net", "cdn.mangaclub.net", "www.mangaswan.com"]);
+  const source = await text("modules/mangaclub/index.js");
+  let mode = "ok";
+  const calls = [];
+  const load = () => loadModule("modules/mangaclub/index.js", {
+    fetchv2: async (url, headers, method, body) => {
+      assert.equal(typeof url, "string");
+      assert.equal(new URL(url).hostname, "www.mangaclub.net");
+      assert.equal(headers["User-Agent"], undefined, "no browser User-Agent is faked");
+      calls.push({ url, method, body });
+      if (mode === "challenge") return response("<html><head><title>Just a moment...</title></head><body>cf-browser-verification</body></html>", 403);
+      if (mode === "empty") return response("   ");
+      if (/admin-ajax\.php$/.test(url)) {
+        assert.equal(method, "POST");
+        assert.match(body, /action=mangaverse_load_more/);
+        assert.match(body, /nonce=abc123def4/);
+        if (mode === "stale-nonce" && /nonce=abc123def4/.test(body) && !calls.some((c) => c.refreshed)) {
+          calls[calls.length - 1].refreshed = true;
+          return response("0", 403);
+        }
+        if (/type=series_grid/.test(body)) return response(fx.ajaxGrid);
+        if (/type=series&/.test(body) && /category_id=278/.test(body)) return response(fx.ajaxChapters);
+        throw new Error(`Unexpected AJAX body: ${body}`);
+      }
+      if (/\/de\/\?s=nothing/.test(url)) return response(fx["search-empty"]);
+      if (/\/de\/\?s=/.test(url)) return response(fx.search);
+      if (/\/de\/$/.test(url)) return response(fx.home);
+      if (/\/fixture-long\/fixture-long-kapitel-3\.html$/.test(url)) return response(fx.chapter.replace("manga/fixture-alpha.html", "manga/fixture-long.html"));
+      if (/\/manga\/fixture-adult\.html$/.test(url)) return response(fx["details-adult"]);
+      if (/\/manga\/fixture-german\.html$/.test(url)) return response(fx.details.replace("Two friends open a tiny bakery", "Eine Verführung im Schlafgemach"));
+      if (/\/manga\/fixture-nodesc\.html$/.test(url)) return response(fx["details-nodesc"]);
+      if (/\/manga\/fixture-beta\.html$/.test(url)) return response(fx["details-short"]);
+      if (/\/manga\/fixture-long\.html$/.test(url)) return response(fx["details-long"]);
+      if (/\/manga\/fixture-alpha\.html$/.test(url)) return response(fx.details);
+      if (/\/manga\/fixture-unknown\.html$/.test(url)) return response(fx.details.replace("Fixture Alpha", "Fixture Unknown"));
+      if (/\/fixture-alpha\/fixture-alpha-kapitel-12\.html$/.test(url)) return response(mode === "no-images" ? fx["chapter-noimages"] : mode === "foreign" ? fx["chapter-foreign"] : mode === "no-owner" ? fx["chapter-noowner"] : fx.chapter);
+      if (/\/fixture-beta\/fixture-beta-kapitel-1\.html$/.test(url)) return response(fx.chapter); // owner link names fixture-alpha
+      if (/\/fixture-adult\/fixture-adult-kapitel-3\.html$/.test(url)) return response(fx.chapter.replace("manga/fixture-alpha.html", "manga/fixture-adult.html"));
+      if (/\/fixture-alpha\/fixture-alpha-kapitel-9\.html$/.test(url)) return response(fx.chapter.replace("manga/fixture-alpha.html", "manga/fixture-beta.html"));
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+    setTimeout: (fn) => fn(),
+  });
+  let module = await load();
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const ids = (result) => plain(result.items.map((item) => item.title));
+
+  // Search: clean titles are kept, the explicit one is dropped, entities are decoded, chapter hits are ignored.
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual(ids(search), ["Fixture Alpha", "Fixture Beta's Day"]);
+  assert.equal(search.hasMore, false);
+  assert.equal(search.items[0].id, "https://www.mangaclub.net/de/manga/fixture-alpha.html");
+  assert.equal(search.items[0].image, "https://www.mangaclub.net/wp-content/uploads/fixture-alpha.webp");
+  assert.equal(search.items[1].image, "");
+  assert.match(calls.find((call) => call.url.includes("?s=")).url, /\/de\/\?s=fixture&lang=de$/);
+  assert.deepEqual(plain(await module.searchResults("nothing", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("   ", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("fixture", 2)), { items: [], hasMore: false });
+
+  // Home: the all-series section (the German home has no featured slider); adult and over-long titles are hidden.
+  const home = await module.discoveryHome();
+  assert.deepEqual(plain(home.sections.map((section) => section.id)), ["all"]);
+  assert.deepEqual(plain(home.sections[0].items.map((item) => item.title)), ["Fixture Alpha", "Fixture Beta's Day", "Fixture Unknown"]);
+
+  // Feed page 2 goes through the theme's AJAX endpoint with the page nonce.
+  const feed = await module.discoveryFeed("all", 2);
+  assert.deepEqual(ids(feed), ["Fixture Beta's Day"]);
+  assert.equal(feed.hasMore, false);
+
+  // Details.
+  const alpha = "https://www.mangaclub.net/de/manga/fixture-alpha.html";
+  const details = await module.extractDetails(alpha);
+  assert.equal(details.title, "Fixture Alpha");
+  assert.match(details.description, /bakery/);
+  assert.equal(details.image, "https://www.mangaclub.net/wp-content/uploads/fixture-alpha.webp");
+  await assert.rejects(() => module.extractDetails("https://www.mangaclub.net/de/manga/fixture-adult.html"), /adult content is excluded/);
+  await assert.rejects(() => module.extractDetails("https://www.mangaclub.net/de/manga/fixture-nodesc.html"), /cannot be checked/);
+  await assert.rejects(() => module.extractDetails("https://www.mangaclub.net/de/manga/fixture-german.html"), /adult content is excluded/);
+  await assert.rejects(() => module.extractDetails("https://evil.example/de/manga/fixture-alpha.html"), /Invalid MangaClub series/);
+  await assert.rejects(() => module.extractDetails("https://www.mangaclub.net/de/fixture-alpha/fixture-alpha-kapitel-1.html"), /Invalid MangaClub series/);
+
+  // Chapters: first 10 from the title page, the rest through AJAX; only this title's directory is accepted.
+  const chapters = await module.extractChapters(alpha);
+  assert.equal(chapters.length, 13);
+  assert.equal(chapters[0].title, "Kapitel 12");
+  assert.equal(chapters[0].number, 12);
+  assert.equal(chapters[0].id, "https://www.mangaclub.net/de/fixture-alpha/fixture-alpha-kapitel-12.html");
+  assert.equal(chapters.at(-1).number, 0.5);
+  assert.equal(new Set(chapters.map((chapter) => chapter.id)).size, 13);
+  assert.ok(chapters.every((chapter) => chapter.id.startsWith("https://www.mangaclub.net/de/fixture-alpha/")));
+  const shortList = await module.extractChapters("https://www.mangaclub.net/de/manga/fixture-beta.html");
+  assert.deepEqual(plain(shortList.map((chapter) => chapter.number)), [3, 2, 1]);
+  await assert.rejects(() => module.extractChapters("https://www.mangaclub.net/de/manga/fixture-long.html"), /too long to list completely/);
+  await assert.rejects(() => module.extractDetails("https://www.mangaclub.net/de/manga/fixture-long.html"), /too long to list completely/);
+  await assert.rejects(() => module.extractImages("https://www.mangaclub.net/de/fixture-long/fixture-long-kapitel-3.html"), /too long to list completely/);
+  await assert.rejects(() => module.extractChapters("https://www.mangaclub.net/de/manga/fixture-adult.html"), /adult content is excluded/);
+
+  // Images: only the page images of the entry content, deduplicated, on the CDN host, with the Referer.
+  const pages = await module.extractImages(chapters[0].id);
+  assert.equal(pages.length, 3);
+  assert.equal(pages[0].url, "https://cdn.mangaclub.net/cdn/Fixture%20EN/Fixture%20Alpha/Kapitel%2012/page-0001.webp");
+  assert.equal(pages[0].headers.Referer, "https://www.mangaclub.net/");
+  assert.ok(pages.every((page) => new URL(page.url).hostname === "cdn.mangaclub.net"));
+
+  // Ownership: a chapter reference whose owner is another/unscreened title is refused.
+  await assert.rejects(() => module.extractImages("https://www.mangaclub.net/de/fixture-adult/fixture-adult-kapitel-3.html"), /adult content is excluded/);
+  await assert.rejects(() => module.extractImages("https://www.mangaclub.net/de/fixture-alpha/fixture-alpha-kapitel-9.html"), /does not belong to the title that was checked/);
+  await assert.rejects(() => module.extractImages("https://www.mangaclub.net/de/manga/fixture-alpha.html"), /Invalid MangaClub chapter/);
+  await assert.rejects(() => module.extractImages("https://evil.example/de/fixture-alpha/fixture-alpha-kapitel-12.html"), /Invalid MangaClub chapter/);
+
+  // Failure modes throw instead of returning partial data.
+  mode = "no-images"; module = await load();
+  await assert.rejects(() => module.extractImages(chapters[0].id), /no readable pages/);
+  mode = "foreign"; module = await load();
+  await assert.rejects(() => module.extractImages(chapters[0].id), /unsupported host/);
+  mode = "no-owner"; module = await load();
+  await assert.rejects(() => module.extractImages(chapters[0].id), /does not name its series/);
+  mode = "challenge"; module = await load();
+  await assert.rejects(() => module.searchResults("fixture", 1), /bot-check/);
+  mode = "empty"; module = await load();
+  await assert.rejects(() => module.discoveryHome(), /empty response/);
+  mode = "stale-nonce"; module = await load();
+  assert.deepEqual(ids(await module.discoveryFeed("all", 2)), ["Fixture Beta's Day"]);
+
+  // Source-level guards (the module never fakes a browser identity or reads outside its hosts).
+  assert.ok(!/User-Agent/i.test(source));
+  assert.ok(source.includes("does not belong to the title that was checked"));
+});
+
+test("ManhuaPan serves only reviewed titles, refuses hidden/unknown ids and locked or foreign data, and labels variant chapters", async () => {
+  const dir = "modules/manhuapan/fixtures";
+  const fx = {
+    home: await text(`${dir}/home.json`),
+    details: await text(`${dir}/details.json`),
+    locked: await text(`${dir}/details-locked.json`),
+    adultTag: await text(`${dir}/details-adult-tag.json`),
+    mismatch: await text(`${dir}/details-mismatch.json`),
+    chapter: await text(`${dir}/chapter.json`),
+    otherTitle: await text(`${dir}/chapter-other-title.json`),
+    foreignImage: await text(`${dir}/chapter-foreign-image.json`),
+  };
+  const manifest = await json("modules/manhuapan/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["www.manhuapan.com", "img.fzacg.com"]);
+  assert.equal(manifest.language, "zh");
+  const source = await text("modules/manhuapan/index.js");
+  const snapshot = JSON.parse(source.match(/const SNAPSHOT = (\{.*\});/)[1]);
+  assert.ok(snapshot.clean.length >= 60, "at least 60 reviewed-clean titles");
+  const cleanSlugs = new Set(snapshot.clean.map((row) => row[0]));
+  assert.equal(snapshot.hidden.filter((slug) => cleanSlugs.has(slug)).length, 0, "no title is both clean and hidden");
+  for (const adult of ["quanyuan-aomijia", "yishijie-shushu", "qing-zhi-luwei", "gantz", "wo-bei-shui-chengle-mei", "zai-yishijie-migong-kai-hougong", "darkness", "strawberry-100"]) {
+    assert.ok(snapshot.hidden.includes(adult) && !cleanSlugs.has(adult), `${adult} must be hidden`);
+  }
+
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const calls = [];
+  let mode = "ok";
+  const bodies = { ok: fx.details, locked: fx.locked, adultTag: fx.adultTag, mismatch: fx.mismatch };
+  const ctx = await loadModule("modules/manhuapan/index.js", {
+    fetchv2: async (url, headers) => {
+      calls.push(url);
+      assert.equal(headers.Referer, "https://www.manhuapan.com/");
+      assert.ok(["www.manhuapan.com", "img.fzacg.com"].includes(new URL(url).hostname));
+      if (new URL(url).hostname === "img.fzacg.com") {
+        assert.equal(headers.Range, "bytes=0-1023");
+        return response("", mode === "dead-images" ? 404 : 206);
+      }
+      if (mode === "challenge") return response("<html><title>Just a moment...</title>cf-chl-captcha</html>", 403);
+      if (mode === "empty") return response("  ");
+      if (/\/__data\.json$/.test(url) && new URL(url).pathname === "/__data.json") return response(fx.home);
+      const chapterMatch = new URL(url).pathname.match(/^\/([^/]+)\/([^/]+)\/__data\.json$/);
+      if (chapterMatch) {
+        if (mode === "other-title") return response(fx.otherTitle);
+        if (mode === "foreign-image") return response(fx.foreignImage);
+        if (chapterMatch[2] === "missing") return response("<html>404</html>", 404);
+        return response(fx.chapter);
+      }
+      return response(bodies[mode] || fx.details);
+    },
+  });
+  const id = "https://www.manhuapan.com/naruto/";
+
+  // Search / listings come from the shipped snapshot only.
+  const search = await ctx.searchResults("火影", 1);
+  assert.deepEqual(plain(search.items.map((item) => item.title)), ["火影忍者"]);
+  assert.equal(search.items[0].id, id);
+  assert.equal(search.items[0].image, "https://www.manhuapan.com/img/manhua/1.jpg");
+  const noCover = (await ctx.searchResults("柯南", 1)).items[0];
+  assert.equal(noCover.image, "https://www.manhuapan.com/img/manhua/none.jpg", "titles without a cover file use the site placeholder");
+  assert.equal((await ctx.searchResults("zzzxqv123", 1)).items.length, 0);
+  for (const adult of ["后宫", "成人", "ecchi", "夜之蜜语", "天降之物"]) assert.equal((await ctx.searchResults(adult, 1)).items.length, 0, adult);
+  assert.equal(calls.length, 0, "search must not touch the network");
+  const home = await ctx.discoveryHome();
+  assert.equal(home.sections[0].items[0].id, id, "latest feed puts the freshly updated reviewed title first");
+  for (const item of home.sections.flatMap((section) => section.items)) {
+    assert.ok(cleanSlugs.has(decodeURIComponent(new URL(item.id).pathname.split("/")[1])));
+    assert.notEqual(item.id, "https://www.manhuapan.com/fixture-adult/");
+  }
+
+  // Details and chapters.
+  const details = await ctx.extractDetails(id);
+  assert.equal(details.title, "火影忍者");
+  assert.deepEqual(plain(details.genres), ["忍者", "热血", "友情"]);
+  assert.equal(details.status, "Completed");
+  const chapters = await ctx.extractChapters(id);
+  assert.deepEqual(plain(chapters.map((chapter) => chapter.title)), [
+    "700话", "699话", "699尝鲜版 [试看/尝鲜版]", "博人传第28话", "外传：满月照耀下的路 [外传/特别]",
+    "698网友汉化 [非官方/汉化/外文版]", "1话", "3话",
+  ], "site order kept, variants labelled, other title's chapter dropped");
+  assert.deepEqual(plain(chapters.map((chapter) => chapter.number)), [700, 699, null, null, null, null, 1, 3]);
+  assert.ok(chapters.every((chapter) => chapter.id.startsWith("https://www.manhuapan.com/naruto/")));
+  assert.equal(chapters[3].id, "https://www.manhuapan.com/naruto/brz28/");
+
+  // Images.
+  const pages = await ctx.extractImages("https://www.manhuapan.com/naruto/1/");
+  assert.deepEqual(plain(pages.map((page) => page.url)), [
+    "https://img.fzacg.com/2020/12/a001.jpg", "https://img.fzacg.com/2020/12/a002.jpg", "https://img.fzacg.com/2020/12/a003.webp",
+  ]);
+  assert.ok(pages.every((page) => page.headers.Referer === "https://www.manhuapan.com/"));
+
+  // Hidden, unknown and malformed ids are refused without any request.
+  calls.length = 0;
+  for (const slug of ["gantz", "darkness", "fixture-adult", "not-in-snapshot", "..", "naruto%2F..%2Fgantz"]) {
+    const sid = `https://www.manhuapan.com/${slug}/`;
+    await assert.rejects(() => ctx.extractDetails(sid), /not available|not in the reviewed|Invalid/, `details ${slug}`);
+    await assert.rejects(() => ctx.extractChapters(sid), /not available|not in the reviewed|Invalid/, `chapters ${slug}`);
+    await assert.rejects(() => ctx.extractImages(`${sid}1/`), /not available|not in the reviewed|Invalid/, `images ${slug}`);
+  }
+  for (const bad of ["https://evil.example/naruto/1/", "https://www.manhuapan.com/naruto/", "https://www.manhuapan.com/naruto/1/2/", "https://www.manhuapan.com/naruto/1/?x=1", "naruto"]) {
+    await assert.rejects(() => ctx.extractImages(bad), /Invalid|allowlist/, bad);
+  }
+  await assert.rejects(() => ctx.extractDetails("https://www.manhuapan.com/naruto/1/"), /Invalid/);
+  assert.equal(calls.length, 0, "refused ids must not reach the network");
+
+  // Live safety re-checks.
+  mode = "locked";
+  await assert.rejects(() => ctx.extractChapters(id), /locked or paid/);
+  mode = "adultTag";
+  await assert.rejects(() => ctx.extractDetails(id), /not available/);
+  await assert.rejects(() => ctx.extractChapters(id), /not available/);
+  mode = "mismatch";
+  await assert.rejects(() => ctx.extractChapters(id), /does not match the reviewed/);
+  mode = "other-title";
+  await assert.rejects(() => ctx.extractImages("https://www.manhuapan.com/naruto/1/"), /does not belong/);
+  mode = "foreign-image";
+  await assert.rejects(() => ctx.extractImages("https://www.manhuapan.com/naruto/1/"), /unsupported page image/);
+  mode = "dead-images";
+  await assert.rejects(() => ctx.extractImages("https://www.manhuapan.com/naruto/1/"), /pages are missing on the site/);
+  mode = "ok";
+  await assert.rejects(() => ctx.extractImages("https://www.manhuapan.com/naruto/missing/"), /HTTP 404/);
+  mode = "challenge";
+  await assert.rejects(() => ctx.extractDetails(id), /HTTP 403|challenge/);
+  mode = "empty";
+  await assert.rejects(() => ctx.extractDetails(id), /empty response/);
+});

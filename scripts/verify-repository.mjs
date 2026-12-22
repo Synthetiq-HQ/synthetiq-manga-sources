@@ -37,6 +37,7 @@ const expectedHandlers = {
   "scan-vf": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "tortuga-ceviri": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "vortex-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  toonary: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   aniverse: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangaverse: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   webton: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
@@ -70,9 +71,15 @@ const expectedHandlers = {
   onma: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "manga-scantrad": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "team-x": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "in-manga": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  truyenqq: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangaswan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  mangaclub: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  manhuapan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   mangadoom: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "azora-manga": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   openmanga: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  trmanga: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   webtoons: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
 };
 

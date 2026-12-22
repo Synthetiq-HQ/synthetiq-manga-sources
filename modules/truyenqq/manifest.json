@@ -1,0 +1,59 @@
+{
+  "allowedHosts": [
+    "truyenqqko.com",
+    "hinhhinh.com",
+    "*.hinhhinh.com",
+    "truyenvua.com",
+    "*.truyenvua.com",
+    "hinhtruyen.com",
+    "*.hinhtruyen.com",
+    "tintruyen.net",
+    "*.tintruyen.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://truyenqqko.com"
+  },
+  "baseURL": "https://truyenqqko.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/truyenqq/index.js",
+    "sha256": "691a36af7141b0ad2ae3ecc7ca6268d8daac073131032416c280862ac96df2d0"
+  },
+  "familyID": "truyenqq",
+  "icon": {
+    "path": "modules/truyenqq/icon.png",
+    "sha256": "ba9f480804de4cfcf89678192265e413da2cdd0ca28bb3902dca70e951220fe4"
+  },
+  "id": "truyenqq",
+  "language": "vi",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "TruyenQQ",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/truyenqq",
+  "version": "0.1.0"
+}

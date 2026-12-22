@@ -521,6 +521,59 @@
   "lelmanga": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapterlist"]
+  },
+  "trmanga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesRef)", "seriesPrefix"]
+  },
+  "mangarw": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, ref)",
+    "does not belong to the selected title",
+    "Number(owner[2]) !== chapter.series"
+   ]
+  },
+  "in-manga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "ref.slug.toLowerCase() !== slug.toLowerCase()",
+    "chapter is not part of this series"
+   ]
+  },
+  "truyenqq": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix",
+    "does not belong to the selected title"
+   ]
+  },
+  "toonary": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function chaptersFrom(content, seriesURL)", "does not belong to the selected title"]
+  },
+  "mangaswan": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChapterRows(html, category)",
+    "does not belong to the title that was checked"
+   ]
+  },
+  "mangaclub": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChapterRows(html, category)",
+    "does not belong to the title that was checked"
+   ]
+  },
+  "manhuapan": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChapters(entry, list)",
+    "function chapterFromId(id)"
+   ]
   }
  }
 }
