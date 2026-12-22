@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "openlibrary.org",
+    "covers.openlibrary.org",
+    "archive.org",
+    "*.archive.org",
+    "*.us.archive.org",
+    "*.ca.archive.org",
+    "*.eu.archive.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://openlibrary.org/developers/api",
+    "licenseName": "Open Library metadata (CC0); publicly downloadable archive.org files",
+    "website": "https://openlibrary.org"
+  },
+  "baseURL": "https://openlibrary.org",
+  "capabilities": [
+    "popular",
+    "search",
+    "details",
+    "resources",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "publication",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/openlibrary/index.js",
+    "sha256": "07f2de162ddb22f5756641482883269789ea2087c84b014c280b1e022b709bb5"
+  },
+  "familyID": "openlibrary",
+  "icon": {
+    "path": "modules/openlibrary/icon.png",
+    "sha256": "eaa4f5e409d15ff4fcfd423ef63ad0e29058a742a1222b6a875988bb908fa238"
+  },
+  "id": "openlibrary",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 131072,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Open Library",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/openlibrary",
+  "version": "0.1.0"
+}

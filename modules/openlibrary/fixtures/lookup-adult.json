@@ -1,0 +1,40 @@
+{
+ "numFound": 1,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 1,
+ "q": "x",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "A. Writer"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900001W",
+   "title": "Quiet Gardens",
+   "subject": [
+    "Gardens",
+    "Erotic literature"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900001M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "quietgardens0000writ"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+  "allowedHosts": [
+    "lightnovelheaven.com",
+    "*.lightnovelheaven.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://lightnovelheaven.com"
+  },
+  "baseURL": "https://lightnovelheaven.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/lightnovelheaven/index.js",
+    "sha256": "b0a5c940632877e2b5869aef77b8547916ce2327f0c36985692577389e45d475"
+  },
+  "familyID": "lightnovelheaven",
+  "icon": {
+    "path": "modules/lightnovelheaven/icon.png",
+    "sha256": "a00945fa5c576d2cc4ee176a34ca2f2efca5b7f523edf0af76c419c9f3e46c5f"
+  },
+  "id": "lightnovelheaven",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "LightNovelHeaven",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://lightnovelheaven.com",
+  "version": "0.1.0"
+}

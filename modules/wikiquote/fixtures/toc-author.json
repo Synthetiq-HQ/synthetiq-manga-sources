@@ -1,0 +1,101 @@
+{
+ "parse": {
+  "title": "Fixture Author",
+  "pageid": 11,
+  "tocdata": {
+   "sections": [
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "Quotes",
+     "number": "1",
+     "index": "1",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 100,
+     "anchor": "Quotes"
+    },
+    {
+     "tocLevel": 2,
+     "hLevel": 3,
+     "line": "<i>Early works</i> (1975)",
+     "number": "2",
+     "index": "2",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 900,
+     "anchor": "Early_works_(1975)"
+    },
+    {
+     "tocLevel": 2,
+     "hLevel": 3,
+     "line": "Late works",
+     "number": "3",
+     "index": "3",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 40000,
+     "anchor": "Late_works"
+    },
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "Misattributed",
+     "number": "4",
+     "index": "4",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 70000,
+     "anchor": "Misattributed"
+    },
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "Pointer",
+     "number": "5",
+     "index": "5",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 79950,
+     "anchor": "Pointer"
+    },
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "See also",
+     "number": "6",
+     "index": "6",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 80000,
+     "anchor": "See_also"
+    },
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "Sexuality",
+     "number": "7",
+     "index": "7",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 80200,
+     "anchor": "Sexuality"
+    },
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "External links",
+     "number": "8",
+     "index": "8",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 80300,
+     "anchor": "External_links"
+    },
+    {
+     "tocLevel": 1,
+     "hLevel": 2,
+     "line": "From template",
+     "number": "9",
+     "index": "T-1",
+     "fromTitle": "Fixture_Author",
+     "codepointOffset": 80400,
+     "anchor": "From_template"
+    }
+   ],
+   "extensionData": []
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "created": 1,
+ "d1": "ia800000.us.archive.org",
+ "dir": "/0/items/adventureofsherl0000unse",
+ "files": [
+  {
+   "name": "adventureofsherl0000unse_djvu.txt",
+   "source": "derivative",
+   "format": "DjVuTXT",
+   "size": "90000"
+  }
+ ],
+ "metadata": {
+  "identifier": "adventureofsherl0000unse",
+  "mediatype": "texts",
+  "title": "The Adventures of Sherlock Holmes"
+ },
+ "server": "ia800000.us.archive.org"
+}

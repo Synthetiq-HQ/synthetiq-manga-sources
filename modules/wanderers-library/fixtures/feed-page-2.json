@@ -1,0 +1,27 @@
+{
+ "data": {
+  "pages": {
+   "edges": [
+    {
+     "node": {
+      "url": "http://wanderers-library.wikidot.com/fixture-second",
+      "wikidotInfo": {
+       "title": "Second Page Story",
+       "tags": [
+        "entry",
+        "prose",
+        "drama"
+       ],
+       "rating": 20,
+       "thumbnailUrl": null
+      }
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": null
+   }
+  }
+ }
+}

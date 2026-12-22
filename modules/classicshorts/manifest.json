@@ -1,0 +1,46 @@
+{
+  "allowedHosts": [
+    "www.classicshorts.com",
+    "classicshorts.com"
+  ],
+  "attribution": {
+    "author": "Classic Short Stories (stories by their original authors)",
+    "website": "https://www.classicshorts.com"
+  },
+  "baseURL": "https://www.classicshorts.com",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/classicshorts/index.js",
+    "sha256": "7bad340365a81bed4b664ddfe4a60f144594d0d1e6b2b585aff90bba0282ed96"
+  },
+  "familyID": "classicshorts",
+  "icon": {
+    "path": "modules/classicshorts/icon.png",
+    "sha256": "9899d1c07f4a995f4f64254e53e38d09ddf5081620f374358cb66fa5f1649848"
+  },
+  "id": "classicshorts",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Classic Short Stories",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://www.classicshorts.com",
+  "version": "0.1.0"
+}

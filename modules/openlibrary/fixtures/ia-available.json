@@ -1,0 +1,29 @@
+{
+ "responseHeader": {
+  "status": 0
+ },
+ "response": {
+  "numFound": 6,
+  "start": 0,
+  "docs": [
+   {
+    "identifier": "adventureofsherl0000unse"
+   },
+   {
+    "identifier": "alicesadventures00carr_9"
+   },
+   {
+    "identifier": "quietgardens0000writ"
+   },
+   {
+    "identifier": "sexlifeofplants0000bota"
+   },
+   {
+    "identifier": "modernnovel0000mode"
+   },
+   {
+    "identifier": "memoirswoman0000clel"
+   }
+  ]
+ }
+}

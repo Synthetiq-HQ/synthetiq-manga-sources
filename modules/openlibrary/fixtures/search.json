@@ -1,0 +1,363 @@
+{
+ "numFound": 120,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 120,
+ "q": "fixture",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "Arthur Conan Doyle"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL262421W",
+   "title": "The Adventures of Sherlock Holmes [12 stories]",
+   "subject": [
+    "Detective and mystery stories",
+    "Fiction",
+    "Classic Literature"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL47078012M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "adventureofsherl0000unse"
+      ],
+      "ebook_access": "public",
+      "cover_i": 6717853
+     }
+    ]
+   },
+   "cover_i": 6717853
+  },
+  {
+   "author_name": [
+    "Lewis Carroll"
+   ],
+   "first_publish_year": 1865,
+   "key": "/works/OL138052W",
+   "title": "Alice's Adventures in Wonderland",
+   "subject": [
+    "Fantasy fiction",
+    "Children's stories"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL26280315M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "alicesadventures00carr_9"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "A. Writer"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900001W",
+   "title": "Quiet Gardens",
+   "subject": [
+    "Gardens",
+    "Erotic literature"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900001M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "quietgardens0000writ"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "B. Writer"
+   ],
+   "first_publish_year": 2020,
+   "key": "/works/OL900002W",
+   "title": "Untitled Notes",
+   "subject": [],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900002M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "untitlednotes0000writ"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "C. Botanist"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900003W",
+   "title": "The Sex Life of Plants",
+   "subject": [
+    "Botany"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900003M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "sexlifeofplants0000bota"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "D. Narrator"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900004W",
+   "title": "Sounds of the Sea",
+   "subject": [
+    "Ocean",
+    "Nature"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900004M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "soundsofsea_1907_audio"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "Arthur Conan Doyle"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL262421W",
+   "title": "The Adventures of Sherlock Holmes [12 stories]",
+   "subject": [
+    "Detective and mystery stories"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL47078012M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "adventureofsherl0000unse"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "E. Author"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900005W",
+   "title": "Borrow Only Novel",
+   "subject": [
+    "Fiction"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900005M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "borrowonly0000auth"
+      ],
+      "ebook_access": "borrowable"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "Erotica Biblion Society"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900006W",
+   "title": "Private Cabinet",
+   "subject": [
+    "Antiquities"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900006M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "privatecabinet0000erot"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "F. Auteur"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900007W",
+   "title": "Livre francais",
+   "subject": [
+    "Fiction"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900007M",
+      "title": "Edition",
+      "language": [
+       "fre"
+      ],
+      "ia": [
+       "livrefrancais0000aute"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "G. Modern"
+   ],
+   "first_publish_year": 2019,
+   "key": "/works/OL900008W",
+   "title": "A Modern Novel",
+   "subject": [
+    "Fiction"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900008M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "modernnovel0000mode"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  },
+  {
+   "author_name": [
+    "John Cleland"
+   ],
+   "first_publish_year": 1749,
+   "key": "/works/OL900009W",
+   "title": "Memoirs of a Woman of Pleasure",
+   "subject": [
+    "Fiction"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900009M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "memoirswoman0000clel"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  }
+ ]
+}

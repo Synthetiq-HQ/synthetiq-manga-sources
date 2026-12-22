@@ -1,0 +1,50 @@
+{
+  "allowedHosts": [
+    "www.wuxiaworld.com",
+    "wuxiaworld.com",
+    "lite.wuxiaworld.com",
+    "cdn.wuxiaworld.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://www.wuxiaworld.com"
+  },
+  "baseURL": "https://www.wuxiaworld.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/wuxiaworld/index.js",
+    "sha256": "aa7ac462b6f90465e17abf77fffa2163832d54bd59e0cf90e534d76ad6b57716"
+  },
+  "familyID": "wuxiaworld",
+  "icon": {
+    "path": "modules/wuxiaworld/icon.png",
+    "sha256": "96d1cee961b38615815c9b112be28dc4224aa59562470f26b00761f72ef6ac92"
+  },
+  "id": "wuxiaworld",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Wuxiaworld",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://www.wuxiaworld.com",
+  "version": "0.1.0"
+}

@@ -1,0 +1,149 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 11,
+    "ns": 0,
+    "title": "Fixture Author",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Novelists from the United States"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Living people"
+     },
+     {
+      "ns": 14,
+      "title": "Category:People cleanup"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Fixture Stubs"
+     }
+    ],
+    "thumbnail": {
+     "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Fixture_author.jpg/320px-Fixture_author.jpg?utm_source=en.wikiquote.org&utm_campaign=api&utm_content=thumbnail",
+     "width": 320,
+     "height": 400
+    },
+    "extract": "Fixture Author (born 1950) is an invented American novelist used for tests.\n\nSee also: nothing."
+   },
+   {
+    "pageid": 12,
+    "ns": 0,
+    "title": "Fixture Stub",
+    "length": 600,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Proverbs"
+     }
+    ],
+    "extract": "A tiny page without sections."
+   },
+   {
+    "pageid": 13,
+    "ns": 0,
+    "title": "Erotic Fixture",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Literature"
+     }
+    ],
+    "extract": "A book."
+   },
+   {
+    "pageid": 14,
+    "ns": 0,
+    "title": "Fixture Studio Person",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Actors from England"
+     }
+    ],
+    "extract": "Fixture Studio Person (born 1980) is a British pornographic actor and director."
+   },
+   {
+    "pageid": 15,
+    "ns": 0,
+    "title": "Fixture Listing",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Disambiguation pages"
+     }
+    ],
+    "extract": "Fixture Listing may refer to:"
+   },
+   {
+    "pageid": 16,
+    "ns": 0,
+    "title": "Fixture Garden",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Human sexuality"
+     }
+    ],
+    "extract": "A garden."
+   },
+   {
+    "pageid": 17,
+    "ns": 0,
+    "title": "Fixture Redirect",
+    "length": 90000,
+    "redirect": true,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Redirects connected to a Wikidata item"
+     }
+    ],
+    "extract": ""
+   },
+   {
+    "pageid": 18,
+    "ns": 0,
+    "title": "List of fixture films (A–C)",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Films"
+     }
+    ],
+    "extract": "A list."
+   },
+   {
+    "pageid": 19,
+    "ns": 0,
+    "title": "Fixture Theme",
+    "length": 90000,
+    "index": 1,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Themes"
+     }
+    ],
+    "extract": "Quotations about fixtures."
+   },
+   {
+    "title": "Fixture Missing",
+    "ns": 0,
+    "missing": true,
+    "categories": []
+   }
+  ]
+ }
+}

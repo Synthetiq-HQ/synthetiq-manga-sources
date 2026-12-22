@@ -1,0 +1,43 @@
+{
+ "numFound": 1,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 1,
+ "q": "x",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "Arthur Conan Doyle"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL262421W",
+   "title": "The Adventures of Sherlock Holmes [12 stories]",
+   "subject": [
+    "Detective and mystery stories",
+    "Fiction",
+    "Classic Literature"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL47078012M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "adventureofsherl0000unse"
+      ],
+      "ebook_access": "public",
+      "cover_i": 6717853
+     }
+    ]
+   },
+   "cover_i": 6717853
+  }
+ ]
+}

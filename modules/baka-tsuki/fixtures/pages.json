@@ -1,0 +1,270 @@
+[
+ {
+  "pageid": 1,
+  "ns": 0,
+  "title": "Fixture Saga",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Completed Project"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Fantasy"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Adventure"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Dengeki Bunko"
+   }
+  ],
+  "thumbnail": {
+   "source": "https://www.baka-tsuki.org/project/thumb.php?f=Fixture_Saga_cover.jpg&width=320",
+   "width": 320,
+   "height": 450
+  },
+  "wikitext": "{{Template:Status}}\n'''Fixture Saga''' (フィクスチャ) is a Japanese light novel written by [[Category:Test Author|Ada Writer]] and illustrated by Bo Painter.\n\n== Story Synopsis ==\nA courier crosses an invented continent with a talking lantern. Pure test data.\n\n== Series Information ==\n* '''Genre''': Adventure, Fantasy.\n* '''Author''': Ada Writer\n* '''Series Status''': Completed\n\n== Fixture Saga by Ada Writer ==\n* [[Fixture Saga:Volume 1 Prologue|Prologue]]\n* [[Fixture Saga:Volume 1 Chapter 1|Chapter 1]]\n* [[Fixture Saga:Volume 1 Chapter 2|Chapter 2]]\n* [[Fixture Saga:Volume 1 Chapter 10|Chapter 10]]\n* [[Fixture Saga:Volume 1 Epilogue|Epilogue]]\n[[Category:Genre - Fantasy]]",
+  "length": 2200
+ },
+ {
+  "pageid": 2,
+  "ns": 0,
+  "title": "Fixture Ecchi Tale",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Active Projects"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Ecchi"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Comedy"
+   }
+  ],
+  "thumbnail": {
+   "source": "https://www.baka-tsuki.org/project/thumb.php?f=Fixture_Ecchi.jpg&width=320",
+   "width": 320,
+   "height": 450
+  },
+  "wikitext": "Genre: Comedy, Ecchi",
+  "length": 900
+ },
+ {
+  "pageid": 3,
+  "ns": 0,
+  "title": "Fixture Abandoned Tale",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Abandoned"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Action"
+   }
+  ],
+  "wikitext": "Genre: Action",
+  "length": 900
+ },
+ {
+  "pageid": 4,
+  "ns": 0,
+  "title": "Fixture Spanish Tale ~ (Spanish)",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Action"
+   }
+  ],
+  "wikitext": "Genre: Action",
+  "length": 900
+ },
+ {
+  "pageid": 5,
+  "ns": 0,
+  "title": "Fixture Unknown",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Active Projects"
+   }
+  ],
+  "wikitext": "'''Fixture Unknown''' is a test novel.\n\n== Series Information ==\n* '''Genre''': Action, Comedy.\n* '''Author''': Cy Scribe",
+  "length": 900
+ },
+ {
+  "pageid": 6,
+  "ns": 0,
+  "title": "Fixture Unknown Adult",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Active Projects"
+   }
+  ],
+  "wikitext": "'''Fixture Unknown Adult''' is a test novel.\n* '''Genre''': Action, Harem.",
+  "length": 900
+ },
+ {
+  "pageid": 7,
+  "ns": 0,
+  "title": "Fixture Mystery Box",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Active Projects"
+   }
+  ],
+  "wikitext": "'''Fixture Mystery Box''' is a test novel without any genre information.",
+  "length": 900
+ },
+ {
+  "pageid": 8,
+  "ns": 0,
+  "title": "Strike Witches",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Active Projects"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Action"
+   }
+  ],
+  "wikitext": "Genre: Action",
+  "length": 900
+ },
+ {
+  "pageid": 9,
+  "ns": 0,
+  "title": "Hyouka",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Stalled Projects"
+   }
+  ],
+  "wikitext": "No genre line here, covered by the reviewed snapshot.",
+  "length": 900
+ },
+ {
+  "pageid": 10,
+  "ns": 0,
+  "title": "Fixture Web Serial",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Web novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Active Projects"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Mystery"
+   }
+  ],
+  "wikitext": "Genre: Mystery",
+  "length": 900
+ },
+ {
+  "pageid": 12,
+  "ns": 0,
+  "title": "Fixture Hidden Words",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   }
+  ],
+  "wikitext": "Genre: Drama. R-18 scenes.",
+  "length": 900
+ },
+ {
+  "pageid": 13,
+  "ns": 0,
+  "title": "Fixture Mature Saga",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Light novel (English)"
+   },
+   {
+    "ns": 14,
+    "title": "Category:Genre - Mature"
+   }
+  ],
+  "wikitext": "Genre: Drama",
+  "length": 900
+ },
+ {
+  "pageid": 14,
+  "ns": 0,
+  "title": "Fixture Clean Elsewhere (Other)",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Category talk"
+   }
+  ],
+  "wikitext": "x",
+  "length": 100
+ },
+ {
+  "pageid": 15,
+  "ns": 0,
+  "title": "Not A Novel",
+  "categories": [
+   {
+    "ns": 14,
+    "title": "Category:Help Page"
+   }
+  ],
+  "wikitext": "Genre: Action",
+  "length": 100
+ }
+]

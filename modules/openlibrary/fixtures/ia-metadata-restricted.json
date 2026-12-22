@@ -1,0 +1,57 @@
+{
+ "created": 1,
+ "d1": "ia800000.us.archive.org",
+ "dir": "/0/items/adventureofsherl0000unse",
+ "files": [
+  {
+   "name": "adventureofsherl0000unse.pdf",
+   "source": "derivative",
+   "format": "Text PDF",
+   "size": "15450422"
+  },
+  {
+   "name": "adventureofsherl0000unse.epub",
+   "source": "derivative",
+   "format": "EPUB",
+   "size": "5111175"
+  },
+  {
+   "name": "adventureofsherl0000unse_lcp.epub",
+   "source": "derivative",
+   "format": "LCP Encrypted EPUB",
+   "size": "5200000"
+  },
+  {
+   "name": "adventureofsherl0000unse_empty.pdf",
+   "source": "derivative",
+   "format": "Text PDF",
+   "size": "0"
+  },
+  {
+   "name": "secret.pdf",
+   "source": "derivative",
+   "format": "Text PDF",
+   "size": "1234",
+   "private": "true"
+  },
+  {
+   "name": "adventureofsherl0000unse_djvu.txt",
+   "source": "derivative",
+   "format": "DjVuTXT",
+   "size": "90000"
+  },
+  {
+   "name": "sub dir/odd name's (1).pdf",
+   "source": "derivative",
+   "format": "Image Container PDF",
+   "size": "20000000"
+  }
+ ],
+ "metadata": {
+  "identifier": "adventureofsherl0000unse",
+  "mediatype": "texts",
+  "title": "The Adventures of Sherlock Holmes",
+  "access-restricted-item": "true"
+ },
+ "server": "ia800000.us.archive.org"
+}

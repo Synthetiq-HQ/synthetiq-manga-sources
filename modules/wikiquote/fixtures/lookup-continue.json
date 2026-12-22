@@ -1,0 +1,21 @@
+{
+ "continue": {
+  "clcontinue": "11|Fixture_Stubs",
+  "continue": "||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 11,
+    "ns": 0,
+    "title": "Fixture Author",
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Living people"
+     }
+    ]
+   }
+  ]
+ }
+}
