@@ -582,6 +582,10 @@
   "leercapitulo": {
    "chapterScope": "selected-series-dom",
    "requiredCodeFragments": ["function chaptersFrom(html, seriesURL)", "does not belong to the selected title"]
+  },
+  "dreamscan": {
+   "chapterScope": "api",
+   "requiredCodeFragments": ["data.mangaSlug", "does not belong to the selected title"]
   }
  }
 }

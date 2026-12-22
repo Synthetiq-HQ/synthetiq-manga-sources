@@ -1,0 +1,103 @@
+[
+ {
+  "slug": "fixture-alpha",
+  "title": "Fixture Alpha",
+  "cover": "/covers/fixture-alpha.jpg",
+  "type": "Manga",
+  "format": "Manga",
+  "isWebtoon": false,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": [
+   "Action"
+  ],
+  "isNsfw": false
+ },
+ {
+  "slug": "fixture-beta",
+  "title": "Fixture & Beta",
+  "cover": "/covers/fixture-beta.jpg",
+  "type": "Webtoon",
+  "format": "Webtoon",
+  "isWebtoon": true,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": [],
+  "isNsfw": false
+ },
+ {
+  "slug": "fixture-flagged",
+  "title": "Fixture Flagged",
+  "cover": "/covers/fixture-flagged.jpg",
+  "type": "Manga",
+  "format": "Manga",
+  "isWebtoon": false,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": [],
+  "isNsfw": true
+ },
+ {
+  "slug": "fixture-ecchi",
+  "title": "Fixture Ecchi",
+  "cover": "/covers/fixture-ecchi.jpg",
+  "type": "Manga",
+  "format": "Manga",
+  "isWebtoon": false,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": [
+   "Ecchi"
+  ],
+  "isNsfw": false
+ },
+ {
+  "slug": "fixture-harem",
+  "title": "Fixture Harem",
+  "cover": "/covers/fixture-harem.jpg",
+  "type": "Manga",
+  "format": "Manga",
+  "isWebtoon": false,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": [
+   "harem"
+  ],
+  "isNsfw": false
+ },
+ {
+  "slug": "fixture-noflag",
+  "title": "Fixture NoFlag",
+  "cover": "/covers/fixture-noflag.jpg",
+  "type": "Manga",
+  "format": "Manga",
+  "isWebtoon": false,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": []
+ },
+ {
+  "slug": "fixture-comic",
+  "title": "Fixture Comic",
+  "cover": "/covers/fixture-comic.jpg",
+  "type": "Manga",
+  "format": "Manga",
+  "isWebtoon": false,
+  "isComic": true,
+  "isFrancoBelge": false,
+  "genres": [],
+  "isNsfw": false
+ },
+ {
+  "slug": "fixture-album",
+  "title": "Fixture Album",
+  "cover": "/covers/fixture-album.jpg",
+  "type": "Comics",
+  "format": "Comics",
+  "isWebtoon": false,
+  "isComic": false,
+  "isFrancoBelge": false,
+  "genres": [],
+  "isNsfw": false
+ }
+]

@@ -2364,6 +2364,25 @@
         "path": "modules/leercapitulo/icon.png",
         "sha256": "448feeb456184c1f414a1e69d57996f604bf2474ab12bafc2a3872cd4112e6aa"
       }
+    },
+    {
+      "id": "dreamscan",
+      "familyID": "dreamscan",
+      "name": "DreamScan",
+      "version": "0.1.0",
+      "language": "multi",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/dreamscan/manifest.json",
+        "sha256": "d3b4d60969237552ce86abe1e1edc24ae1f81f17e0b7cb4463ad4f9143baccf3"
+      },
+      "icon": {
+        "path": "modules/dreamscan/icon.png",
+        "sha256": "3b0f16096234d2a035cc6e02c933fc3d427c0e5cbb976ff5c0e98e1745814560"
+      }
     }
   ],
   "repository": {

@@ -7818,3 +7818,244 @@ test("LeerCapitulo ranks search cards (exact, prefix, all words) before spending
   assert.equal(result.items.length, 4);
   assert.equal(result.items[2].title, "The Great Kingdom Wars");
 });
+
+
+function imageProbe(url) {
+  // Ranged first-page probe: id=bm90YW5pbWFnZQ is a 404 text body, id=bG9nbw a 12 KB logo.
+  if (url.includes("id=bm90YW5pbWFnZQ")) return response("Erreur scan 404", 404, { "content-type": "text/plain" });
+  if (url.includes("id=dGV4dA")) return { ...response("Erreur scan", 200, { "content-type": "text/plain" }), contentType: "text/plain" };
+  const total = url.includes("id=bG9nbw") ? 12000 : 500000;
+  return { ...response("", 206, { "content-range": `bytes 0-2047/${total}`, "content-type": "image/jpeg" }), contentType: "image/jpeg" };
+}
+
+test("DreamScan parses search, feeds, details, chapters and page images behind the adult gate", async () => {
+  const dir = "modules/dreamscan/fixtures";
+  const fx = {
+    catalog: await text(`${dir}/catalog.json`),
+    search: await text(`${dir}/search.json`),
+    series: await text(`${dir}/series.json`),
+    read: await text(`${dir}/read.json`),
+  };
+  const manifest = await json("modules/dreamscan/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["dreamscan.cc", "*.mangadex.network"]);
+  const requests = [];
+  const headersSeen = [];
+  const module = await loadModule("modules/dreamscan/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url, headers) => {
+      requests.push(url);
+      headersSeen.push(headers);
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      assert.ok(url.startsWith("https://dreamscan.cc/"));
+      if (/\/proxy\/scan\?|mangadex\.network/.test(url)) return imageProbe(url);
+      if (url.includes("/api/search?q=zzzz")) return response("[]");
+      if (url.includes("/api/search?")) return response(fx.search);
+      if (url.includes("/api/catalog?")) return response(fx.catalog);
+      if (url.includes("/api/read/")) return response(fx.read);
+      if (url.endsWith("/api/manga/fixture-alpha")) return response(fx.series);
+      if (url.endsWith("/api/manga/fixture-beta")) return response(JSON.stringify({ ...JSON.parse(fx.series), slug: "fixture-beta", title: "Fixture & Beta", type: "Webtoon" }));
+      if (url.endsWith("/api/manga/fixture-new")) return response(JSON.stringify({ ...JSON.parse(fx.series), slug: "fixture-new", title: "Fixture New", genres: [] }));
+      if (url.endsWith("/api/manga/fixture-ecchi")) return response(JSON.stringify({ ...JSON.parse(fx.series), slug: "fixture-ecchi", genres: ["Ecchi"] }));
+      if (url.endsWith("/api/manga/fixture-flagged")) return response(JSON.stringify({ ...JSON.parse(fx.series), slug: "fixture-flagged", isNsfw: true }));
+      if (url.endsWith("/api/manga/fixture-noflag")) {
+        const { isNsfw, ...rest } = JSON.parse(fx.series);
+        return response(JSON.stringify({ ...rest, slug: "fixture-noflag" }));
+      }
+      if (url.endsWith("/api/manga/fixture-other")) return response(JSON.stringify({ ...JSON.parse(fx.series), slug: "fixture-other", chapters: [] }));
+      if (url.endsWith("/api/manga/fixture-gone")) return response(JSON.stringify({ error: true, message: "Manga introuvable" }));
+      return response("<html>nothing</html>", 404);
+    },
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  const search = plain(await module.searchResults("fixture", 1));
+  // Flagged, adult-genre, harem, unflagged-record and comic rows are all hidden.
+  assert.deepEqual(search.items.map((item) => item.title), ["Fixture Alpha", "Fixture & Beta"]);
+  assert.equal(search.items[0].id, "https://dreamscan.cc/manga/fixture-alpha");
+  assert.equal(search.items[0].image, "https://dreamscan.cc/covers/fixture-alpha.jpg");
+  assert.deepEqual(plain(await module.searchResults("zzzz", 1)), { items: [], hasMore: false });
+  assert.deepEqual(plain(await module.searchResults("fixture", 2)), { items: [], hasMore: false });
+
+  const details = plain(await module.extractDetails(search.items[0].id));
+  assert.equal(details.title, "Fixture Alpha");
+  assert.equal(details.description, "Un manga de test.\n\nDeuxième ligne & fin.");
+  assert.deepEqual(details.genres, ["Action", "Aventure"]);
+  assert.deepEqual(details.authors, ["Auteur Un"]);
+  assert.equal(details.status, "En Cours");
+
+  // Paid / locked rows are never listed; mixed languages are labelled.
+  const chapters = plain(await module.extractChapters(search.items[0].id));
+  assert.deepEqual(chapters.map((chapter) => chapter.number), [3, 2.5, 2, 1, 1]);
+  assert.ok(chapters.every((chapter) => /^https:\/\/dreamscan\.cc\/read\/[A-Za-z0-9._%-]+\?manga=fixture-alpha$/.test(chapter.id)));
+  assert.ok(chapters.some((chapter) => chapter.language === "en" && chapter.title.endsWith("[EN]")));
+  assert.ok(!chapters.some((chapter) => /chapitre-4|chapitre-5/.test(chapter.id)));
+
+  const first = chapters.find((chapter) => chapter.id.includes("fixture-alpha-chapitre-1"));
+  const pages = plain(await module.extractImages(first.id));
+  assert.equal(pages.length, 3); // foreign hosts, odd queries and the duplicate are dropped
+  assert.ok(pages.every((page) => /^https:\/\/(?:dreamscan\.cc\/proxy\/scan\?id=|cmdxd98sb0x3yprd\.mangadex\.network\/data\/)/.test(page.url) && page.headers.Referer === "https://dreamscan.cc/"));
+  assert.ok(pages[1].url.endsWith("&fallback=fixture&p=2&ch=01&total=5"));
+
+  const home = plain(await module.discoveryHome());
+  assert.deepEqual(home.sections.map((section) => section.id), ["popular", "latest", "webtoons"]);
+  // Flagged, comic, sexual-title, odd-slug and duplicate cards are dropped.
+  assert.deepEqual(home.sections[0].items.map((item) => item.title), ["Fixture Alpha", "Fixture & Beta"]);
+  assert.ok(requests.some((url) => url.includes("/api/catalog?page=1&category=manga&sort=popular&nsfw=1")));
+  assert.ok(requests.some((url) => url.includes("category=webtoon")));
+  assert.equal((await module.discoveryFeed("latest", 2)).hasMore, true);
+  assert.ok(headersSeen.every((h) => h.Referer === "https://dreamscan.cc/" && !("User-Agent" in h)));
+
+  await assert.rejects(() => module.extractDetails("https://example.com/manga/x"), /Invalid DreamScan/);
+  await assert.rejects(() => module.extractImages("https://dreamscan.cc/manga/fixture-alpha"), /Invalid DreamScan/);
+  await assert.rejects(() => module.extractDetails("https://dreamscan.cc/manga/fixture-gone"), /introuvable/);
+});
+
+test("DreamScan refuses flagged, unflagged-record and adult-genre titles at every step and enforces chapter ownership", async () => {
+  const dir = "modules/dreamscan/fixtures";
+  const series = await text(`${dir}/series.json`);
+  const read = await text(`${dir}/read.json`);
+  const module = await loadModule("modules/dreamscan/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (/\/proxy\/scan\?|mangadex\.network/.test(url)) return imageProbe(url);
+      const slug = (url.match(/\/api\/manga\/([^/?]+)$/) || [])[1];
+      if (url.includes("/api/read/")) {
+        if (url.endsWith("fixture-alpha-chapitre-9")) return response(JSON.stringify({ ...JSON.parse(read), chapterSlug: "fixture-alpha-chapitre-9", mangaSlug: "someone-else" }));
+        if (url.endsWith("fixture-alpha-chapitre-8")) return response(JSON.stringify({ ...JSON.parse(read), chapterSlug: "fixture-alpha-chapitre-8", images: [] }));
+        return response(read);
+      }
+      const base = JSON.parse(series);
+      if (slug === "fixture-flagged") return response(JSON.stringify({ ...base, slug, isNsfw: true }));
+      if (slug === "fixture-noflag") { delete base.isNsfw; return response(JSON.stringify({ ...base, slug })); }
+      if (slug === "fixture-ecchi") return response(JSON.stringify({ ...base, slug, genres: ["Action", "Ecchi"] }));
+      if (slug === "fixture-comic") return response(JSON.stringify({ ...base, slug, type: "Comics", isComic: true }));
+      if (slug === "fixture-album") return response(JSON.stringify({ ...base, slug, editor: "Glénat", chapters: [{ num: "01", slug: "bdp-fixture-01", title: "Tome 01", remoteTome: "tome-01", remoteFolder: "fixture" }] }));
+      if (slug === "fixture-mismatch") return response(JSON.stringify({ ...base, slug: "other" }));
+      if (slug === "fixture-alpha") {
+        base.chapters.push({ num: "Chapitre 9", slug: "fixture-alpha-chapitre-9", title: "Chapitre 9", lang: "fr" });
+        base.chapters.push({ num: "Chapitre 8", slug: "fixture-alpha-chapitre-8", title: "Chapitre 8", lang: "fr" });
+        return response(JSON.stringify(base));
+      }
+      return response("{}", 404);
+    },
+  });
+  for (const slug of ["fixture-flagged", "fixture-noflag", "fixture-ecchi", "fixture-comic", "fixture-album"]) {
+    const id = `https://dreamscan.cc/manga/${slug}`;
+    await assert.rejects(() => module.extractDetails(id), /adult\/mature|outside this module/, slug);
+    await assert.rejects(() => module.extractChapters(id), /adult\/mature|outside this module/, slug);
+    await assert.rejects(() => module.extractImages(`https://dreamscan.cc/read/fixture-alpha-chapitre-1?manga=${slug}`), /adult\/mature|outside this module/, slug);
+  }
+  await assert.rejects(() => module.extractDetails("https://dreamscan.cc/manga/fixture-mismatch"), /does not match/);
+  // A chapter that is not in the selected title's list, or whose reader names another title, is refused.
+  await assert.rejects(() => module.extractImages("https://dreamscan.cc/read/other-chapter?manga=fixture-alpha"), /does not belong/);
+  await assert.rejects(() => module.extractImages("https://dreamscan.cc/read/fixture-alpha-chapitre-9?manga=fixture-alpha"), /does not belong/);
+  await assert.rejects(() => module.extractImages("https://dreamscan.cc/read/fixture-alpha-chapitre-8?manga=fixture-alpha"), /no readable pages/);
+  await assert.rejects(() => module.extractImages("https://dreamscan.cc/read/..%2Fx?manga=fixture-alpha"), /Invalid DreamScan/);
+});
+
+test("DreamScan listings cap live title lookups, hide unreadable titles and keep the reviewed snapshot", async () => {
+  const dir = "modules/dreamscan/fixtures";
+  const catalog = JSON.parse(await text(`${dir}/catalog.json`));
+  const series = JSON.parse(await text(`${dir}/series.json`));
+  const source = await text("modules/dreamscan/index.js");
+  const snapshot = source.match(/const SNAPSHOT = \{\s*blocked: "([^"]*)",\s*known: "([^"]*)",\s*empty: "([^"]*)",/);
+  assert.ok(snapshot, "snapshot block present");
+  const blocked = new Set(snapshot[1].split("|").filter(Boolean));
+  const known = new Set(snapshot[2].split("|").filter(Boolean));
+  assert.ok(blocked.size >= 150 && known.size >= 1000, "snapshot is populated");
+  assert.equal([...blocked].filter((slug) => known.has(slug)).length, 0, "no title is both blocked and known");
+  for (const slug of ["nisekoi", "citrus", "a-couple-of-cuckoos", "ms-divascans-can-even-a-demon-be-saved", "ms-valirscans-i-hate-this-kind-of-reverse-harem"]) {
+    assert.ok(blocked.has(slug) && !known.has(slug), `${slug} is hidden`);
+  }
+  const requests = [];
+  const make = (items) => loadModule("modules/dreamscan/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      requests.push(url);
+      if (url.includes("/api/catalog?")) return response(JSON.stringify({ ...catalog, items }));
+      const slug = (url.match(/\/api\/manga\/([^/?]+)$/) || [])[1];
+      if (slug === "nogenre-title") return response(JSON.stringify({ ...series, slug, genres: [] }));
+      if (slug === "nochapter-title") return response(JSON.stringify({ ...series, slug, chapters: [] }));
+      return response(JSON.stringify({ ...series, slug }));
+    },
+  });
+  const card = (slug) => ({ slug, title: `Title ${slug}`, cover: `/covers/${slug}.jpg`, type: "Manga" });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  // Unknown titles are looked up live, at most 5 per call; the rest stay hidden.
+  const unknown = await make(Array.from({ length: 8 }, (_, i) => card(`fixture-new-${i}`)));
+  const before = requests.length;
+  const feed = plain(await unknown.discoveryFeed("latest", 1));
+  assert.equal(feed.items.length, 5);
+  assert.equal(requests.length - before, 6);
+  // Unreadable genres and chapter-less titles are hidden.
+  const odd = await make([card("nogenre-title"), card("nochapter-title"), card("fixture-good")]);
+  assert.deepEqual(plain(await odd.discoveryFeed("popular", 1)).items.map((item) => item.href.split("/").pop()), ["fixture-good"]);
+  // Snapshot-blocked titles never reach a request; snapshot-known titles need no lookup.
+  const [blockedSlug] = [...blocked].filter((slug) => /^[a-z0-9-]+$/.test(slug));
+  const [knownSlug] = [...known];
+  const snap = await make([card(blockedSlug), card(knownSlug)]);
+  const mark = requests.length;
+  const result = plain(await snap.discoveryFeed("latest", 1));
+  assert.deepEqual(result.items.map((item) => item.href.split("/").pop()), [knownSlug]);
+  assert.equal(requests.length - mark, 1, "only the catalog request");
+  await assert.rejects(() => snap.extractDetails(`https://dreamscan.cc/manga/${blockedSlug}`), /adult\/mature/);
+  // Flagged rows are dropped even when the title is unknown.
+  const flagged = await make([{ ...card("fixture-flag"), isNsfw: true }]);
+  assert.deepEqual(plain(await flagged.discoveryFeed("latest", 1)).items, []);
+});
+
+test("DreamScan refuses girls-love/boys-love, harem, bed and 18+ titles, nsfw rows, dead pages and logo-only chapters", async () => {
+  const dir = "modules/dreamscan/fixtures";
+  const series = JSON.parse(await text(`${dir}/series.json`));
+  const read = JSON.parse(await text(`${dir}/read.json`));
+  const records = {
+    "fx-shojoai": { genres: ["Drame", "Shôjo-aï"] },
+    "fx-shonenai": { genres: ["Shonen-aï"] },
+    "fx-yuri": { genres: ["Yuri"] },
+    "fx-glove": { genres: ["Girls Love"] },
+    "fx-blove": { genres: ["Boys Love"] },
+    "fx-bed": { title: "Come to My Bed Right Now" },
+    "fx-harem": { title: "Reverse Harem Story" },
+    "fx-18": { title: "Night 19+" },
+    "fx-syn": { synopsis: "A classic harem comedy." },
+    "fx-altflag": { nsfw: true },
+    "fx-harlequin": { title: "Harlequin Story" },
+    "fx-harlequin-pub": { translationTeam: { name: "Harlequin" } },
+    "fx-harlequin-syn": { synopsis: "Une romance Harlequin." },
+    "fx-clean": {},
+  };
+  const chapterImages = {
+    "fixture-alpha-chapitre-1": read.images,
+    "fixture-alpha-chapitre-2": ["/proxy/scan?id=bm90YW5pbWFnZQ"],
+    "fixture-alpha-chapitre-3": ["/proxy/scan?id=bG9nbw"],
+    "fixture-alpha-chapitre-4": ["/proxy/scan?id=dGV4dA"],
+  };
+  const module = await loadModule("modules/dreamscan/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (/\/proxy\/scan\?|mangadex\.network/.test(url)) return imageProbe(url);
+      if (url.includes("/api/read/")) {
+        const chapterSlug = decodeURIComponent(url.split("/api/read/")[1]);
+        return response(JSON.stringify({ ...read, chapterSlug, images: chapterImages[chapterSlug] || read.images }));
+      }
+      const slug = (url.match(/\/api\/manga\/([^/?]+)$/) || [])[1];
+      if (slug in records) return response(JSON.stringify({ ...series, slug, title: `Title ${slug}`, ...records[slug] }));
+      if (slug === "fixture-alpha") {
+        return response(JSON.stringify({ ...series, chapters: [1, 2, 3, 4].map((n) => ({ num: `Chapitre ${n}`, slug: `fixture-alpha-chapitre-${n}`, title: `Chapitre ${n}`, lang: "fr" })) }));
+      }
+      if (url.includes("/api/catalog?")) return response(JSON.stringify({ items: [{ slug: "fx-listed", title: "Listed", cover: "/covers/x.jpg", type: "Manga", nsfw: true }, { slug: "fx-listed2", title: "Listed Two", cover: "/covers/y.jpg", type: "Manga", isAdult: true }], hasNext: false }));
+      return response("{}", 404);
+    },
+  });
+  for (const slug of Object.keys(records).filter((name) => name !== "fx-clean")) {
+    await assert.rejects(() => module.extractDetails(`https://dreamscan.cc/manga/${slug}`), /not available in this module/, slug);
+    await assert.rejects(() => module.extractChapters(`https://dreamscan.cc/manga/${slug}`), /not available in this module/, slug);
+  }
+  assert.equal((await module.extractDetails("https://dreamscan.cc/manga/fx-clean")).title, "Title fx-clean");
+  assert.deepEqual(JSON.parse(JSON.stringify((await module.discoveryFeed("latest", 1)).items)), []);
+  const id = (n) => `https://dreamscan.cc/read/fixture-alpha-chapitre-${n}?manga=fixture-alpha`;
+  assert.equal((await module.extractImages(id(1))).length, 3);
+  await assert.rejects(() => module.extractImages(id(2)), /no readable pages \(first page returned HTTP 404\)/);
+  await assert.rejects(() => module.extractImages(id(3)), /only a small logo image/);
+  await assert.rejects(() => module.extractImages(id(4)), /first page is not an image/);
+});
