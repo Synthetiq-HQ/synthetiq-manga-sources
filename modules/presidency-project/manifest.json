@@ -1,0 +1,48 @@
+{
+  "allowedHosts": [
+    "www.presidency.ucsb.edu",
+    "presidency.ucsb.edu"
+  ],
+  "attribution": {
+    "author": "Gerhard Peters and John T. Woolley, The American Presidency Project, UC Santa Barbara",
+    "website": "https://www.presidency.ucsb.edu"
+  },
+  "baseURL": "https://www.presidency.ucsb.edu",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "safe",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/presidency-project/index.js",
+    "sha256": "e3d7587f4a9e6e0f44bbc90ce13ef792f7c546a85f2d5f8dbb9945b9473225b9"
+  },
+  "familyID": "presidency-project",
+  "icon": {
+    "path": "modules/presidency-project/icon.png",
+    "sha256": "7a29024c56b08990589d86c92d856d769d4ea4f7850449f09b6edee4a34492cf"
+  },
+  "id": "presidency-project",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 131072,
+    "cacheTTLSeconds": 900
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "The American Presidency Project",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://www.presidency.ucsb.edu",
+  "version": "0.1.0"
+}

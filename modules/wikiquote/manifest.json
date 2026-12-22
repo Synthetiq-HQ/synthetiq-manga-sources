@@ -1,0 +1,47 @@
+{
+  "allowedHosts": [
+    "en.wikiquote.org",
+    "upload.wikimedia.org",
+    "thumb.wikimedia.org"
+  ],
+  "attribution": {
+    "author": "Wikiquote contributors (CC BY-SA 4.0)",
+    "website": "https://en.wikiquote.org"
+  },
+  "baseURL": "https://en.wikiquote.org",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/wikiquote/index.js",
+    "sha256": "854da256c78871e9472da5375dc55e59de24dc603c4a9a84d016e2bdef14c175"
+  },
+  "familyID": "wikiquote",
+  "icon": {
+    "path": "modules/wikiquote/icon.png",
+    "sha256": "535337c56e9fcd47faf4a8706cd6b7fa0e4fe230056e37588f26e6cb1d034fbd"
+  },
+  "id": "wikiquote",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Wikiquote",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://en.wikiquote.org",
+  "version": "0.1.0"
+}

@@ -1,0 +1,46 @@
+{
+  "allowedHosts": [
+    "www.livius.org",
+    "livius.org"
+  ],
+  "attribution": {
+    "author": "Livius.org (Jona Lendering and contributors). All content copyright 1995-2020, 2026 Livius.org, all rights reserved; articles are read from the original pages and credited per page.",
+    "website": "https://www.livius.org"
+  },
+  "baseURL": "https://www.livius.org",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/livius/index.js",
+    "sha256": "4feb683cfe1e861970c063069756eede690897bd04311206692fdebd4cbf50c6"
+  },
+  "familyID": "livius",
+  "icon": {
+    "path": "modules/livius/icon.png",
+    "sha256": "dc4a9375bd2126cd0a7c99d3d99d498df55317e2731f451432ede2578dd1d16a"
+  },
+  "id": "livius",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Livius.org",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://www.livius.org",
+  "version": "0.1.0"
+}

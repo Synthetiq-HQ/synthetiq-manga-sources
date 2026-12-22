@@ -1,0 +1,37 @@
+{
+ "numFound": 1,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 1,
+ "q": "x",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "B. Writer"
+   ],
+   "first_publish_year": 2020,
+   "key": "/works/OL900002W",
+   "title": "Untitled Notes",
+   "subject": [],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900002M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "untitlednotes0000writ"
+      ],
+      "ebook_access": "public"
+     }
+    ]
+   }
+  }
+ ]
+}

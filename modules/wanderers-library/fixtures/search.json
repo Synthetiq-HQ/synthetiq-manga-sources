@@ -1,0 +1,137 @@
+{
+ "data": {
+  "searchPages": [
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-lantern",
+     "wikidotInfo": {
+      "title": "The Fixture Lantern",
+      "tags": [
+       "entry",
+       "prose",
+       "drama"
+      ],
+      "rating": 90,
+      "thumbnailUrl": "https://wanderers-library.wdfiles.com/local--files/fixture-lantern/lantern.jpg"
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-nsfw",
+     "wikidotInfo": {
+      "title": "Tagged Page",
+      "tags": [
+       "entry",
+       "prose",
+       "drama",
+       "nsfw"
+      ],
+      "rating": 80,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-explicit",
+     "wikidotInfo": {
+      "title": "A Plain Title",
+      "tags": [
+       "entry",
+       "prose",
+       "drama"
+      ],
+      "rating": 70,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-hub",
+     "wikidotInfo": {
+      "title": "A Hub",
+      "tags": [
+       "hub"
+      ],
+      "rating": 60,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-untagged",
+     "wikidotInfo": {
+      "title": "No Tags",
+      "tags": [],
+      "rating": 50,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-bad-title",
+     "wikidotInfo": {
+      "title": "The Whoremongers of Nowhere",
+      "tags": [
+       "entry",
+       "prose",
+       "drama"
+      ],
+      "rating": 40,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-unknown-clean",
+     "wikidotInfo": {
+      "title": "Unknown But Clean",
+      "tags": [
+       "entry",
+       "prose",
+       "drama"
+      ],
+      "rating": 35,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-unknown-bad",
+     "wikidotInfo": {
+      "title": "Unknown And Unsafe",
+      "tags": [
+       "entry",
+       "prose",
+       "drama"
+      ],
+      "rating": 34,
+      "thumbnailUrl": null
+     }
+    }
+   },
+   {
+    "node": {
+     "url": "http://wanderers-library.wikidot.com/fixture-poem",
+     "wikidotInfo": {
+      "title": "A Fixture Poem",
+      "tags": [
+       "entry",
+       "prose",
+       "drama",
+       "verse"
+      ],
+      "rating": 30,
+      "thumbnailUrl": null
+     }
+    }
+   }
+  ]
+ }
+}

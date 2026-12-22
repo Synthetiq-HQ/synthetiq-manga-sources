@@ -1,0 +1,113 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 20,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 12,
+    "ns": 0,
+    "title": "Fixture Stub",
+    "length": 600,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Proverbs"
+     }
+    ],
+    "extract": "A tiny page without sections.",
+    "index": 1
+   },
+   {
+    "pageid": 11,
+    "ns": 0,
+    "title": "Fixture Author",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Novelists from the United States"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Living people"
+     },
+     {
+      "ns": 14,
+      "title": "Category:People cleanup"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Fixture Stubs"
+     }
+    ],
+    "thumbnail": {
+     "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Fixture_author.jpg/320px-Fixture_author.jpg?utm_source=en.wikiquote.org&utm_campaign=api&utm_content=thumbnail",
+     "width": 320,
+     "height": 400
+    },
+    "extract": "Fixture Author (born 1950) is an invented American novelist used for tests.\n\nSee also: nothing.",
+    "index": 2
+   },
+   {
+    "pageid": 16,
+    "ns": 0,
+    "title": "Fixture Garden",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Human sexuality"
+     }
+    ],
+    "extract": "A garden.",
+    "index": 3
+   },
+   {
+    "pageid": 17,
+    "ns": 0,
+    "title": "Fixture Redirect",
+    "length": 90000,
+    "redirect": true,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Redirects connected to a Wikidata item"
+     }
+    ],
+    "extract": "",
+    "index": 4
+   },
+   {
+    "pageid": 18,
+    "ns": 0,
+    "title": "List of fixture films (A–C)",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Films"
+     }
+    ],
+    "extract": "A list.",
+    "index": 5
+   },
+   {
+    "pageid": 19,
+    "ns": 0,
+    "title": "Fixture Theme",
+    "length": 90000,
+    "index": 6,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Themes"
+     }
+    ],
+    "extract": "Quotations about fixtures."
+   }
+  ]
+ }
+}

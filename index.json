@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T22:00:00Z",
+  "generatedAt": "2026-12-22T12:00:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -1679,6 +1679,215 @@
       "icon": {
         "path": "modules/sushiscan/icon.png",
         "sha256": "a6553665c18edd78d31b805a16eff1efdac0eff0fa51af77d18893aa4c826e3a"
+      }
+    },
+    {
+      "contentRating": "suggestive",
+      "contentType": "publication",
+      "familyID": "openlibrary",
+      "icon": {
+        "path": "modules/openlibrary/icon.png",
+        "sha256": "eaa4f5e409d15ff4fcfd423ef63ad0e29058a742a1222b6a875988bb908fa238"
+      },
+      "id": "openlibrary",
+      "language": "en",
+      "manifest": {
+        "path": "modules/openlibrary/manifest.json",
+        "sha256": "91f10967840b916dc0b5b04697bb9d2d19f7dc72902e36fe2583b0c98dd6927c"
+      },
+      "name": "Open Library",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "publication",
+      "familyID": "pulpmags",
+      "icon": {
+        "path": "modules/pulpmags/icon.png",
+        "sha256": "7742d10aea4773392b71a3b3bc9dfb77a2db42ca8910453818e792d12d50fa02"
+      },
+      "id": "pulpmags",
+      "language": "en",
+      "manifest": {
+        "path": "modules/pulpmags/manifest.json",
+        "sha256": "c92ba7e9da0fba529e126e24b80268362f71e09c9e75efa43dc1df02768f84eb"
+      },
+      "name": "Pulp Magazines Project",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "wikiquote",
+      "icon": {
+        "path": "modules/wikiquote/icon.png",
+        "sha256": "535337c56e9fcd47faf4a8706cd6b7fa0e4fe230056e37588f26e6cb1d034fbd"
+      },
+      "id": "wikiquote",
+      "language": "en",
+      "manifest": {
+        "path": "modules/wikiquote/manifest.json",
+        "sha256": "783e22c8b6fee27896d7e478525696dafd11b6d8482c15530b15c4bfead083e9"
+      },
+      "name": "Wikiquote",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "safe",
+      "contentType": "text",
+      "familyID": "presidency-project",
+      "icon": {
+        "path": "modules/presidency-project/icon.png",
+        "sha256": "7a29024c56b08990589d86c92d856d769d4ea4f7850449f09b6edee4a34492cf"
+      },
+      "id": "presidency-project",
+      "language": "en",
+      "manifest": {
+        "path": "modules/presidency-project/manifest.json",
+        "sha256": "6a7d502736b57735691980fba5101b58857a518d655135dae13d733adb65472b"
+      },
+      "name": "The American Presidency Project",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "classicshorts",
+      "icon": {
+        "path": "modules/classicshorts/icon.png",
+        "sha256": "9899d1c07f4a995f4f64254e53e38d09ddf5081620f374358cb66fa5f1649848"
+      },
+      "id": "classicshorts",
+      "language": "en",
+      "manifest": {
+        "path": "modules/classicshorts/manifest.json",
+        "sha256": "12c5d3f768c27d4a499038e8307fc4ead2aa8ca86d25c2017ae6ebeae233bc0f"
+      },
+      "name": "Classic Short Stories",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "wanderers-library",
+      "icon": {
+        "path": "modules/wanderers-library/icon.png",
+        "sha256": "d25f1e0790f9b579636b789df8ec84164dcd29ffe137b16b3daf8d941dcbf70a"
+      },
+      "id": "wanderers-library",
+      "language": "en",
+      "manifest": {
+        "path": "modules/wanderers-library/manifest.json",
+        "sha256": "4d70a5929d2bbe33c32b88efcad3e703e11b2880d3ab3b2459877fbfb3853bf8"
+      },
+      "name": "The Wanderers' Library",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "livius",
+      "icon": {
+        "path": "modules/livius/icon.png",
+        "sha256": "dc4a9375bd2126cd0a7c99d3d99d498df55317e2731f451432ede2578dd1d16a"
+      },
+      "id": "livius",
+      "language": "en",
+      "manifest": {
+        "path": "modules/livius/manifest.json",
+        "sha256": "182e3f67143db9c98035d9ec0c3cf2ebee4ab20f0336610f98e0b79da535b580"
+      },
+      "name": "Livius.org",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "contentRating": "unknown",
+      "contentType": "text",
+      "familyID": "wuxiaworld",
+      "icon": {
+        "path": "modules/wuxiaworld/icon.png",
+        "sha256": "96d1cee961b38615815c9b112be28dc4224aa59562470f26b00761f72ef6ac92"
+      },
+      "id": "wuxiaworld",
+      "language": "en",
+      "manifest": {
+        "path": "modules/wuxiaworld/manifest.json",
+        "sha256": "a528414c3f26497d18bcb7467039cd95ae85d1c2c1a897bcd639fe5c767ab409"
+      },
+      "name": "Wuxiaworld",
+      "releaseTrack": "beta",
+      "status": "active",
+      "version": "0.1.0"
+    },
+    {
+      "id": "lightnovelheaven",
+      "familyID": "lightnovelheaven",
+      "name": "LightNovelHeaven",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "text",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/lightnovelheaven/manifest.json",
+        "sha256": "d002a97ea3f5c2cbd700f97dfcd031a74d5def92fbde5c70db23bc8132eea61a"
+      },
+      "icon": {
+        "path": "modules/lightnovelheaven/icon.png",
+        "sha256": "a00945fa5c576d2cc4ee176a34ca2f2efca5b7f523edf0af76c419c9f3e46c5f"
+      }
+    },
+    {
+      "id": "wuxiadreams",
+      "familyID": "wuxiadreams",
+      "name": "Wuxia Dreams",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "text",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/wuxiadreams/manifest.json",
+        "sha256": "72d65f6d3f4c02a694d6cf5610026bdbb0a711047a54b85f51675305fed618e4"
+      },
+      "icon": {
+        "path": "modules/wuxiadreams/icon.png",
+        "sha256": "ae8b162070640831f8225cbca7a6442987cb1ac3d80e41ebb4f7ead1c2d4614e"
+      }
+    },
+    {
+      "id": "baka-tsuki",
+      "familyID": "baka-tsuki",
+      "name": "Baka-Tsuki",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "text",
+      "contentRating": "unknown",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/baka-tsuki/manifest.json",
+        "sha256": "615fdb287d2a2fc9dd49b9171acf6f13e541408cc45022b5efe73c3af861838e"
+      },
+      "icon": {
+        "path": "modules/baka-tsuki/icon.png",
+        "sha256": "57429d3725e6d8122e8c604cfc85d0d394c9a2c93b80388b301214288c7a4fa4"
       }
     }
   ],

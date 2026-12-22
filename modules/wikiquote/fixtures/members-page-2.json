@@ -1,0 +1,52 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 11,
+    "ns": 0,
+    "title": "Fixture Author",
+    "length": 90000,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Novelists from the United States"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Living people"
+     },
+     {
+      "ns": 14,
+      "title": "Category:People cleanup"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Fixture Stubs"
+     }
+    ],
+    "thumbnail": {
+     "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Fixture_author.jpg/320px-Fixture_author.jpg?utm_source=en.wikiquote.org&utm_campaign=api&utm_content=thumbnail",
+     "width": 320,
+     "height": 400
+    },
+    "extract": "Fixture Author (born 1950) is an invented American novelist used for tests.\n\nSee also: nothing.",
+    "index": 1
+   },
+   {
+    "pageid": 19,
+    "ns": 0,
+    "title": "Fixture Theme",
+    "length": 90000,
+    "index": 2,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Themes"
+     }
+    ],
+    "extract": "Quotations about fixtures."
+   }
+  ]
+ }
+}

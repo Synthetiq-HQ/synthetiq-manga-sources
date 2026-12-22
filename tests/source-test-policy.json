@@ -394,6 +394,60 @@
   "scp-wiki": {
    "chapterScope": "api",
    "requiredCodeFragments": ["function loadSeriesChapters(number)", "crom:series-${number}"]
+  },
+  "openlibrary": {
+   "chapterScope": "resource-derived"
+  },
+  "pulpmags": {
+   "chapterScope": "resource-derived"
+  },
+  "wikiquote": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["async function loadSections(title)", "const section = sections.find((entry) => entry.anchor === anchor);", "normalizeTitle(parsed.title) !== page.title"]
+  },
+  "presidency-project": {
+   "chapterScope": "resource-derived",
+   "requiredCodeFragments": ["function normalizeSlug(value)", "function parseDocument(html, slug)", "unavailable under the module safety filter"]
+  },
+  "classicshorts": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["if (!catalogue.paths.has(path))", "function assertSafe(story)"]
+  },
+  "wanderers-library": {
+   "chapterScope": "source-page-dom",
+   "requiredCodeFragments": ["function parsePage(html, slug)", "if (!textIsSafe(title, text))", "const READABLE_TAGS = new Set([\"entry\"])"]
+  },
+  "livius": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseArticleRef(value)",
+    "catalogue.bySlug.get(`${match[1]}/${match[2]}`)",
+    "path.startsWith(`${root}/`)"
+   ]
+  },
+  "wuxiaworld": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["function parseToc(html, slug)", "if (match[1] !== slug) continue;", "item.novelId === novel.id", "item.isTeaser === false"]
+  },
+  "lightnovelheaven": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function chaptersFromHTML(html, slug)",
+    "pathname.startsWith(prefix)",
+    "function chapterReference(value)"
+   ]
+  },
+  "wuxiadreams": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChapters(html, slug)",
+    "match[2].toLowerCase() !== slug",
+    "function checkTitlePage(html, slug)"
+   ]
+  },
+  "baka-tsuki": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": ["async function owningProject(title)", "gapprefix: `${key}:`", "!title.startsWith(`${root}:`)"]
   }
  }
 }

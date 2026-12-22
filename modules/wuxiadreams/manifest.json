@@ -1,0 +1,49 @@
+{
+  "allowedHosts": [
+    "wuxiadreams.com",
+    "www.wuxiadreams.com",
+    "cdn.wuxiadreams.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://wuxiadreams.com"
+  },
+  "baseURL": "https://wuxiadreams.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/wuxiadreams/index.js",
+    "sha256": "9753a5bf0448dd0e526ab4aec9b294e3d2f897a498f02aa09facaf30181f13c1"
+  },
+  "familyID": "wuxiadreams",
+  "icon": {
+    "path": "modules/wuxiadreams/icon.png",
+    "sha256": "ae8b162070640831f8225cbca7a6442987cb1ac3d80e41ebb4f7ead1c2d4614e"
+  },
+  "id": "wuxiadreams",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Wuxia Dreams",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://wuxiadreams.com",
+  "version": "0.1.0"
+}

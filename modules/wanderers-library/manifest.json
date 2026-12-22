@@ -1,0 +1,49 @@
+{
+  "allowedHosts": [
+    "wanderers-library.wikidot.com",
+    "api.crom.avn.sh",
+    "wanderers-library.wdfiles.com"
+  ],
+  "attribution": {
+    "author": "The Wanderers' Library authors (CC BY-SA 3.0); index data via Crom (api.crom.avn.sh)",
+    "website": "https://wanderers-library.wikidot.com"
+  },
+  "baseURL": "https://wanderers-library.wikidot.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/wanderers-library/index.js",
+    "sha256": "da78b75c28eb174adabf4eee65aa2cdce7f6b033b870eb7225f6ae860964950b"
+  },
+  "familyID": "wanderers-library",
+  "icon": {
+    "path": "modules/wanderers-library/icon.png",
+    "sha256": "d25f1e0790f9b579636b789df8ec84164dcd29ffe137b16b3daf8d941dcbf70a"
+  },
+  "id": "wanderers-library",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 4194304,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "The Wanderers' Library",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://wanderers-library.wikidot.com",
+  "version": "0.1.0"
+}

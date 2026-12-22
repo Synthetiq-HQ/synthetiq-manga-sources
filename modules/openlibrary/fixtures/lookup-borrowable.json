@@ -1,0 +1,39 @@
+{
+ "numFound": 1,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 1,
+ "q": "x",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "E. Author"
+   ],
+   "first_publish_year": 1892,
+   "key": "/works/OL900005W",
+   "title": "Borrow Only Novel",
+   "subject": [
+    "Fiction"
+   ],
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL900005M",
+      "title": "Edition",
+      "language": [
+       "eng"
+      ],
+      "ia": [
+       "borrowonly0000auth"
+      ],
+      "ebook_access": "borrowable"
+     }
+    ]
+   }
+  }
+ ]
+}

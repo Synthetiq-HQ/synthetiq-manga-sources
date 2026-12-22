@@ -1,0 +1,48 @@
+{
+  "allowedHosts": [
+    "www.pulpmags.org",
+    "pulpmags.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": "https://www.pulpmags.org/about.html",
+    "website": "https://www.pulpmags.org/"
+  },
+  "baseURL": "https://www.pulpmags.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "resources",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "publication",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/pulpmags/index.js",
+    "sha256": "04128db436e31b7a3cedb49c8eb137af5982496f71f29ea03b51159a92d96cd9"
+  },
+  "familyID": "pulpmags",
+  "icon": {
+    "path": "modules/pulpmags/icon.png",
+    "sha256": "7742d10aea4773392b71a3b3bc9dfb77a2db42ca8910453818e792d12d50fa02"
+  },
+  "id": "pulpmags",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 3600,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 2097152,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Pulp Magazines Project",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/pulpmags",
+  "version": "0.1.0"
+}

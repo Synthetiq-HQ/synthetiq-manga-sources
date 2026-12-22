@@ -1,0 +1,46 @@
+{
+  "allowedHosts": [
+    "www.baka-tsuki.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "website": "https://www.baka-tsuki.org"
+  },
+  "baseURL": "https://www.baka-tsuki.org",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "contentRating": "unknown",
+  "contentType": "text",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/baka-tsuki/index.js",
+    "sha256": "8d6a9848979cf1bdf6bac0f08592f4fedbec3268d28d1837bb1e5fdf6342c79e"
+  },
+  "familyID": "baka-tsuki",
+  "icon": {
+    "path": "modules/baka-tsuki/icon.png",
+    "sha256": "57429d3725e6d8122e8c604cfc85d0d394c9a2c93b80388b301214288c7a4fa4"
+  },
+  "id": "baka-tsuki",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 524288,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Baka-Tsuki",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://www.baka-tsuki.org",
+  "version": "0.1.0"
+}

@@ -1,0 +1,8 @@
+{
+ "parse": {
+  "title": "Fixture Author",
+  "pageid": 11,
+  "text": "<div class=\"mw-content-ltr mw-parser-output\"><div class=\"mw-heading mw-heading2\"><h2 id=\"Misattributed\">Misattributed</h2></div><figure><a href=\"/wiki/File:A.jpg\"><img src=\"//upload.wikimedia.org/a.jpg\"/></a><figcaption>A caption that is a quotation of its own.</figcaption></figure><figure><figcaption>Explicit caption about porn.</figcaption></figure></div>",
+  "categories": []
+ }
+}
