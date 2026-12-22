@@ -56,6 +56,7 @@ const MODULE_DEFAULT_QUERIES = {
   lelmanga: "fixture",
   truyenqq: "fixture",
   toonary: "fixture",
+  leercapitulo: "fixture",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
   pulpmags: "argosy",
@@ -902,6 +903,13 @@ if (slug === "novelfire") {
           if (/\/episode\//i.test(u) && chapter) return fixtureResponse(own(chapter));
           if (details) return fixtureResponse(own(details));
         }
+        if (slug === "leercapitulo") {
+          // LeerCapitulo: catalogue / search grids, reader pages and title pages.
+          const grid = await fixture("grid.html");
+          if (/\/manga\/\?/i.test(u) && grid) return fixtureResponse(grid);
+          if (/\/leer\//i.test(u) && chapter) return fixtureResponse(chapter);
+          if (details) return fixtureResponse(details);
+        }
         if (slug === "aniverse") {
           // Aniverse: JSON search/listing endpoints, the /manga trending page,
           // reader pages (flight payload) and title pages.
@@ -991,6 +999,14 @@ if (slug === "novelfire") {
           if (chapterMatch) {
             return fixtureResponse((await fixture("chapter.json")).replaceAll(fixtureChapter, chapterMatch[1]).replaceAll(alpha, special.openmangaSlug || alpha));
           }
+        }
+        if (slug === "komikcast") {
+          // Komikcast: catalogue listings (feeds and search), reader pages and
+          // title pages (unknown listed titles are checked on their own page).
+          if (/[?&]chapter=/i.test(u) && chapter) return fixtureResponse(chapter);
+          if (/[?&]q=/i.test(u) && search) return fixtureResponse(search);
+          if (/[?&]comic=/i.test(u) && details) return fixtureResponse(details);
+          if (/page=catalog/i.test(u) && (await fixture("catalogue.html"))) return fixtureResponse(await fixture("catalogue.html"));
         }
         if (slug === "mangak") {
           // MangaK: api.mangak.io JSON for search / details / chapters, and the
