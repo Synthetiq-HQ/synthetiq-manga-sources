@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "tcbonepiecechapters.com",
+    "cdn.onepiecechapters.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://tcbonepiecechapters.com"
+  },
+  "baseURL": "https://tcbonepiecechapters.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/tcb-scans/index.js",
+    "sha256": "a9614e529745f9fc23f308172f62b94a8d40e2ec45ded48095f27f9a69135c01"
+  },
+  "familyID": "tcb-scans",
+  "icon": {
+    "path": "modules/tcb-scans/icon.png",
+    "sha256": "3f10f74377a38ab6b1dff3dcf167e59a639ccb27af14e01c2cb52e3ea852c6de"
+  },
+  "id": "tcb-scans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "TCB Scans",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/tcb-scans",
+  "version": "0.1.0"
+}

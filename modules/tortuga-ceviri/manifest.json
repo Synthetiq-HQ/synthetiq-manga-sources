@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "tortugaceviri.com",
+    "c.mng1.lol"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://tortugaceviri.com"
+  },
+  "baseURL": "https://tortugaceviri.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/tortuga-ceviri/index.js",
+    "sha256": "e31d48d59c37233ef4e1d9ecb8cbfc3645a17f75bb564120e07a09f211e34cf2"
+  },
+  "familyID": "tortuga-ceviri",
+  "icon": {
+    "path": "modules/tortuga-ceviri/icon.png",
+    "sha256": "3d9cbb061d95a3b371a9a2c8b27be6fa809e87724c594adc6dc41823901d79be"
+  },
+  "id": "tortuga-ceviri",
+  "language": "tr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Tortuga Çeviri",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/tortuga-ceviri",
+  "version": "0.1.0"
+}

@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "www.onma.me",
+    "onma.me"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.onma.me"
+  },
+  "baseURL": "https://www.onma.me",
+  "capabilities": [
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/onma/index.js",
+    "sha256": "f4441899de14c33f0710fe357987ab1754b593963397a4b550e848aac5e23d1f"
+  },
+  "familyID": "onma",
+  "icon": {
+    "path": "modules/onma/icon.png",
+    "sha256": "d70fa788c080237e21fe93eff273934ab1d805c80d98af26c3019f10f2c8d654"
+  },
+  "id": "onma",
+  "language": "ar",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 25000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Manga Online (onma.me)",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/onma",
+  "version": "0.1.0"
+}

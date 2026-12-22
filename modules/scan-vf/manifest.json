@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "www.scan-vf.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.scan-vf.net"
+  },
+  "baseURL": "https://www.scan-vf.net",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/scan-vf/index.js",
+    "sha256": "5ff59d6c290c4c0aada62e1a2e875d4dbeca7a69d5455b9d9b567d790f50cf40"
+  },
+  "familyID": "scan-vf",
+  "icon": {
+    "path": "modules/scan-vf/icon.png",
+    "sha256": "8eb5c504323d2df9bebdc5eb0d05c9573c420d7d69d037c29301095d1c13049d"
+  },
+  "id": "scan-vf",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Scan-VF",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/scan-vf",
+  "version": "0.1.0"
+}

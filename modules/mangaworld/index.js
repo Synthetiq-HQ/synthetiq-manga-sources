@@ -1,8 +1,8 @@
 "use strict";
 
 (() => {
-  const BASE_URL = "https://www.mangaworld.mx";
-  const CDN_BASE = "https://cdn.mangaworld.mx";
+  const BASE_URL = "https://www.mangaworld.me";
+  const CDN_BASE = "https://cdn.mangaworld.me";
   const IMAGE_HEADERS = {
     Accept: "image/avif,image/webp,image/*,*/*",
     Referer: `${BASE_URL}/`,
@@ -106,179 +106,143 @@
     return `${BASE_URL}/${input}`;
   }
 
-  // Series pages live at /manga/<numeric-id>/<slug>; the numeric prefix is the
-  // stable identifier used by search results and discovery rails alike.
+
+  // Adult genres (site slugs). Anything carrying one of these, or carrying no
+  // genre information at all, is hidden (fail-closed).
+  const ADULT_GENRES = new Set(["adulti", "hentai", "smut", "lolicon", "shotacon", "doujinshi", "maturo", "ecchi", "yaoi", "yuri"]);
+  const SERIES_URL_RE = /^https:\/\/www\.mangaworld\.me\/manga\/(\d+)\/([A-Za-z0-9._~%-]+)$/;
+  const READER_URL_RE = /^https:\/\/www\.mangaworld\.me\/manga\/(\d+)\/([A-Za-z0-9._~%-]+)\/read\/([0-9a-f]+)$/;
+
+  function normalizeGenre(value) {
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "");
+  }
+
+  function hasAdultGenre(genres) {
+    return genres.some((genre) => ADULT_GENRES.has(normalizeGenre(genre.slug)) || ADULT_GENRES.has(normalizeGenre(genre.name)));
+  }
+
+  // Genre anchors look like <a href=".../archive?genre=slug">Name</a>. Both the
+  // slug and the label are checked.
+  function parseGenreLinks(fragment) {
+    const genres = [];
+    const re = /<a\b[^>]*href="[^"]*[?&]genre=([^"&]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(fragment)) !== null) {
+      let slug = m[1];
+      try { slug = decodeURIComponent(slug); } catch (_) {}
+      const name = stripHTML(m[2]);
+      if ((slug || name) && !genres.some((g) => g.slug === slug && g.name === name)) genres.push({ slug, name });
+    }
+    return genres;
+  }
+
+  function cleanSeriesURL(href) {
+    const url = decodeEntities(href).trim().split(/[?#]/)[0].replace(/\/$/, "");
+    return SERIES_URL_RE.test(url) ? url : "";
+  }
+
+  // Series pages live at /manga/<numeric-id>/<slug>.
   function parseSeriesID(value) {
-    const match = String(value || "").match(/mangaworld\.mx\/manga\/(\d+)/i)
+    const match = String(value || "").match(/mangaworld\.me\/manga\/(\d+)/i)
       || String(value || "").match(/^\/?manga\/(\d+)/i)
       || String(value || "").match(/^(\d+)$/);
     if (!match) throw new Error("Invalid MangaWorld series identifier.");
     return match[1];
   }
 
-  function extractBlocks(html, className) {
-    const blocks = [];
-    const opening = new RegExp(`<div\\b[^>]*class=["'][^"']*\\b${className}\\b[^"']*["'][^>]*>`, "gi");
-    let match;
-    while ((match = opening.exec(html)) !== null) {
-      const start = match.index + match[0].length;
-      const tagRe = /<\/?div\b[^>]*>/gi;
-      tagRe.lastIndex = start;
-      let depth = 1;
-      let next;
-      while (depth > 0 && (next = tagRe.exec(html)) !== null) {
-        if (next[0].startsWith("</")) depth -= 1;
-        else depth += 1;
-      }
-      if (depth !== 0) continue;
-      blocks.push({ tag: match[0], html: html.slice(start, tagRe.lastIndex - 6) });
-    }
-    return blocks;
-  }
-
+  // Archive cards: <article class="card archive-card"> with a cover link, a
+  // title and a "Generi:" list. Cards without genres or with an adult genre
+  // are dropped.
   function parseSearchResults(html) {
     const items = [];
     const seen = new Set();
-    // Cards appear as <a ... href=/manga/<id>/<slug> ... class="thumb
-    // position-relative" ... title="Name"> in either attribute order, with or
-    // without quotes on the href.
-    const pattern = /<a\b[^>]*>/gi;
-    let match;
-    while ((match = pattern.exec(html)) !== null) {
-      const tag = match[0];
-      if (!/class=["']?thumb position-relative["']?/i.test(tag)) continue;
-      const hrefMatch = tag.match(/href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-      if (!hrefMatch) continue;
-      const href = decodeEntities(hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? "").trim().replace(/\s+/g, "");
-      if (!/mangaworld\.mx\/manga\/\d+/.test(href)) continue;
-      const titleMatch = tag.match(/title\s*=\s*"([^"]*)"/i);
-      const title = decodeEntities(titleMatch ? titleMatch[1] : "").trim();
-      if (!title || seen.has(href)) continue;
+    const parts = String(html).split(/<article\b[^>]*class="[^"]*\barchive-card\b[^"]*"[^>]*>/i).slice(1);
+    for (const part of parts) {
+      const card = part.split(/<\/article>/i)[0];
+      const cover = card.match(/<a\b[^>]*class="[^"]*\bcard-cover\b[^"]*"[^>]*>/i);
+      if (!cover) continue;
+      const href = cleanSeriesURL(attribute(cover[0], "href"));
+      if (!href || seen.has(href)) continue;
+      const titleTag = card.match(/<h3\b[^>]*class="[^"]*\bcard-title\b[^"]*"[^>]*>([\s\S]*?)<\/h3>/i);
+      const title = stripHTML(titleTag ? titleTag[1] : "") || attribute(cover[0], "title");
+      if (!title) continue;
+      const genreRow = card.match(/<dt>\s*Generi:\s*<\/dt>\s*<dd>([\s\S]*?)<\/dd>/i);
+      const genres = genreRow ? parseGenreLinks(genreRow[1]) : [];
+      if (!genres.length || hasAdultGenre(genres)) continue;
       seen.add(href);
-      const tail = html.slice(match.index + match[0].length, match.index + match[0].length + 300);
-      const img = tail.match(/src=(https:\/\/cdn\.mangaworld\.mx\/mangas\/[^\s>]+)/i);
-      items.push({ id: href, href, title, image: img ? img[1].split("?")[0] : "" });
+      const img = card.match(/<img\b[^>]*>/i);
+      const image = img ? attribute(img[0], "src").split("?")[0] : "";
+      items.push({ id: href, href, title, image, genres: genres.map((g) => g.name).filter(Boolean) });
     }
     return items;
   }
 
   function hasNextPage(html) {
-    const pagination = /<ul\b[^>]*class=["'][^"']*\bpagination\b[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i.exec(html);
-    if (!pagination) return false;
-    const active = /<li\b[^>]*class=["'][^"']*\bactive\b[^"']*["'][^>]*>\s*<a\b[^>]*>([\s\S]*?)<\/a>\s*<\/li>/i.exec(pagination[1]);
-    if (!active) return false;
-    const rest = pagination[1].slice(active.index + active[0].length);
-    const nextLi = /^\s*<li\b([^>]*)>/i.exec(rest);
-    return Boolean(nextLi && !/\bdisabled\b/i.test(nextLi[1]));
+    return /<a\b[^>]*\brel="next"/i.test(String(html));
   }
 
-  // The details page embeds server state as many JSON literals; chapters live
-  // inside per-volume objects ("chapters":[...]). Parse every chapter object
-  // directly and de-duplicate by id.
-  function extractChapterObjects(html) {
-    const chapters = [];
-    const seen = new Set();
-    const pattern = /"chapters":\s*\[/g;
-    let match;
-    while ((match = pattern.exec(html)) !== null) {
-      let index = match.index + match[0].length;
-      // Each element starts with '{' — walk it as a balanced JSON object.
-      while (html[index] !== "{" && index < html.length && html[index] !== "]") index += 1;
-      while (html[index] === "{") {
-        let depth = 0;
-        let inString = false;
-        let escaped = false;
-        const start = index;
-        for (let cursor = index; cursor < html.length; cursor += 1) {
-          const char = html[cursor];
-          if (inString) {
-            if (escaped) escaped = false;
-            else if (char === "\\") escaped = true;
-            else if (char === '"') inString = false;
-            continue;
-          }
-          if (char === '"') inString = true;
-          else if (char === "{") depth += 1;
-          else if (char === "}") {
-            depth -= 1;
-            if (depth === 0) {
-              try {
-                const chapter = JSON.parse(html.slice(start, cursor + 1));
-                const id = chapter._id || chapter.id;
-                if (id && !seen.has(id)) {
-                  seen.add(id);
-                  chapters.push(chapter);
-                }
-              } catch (_) {}
-              index = cursor + 1;
-              break;
-            }
-          } else if (depth > 0 && char === "[") {
-            // skip nested arrays (pages) quickly
-          }
-        }
-        while (html[index] !== "{" && index < html.length && html[index] !== "]") index += 1;
-      }
+  function parseSeriesGenres(html) {
+    const chips = String(html).match(/<ul\b[^>]*class="[^"]*\bhero-chips\b[^"]*"[^>]*>([\s\S]*?)<\/ul>/i);
+    return chips ? parseGenreLinks(chips[1]) : [];
+  }
+
+  function factValues(html, label) {
+    const row = String(html).match(new RegExp(`<dt>\\s*${label}:\\s*</dt>\\s*<dd>([\\s\\S]*?)</dd>`, "i"));
+    if (!row) return [];
+    const values = [];
+    const re = /<a\b[^>]*>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(row[1])) !== null) {
+      const value = stripHTML(m[1]);
+      if (value) values.push(value);
     }
-    return chapters;
+    if (!values.length) {
+      const plain = stripHTML(row[1]);
+      if (plain) values.push(plain);
+    }
+    return values;
   }
 
+  function seriesMangaID(html) {
+    const m = String(html).match(/\/api\/users\/(?:rate|bookmark)\/([0-9a-f]{12,})/i);
+    return m ? m[1] : "";
+  }
+
+  // Parses a series page and enforces the adult-genre policy. Throws when the
+  // series is adult or its genres cannot be read.
   function parseSeriesDetails(html, seriesURL) {
-    const chapters = extractChapterObjects(html);
-    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-    let title = h1 ? stripHTML(h1[1]).trim() : "";
-    // The reader/details <h1> may carry a suffix; fall back to og:title.
+    const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    let title = h1 ? stripHTML(h1[1]) : "";
     if (!title) {
-      const og = html.match(/property="?og:title"?\s+content=("|)?([^">]+)/i)
-        || html.match(/<title>([^<]*)</i);
-      title = og ? stripHTML(og[2] || og[1]) : "";
+      const og = html.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i);
+      title = og ? decodeEntities(og[1]) : "";
     }
     title = title.replace(/\s*Scan ITA.*$/i, "").replace(/\s*-\s*MangaWorld\s*$/i, "").trim();
     if (!title) throw new Error("MangaWorld details did not contain a title.");
 
-    const coverMatch = html.match(/property="?og:image"?\s+content=("?)(https:[^\s">]+)\1/i)
-      || html.match(/content="?(https:\/\/cdn\.mangaworld\.mx\/mangas\/[^"\s>]+)"/i);
-    const image = coverMatch ? decodeEntities(coverMatch[2] || coverMatch[1]).split("?")[0] : "";
-
-    // Meta rows: Autore / Artista / Stato rendered as sidebar links.
-    const rowValues = (label) => {
-      const pattern = new RegExp(`>${label}:\\s*</span>([\\s\\S]{0,400}?)</div>`, "i");
-      const row = html.match(pattern);
-      if (!row) return [];
-      const values = [];
-      const re = /<a[^>]*>([\s\S]*?)<\/a>/gi;
-      let m;
-      while ((m = re.exec(row[1])) !== null) {
-        const value = stripHTML(m[1]).trim();
-        if (value && !/^archive\?/.test(value)) values.push(value);
-      }
-      return values;
-    };
-    let authors = rowValues("Autore");
-    if (!authors.length) authors = rowValues("Author");
-    let artists = rowValues("Artista");
-    if (!artists.length) artists = rowValues("Artist");
-
-    const genreBlock = html.match(/"genres":\[(\{"_id":[\s\S]{0,1200}?)\]/);
-    const genres = [];
-    if (genreBlock) {
-      const re = /"name":"([^"]+)"/g;
-      let gm;
-      while ((gm = re.exec(genreBlock[1])) !== null) {
-        if (!genres.includes(gm[1])) genres.push(gm[1]);
-      }
+    const genres = parseSeriesGenres(html);
+    if (!genres.length || hasAdultGenre(genres)) {
+      throw new Error("This MangaWorld series is not available.");
     }
+    const genreNames = genres.map((g) => g.name).filter(Boolean);
 
-    const statusRow = html.match(/Stato:\s*<\/span><a[^>]*>([^<]{2,20})</i)
-      || html.match(/Status:\s*<\/span><a[^>]*>([^<]{2,20})</i);
-    const statusMap = { finito: "Completed", "in corso": "Ongoing", ongoing: "Ongoing", dropped: "Dropped", "in pausa": "Paused", upcoming: "Upcoming", completo: "Completed" };
-    const rawStatus = statusRow ? stripHTML(statusRow[1]).toLowerCase() : "";
+    const cover = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
+    const image = cover ? decodeEntities(cover[1]).split("?")[0] : "";
+
+    const authors = factValues(html, "Autore");
+    const artists = factValues(html, "Artista");
+    const rawStatus = (factValues(html, "Stato")[0] || "").toLowerCase();
+    const statusMap = { finito: "Completed", "in corso": "Ongoing", droppato: "Dropped", cancellato: "Dropped", "in pausa": "Paused" };
     const status = statusMap[rawStatus] || (rawStatus ? rawStatus.replace(/^\w/, (c) => c.toUpperCase()) : "Ongoing");
 
-    const trama = html.match(/Trama:\s*<\/span>\s*([\s\S]{10,2000}?)<\/div>/i);
+    const trama = html.match(/<p\b[^>]*class="[^"]*\bmanga-plot\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
     const parts = [];
     if (artists.length && artists.join(", ") !== authors.join(", ")) parts.push(`Artists: ${artists.join(", ")}`);
-    if (genres.length) parts.push(`Genres: ${genres.join(", ")}`);
+    if (genreNames.length) parts.push(`Genres: ${genreNames.join(", ")}`);
     if (trama) parts.push(stripHTML(trama[1]).replace(/\s+/g, " ").trim());
 
     return {
@@ -290,17 +254,9 @@
       image,
       authors,
       author: authors.join(", "),
-      genres,
+      genres: genreNames,
       status,
     };
-  }
-
-  // Chapters come from the same embedded JSON. Reader URLs need the canonical
-  // path /manga/<id>/<series-slug>/read/<chapter-hash>; both segments are in
-  // the page URL itself, so rebuild from the series URL we were given.
-  function buildReaderURL(seriesURL, chapterHash) {
-    const base = seriesURL.replace(/\/$/, "");
-    return `${base}/read/${chapterHash}`;
   }
 
   function chapterNumber(name) {
@@ -308,112 +264,82 @@
     return match ? Number(match[1].replace(",", ".")) : undefined;
   }
 
-  function parseChapters(chapterObjects, seriesURL) {
-    const chapters = (chapterObjects || []).map((chapter) => {
-      const number = chapterNumber(chapter.name) ?? chapterNumber(chapter.title);
-      const readerURL = buildReaderURL(seriesURL, chapter._id || chapter.id);
-      return {
-        id: readerURL,
-        href: readerURL,
-        url: readerURL,
-        title: [chapter.name, chapter.title].filter(Boolean).join(" - ").trim() || `Chapter ${number ?? ""}`,
+  const MONTHS = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
+  function parseItalianDate(value) {
+    const m = String(value || "").trim().toLowerCase().match(/^(\d{1,2})\s+([a-zà-ù]+)\s+(\d{4})$/);
+    if (!m || !MONTHS[m[2]]) return undefined;
+    return `${m[3]}-${String(MONTHS[m[2]]).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  }
+
+  // Chapters are <li class="ch-row"> entries whose links end in /read/<hash>.
+  // Only links that belong to this exact series are kept.
+  function parseChapters(html, seriesURL) {
+    const chapters = [];
+    const seen = new Set();
+    const rowRe = /<li\b[^>]*class="[^"]*\bch-row\b[^"]*"[^>]*>([\s\S]*?)<\/li>/gi;
+    let row;
+    while ((row = rowRe.exec(html)) !== null) {
+      const anchor = row[1].match(/<a\b[^>]*class="[^"]*\bch\b[^"]*"[^>]*>/i);
+      if (!anchor) continue;
+      const url = decodeEntities(attribute(anchor[0], "href")).split(/[?#]/)[0].replace(/\/$/, "");
+      if (!READER_URL_RE.test(url) || !url.startsWith(`${seriesURL}/read/`) || seen.has(url)) continue;
+      seen.add(url);
+      const nameMatch = row[1].match(/<span\b[^>]*class="[^"]*\bch-name\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
+      const name = nameMatch ? stripHTML(nameMatch[1]) : "";
+      const dateMatch = row[1].match(/<span\b[^>]*class="[^"]*\bch-date\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
+      const number = chapterNumber(name);
+      chapters.push({
+        id: url,
+        href: url,
+        url,
+        title: name || `Chapter ${number ?? ""}`.trim(),
         number,
-        releaseDate: chapter.createdAtTWithYear || chapter.createdAt,
+        releaseDate: dateMatch ? parseItalianDate(stripHTML(dateMatch[1])) : undefined,
         language: "it",
-      };
-    });
+      });
+    }
     return chapters;
   }
 
-  // Balanced-parse a single JSON object that starts at objStart.
-  function parseObjectAt(html, objStart) {
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    for (let cursor = objStart; cursor < html.length; cursor += 1) {
-      const char = html[cursor];
-      if (inString) {
-        if (escaped) escaped = false;
-        else if (char === "\\") escaped = true;
-        else if (char === '"') inString = false;
-        continue;
+  function parseReaderPages(html, readerURL, mangaID) {
+    const urls = [];
+    const re = /<img\b[^>]*class="[^"]*\breader-page\b[^"]*"[^>]*>/gi;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const src = attribute(m[0], "src");
+      if (!/^https:\/\/cdn\.mangaworld\.me\/chapters\/[^\s"'<>]+$/.test(src)) continue;
+      // The CDN directory embeds the manga id and the chapter hash.
+      const hash = readerURL.match(/\/read\/([0-9a-f]+)$/)[1];
+      if (!src.includes(`-${mangaID}/`) || !src.includes(`-${hash}/`)) {
+        throw new Error("MangaWorld reader returned a different chapter than requested.");
       }
-      if (char === '"') inString = true;
-      else if (char === "{") depth += 1;
-      else if (char === "}") {
-        depth -= 1;
-        if (depth === 0) {
-          try {
-            return JSON.parse(html.slice(objStart, cursor + 1));
-          } catch (_) {
-            return null;
-          }
-        }
-      }
+      if (!urls.includes(src)) urls.push(src);
     }
-    return null;
+    return urls.map((url) => ({ url, headers: IMAGE_HEADERS }));
   }
 
-  // The reader page embeds the CURRENT chapter as a singular
-  // "chapter":{"_id":..., "pages":[...]} object. The "chapters":[...] arrays on
-  // that page belong to OTHER chapters (next/prev rails) and must not be used.
-  function parseCurrentChapter(html, chapterHash) {
-    const anchor = html.indexOf('"chapter":{"_id"');
-    if (anchor < 0) return null;
-    const objStart = html.indexOf("{", anchor);
-    if (objStart < 0) return null;
-    const chapter = parseObjectAt(html, objStart);
-    if (!chapter || !Array.isArray(chapter.pages)) return null;
-    const id = String(chapter._id || "");
-    if (chapterHash && id && id !== chapterHash) return null;
-    return chapter;
-  }
-
-  function chapterHashFromURL(url) {
-    const match = String(url || "").match(/\/read\/([0-9a-f]+)/i);
-    return match ? match[1] : "";
-  }
-
-  // The reader renders one <img> whose src carries the full CDN directory for
-  // this exact chapter. Combine that directory with the current chapter's own
-  // pages array so every constructed URL belongs to the requested chapter.
-  function parseReaderPages(html, chapterId) {
-    const imgMatch = html.match(/<img[^>]+src=(["']?(https:\/\/cdn\.mangaworld\.mx\/chapters\/[^\s"'>]+))[^>]*>/i);
-    if (!imgMatch) return [];
-    const directory = imgMatch[2].slice(0, imgMatch[2].lastIndexOf("/"));
-    const expectedHash = chapterHashFromURL(chapterId);
-    const renderedHash = chapterHashFromURL(imgMatch[2]);
-    if (expectedHash && renderedHash && expectedHash !== renderedHash) {
-      throw new Error("MangaWorld reader returned a different chapter than requested.");
+  function seriesURLFromInput(id) {
+    const value = String(id || "").trim();
+    if (/^https?:\/\//i.test(value)) {
+      const url = cleanSeriesURL(value);
+      if (!url) throw new Error("Invalid MangaWorld series identifier.");
+      return url;
     }
-    const chapter = parseCurrentChapter(html, expectedHash);
-    const pages = Array.isArray(chapter?.pages) && chapter.pages.length
-      ? chapter.pages
-      : [];
-    if (!pages.length) {
-      return [{ url: imgMatch[2], headers: IMAGE_HEADERS }];
-    }
-    return pages.map((name) => ({
-      url: `${directory}/${String(name).replace(/^\//, "")}`,
-      headers: IMAGE_HEADERS,
-    }));
+    return `${BASE_URL}/manga/${parseSeriesID(value)}`;
   }
 
   async function searchResults(query, page = 1) {
-    const text = String((query && (query.text || query.query)) || query || "").trim();
-    if (text.startsWith("__feed:")) {
-      const currentPage = Math.max(1, Number(page) || 1);
-      const suffix = currentPage > 1 ? `&page=${currentPage}` : "";
-      const html = await fetchDirect(`${BASE_URL}/archive?sort=most-read${suffix}`, { maxBytesHint: 3 * 1024 * 1024 });
-      return { items: parseSearchResults(html), hasMore: hasNextPage(html) };
-    }
-    const idOnly = text.match(/^(?:id:)?(\d+)$/i);
-    if (idOnly) {
-      const details = await extractDetails(`${BASE_URL}/manga/${idOnly[1]}`);
-      return { items: [details], hasMore: false };
-    }
+    const text = String((query && (query.text || query.query)) || query || "").trim().replace(/^id:\s*(?=\d+$)/i, "");
     const currentPage = Math.max(1, Number(page) || 1);
     const suffix = currentPage > 1 ? `&page=${currentPage}` : "";
+    if (text.startsWith("__feed:")) {
+      const sort = text === "__feed:latest" ? "newest" : "most_read";
+      const html = await fetchDirect(`${BASE_URL}/archive?sort=${sort}${suffix}`, { maxBytesHint: 3 * 1024 * 1024 });
+      return { items: parseSearchResults(html), hasMore: hasNextPage(html) };
+    }
+    // All-digit (or "id:<digits>") queries are ordinary keyword searches: series
+    // URLs need a slug, so an id alone cannot be resolved directly.
+    if (!text) return { items: [], hasMore: false };
     const html = await fetchDirect(
       `${BASE_URL}/archive?keyword=${encodeURIComponent(text)}${suffix}`,
       { maxBytesHint: 3 * 1024 * 1024 },
@@ -422,57 +348,55 @@
   }
 
   async function extractDetails(id) {
-    const seriesURL = /^https?:\/\//i.test(String(id))
-      ? String(id)
-      : `${BASE_URL}/manga/${parseSeriesID(id)}`;
+    const seriesURL = seriesURLFromInput(id);
     const html = await fetchDirect(seriesURL, { maxBytesHint: 4 * 1024 * 1024 });
-    return parseSeriesDetails(html, seriesURL.replace(/\/$/, ""));
+    return parseSeriesDetails(html, seriesURL);
   }
 
   async function extractChapters(id) {
-    const seriesURL = /^https?:\/\//i.test(String(id))
-      ? String(id).replace(/\/$/, "")
-      : `${BASE_URL}/manga/${parseSeriesID(id)}`;
+    const seriesURL = seriesURLFromInput(id);
     const html = await fetchDirect(seriesURL, { maxBytesHint: 4 * 1024 * 1024 });
-    // Pending/announcement series legitimately have zero chapters yet — the
-    // app renders an empty chapter list rather than failing the source.
-    return parseChapters(extractChapterObjects(html), seriesURL);
+    parseSeriesDetails(html, seriesURL); // re-check the adult-genre policy
+    return parseChapters(html, seriesURL);
   }
 
   async function extractImages(chapterId) {
-    const url = String(chapterId || "");
-    if (!/mangaworld\.mx\/.+\/read\/[0-9a-f]+/i.test(url)) {
-      throw new Error("MangaWorld chapter identifier must be a reader URL.");
+    const url = String(chapterId || "").split(/[?#]/)[0].replace(/\/$/, "");
+    const match = url.match(READER_URL_RE);
+    if (!match) throw new Error("MangaWorld chapter identifier must be a reader URL.");
+    const seriesURL = `${BASE_URL}/manga/${match[1]}/${match[2]}`;
+    // Re-check the owning series, then require the chapter to be listed by it.
+    const seriesHTML = await fetchDirect(seriesURL, { maxBytesHint: 4 * 1024 * 1024 });
+    parseSeriesDetails(seriesHTML, seriesURL);
+    const mangaID = seriesMangaID(seriesHTML);
+    if (!mangaID || !parseChapters(seriesHTML, seriesURL).some((chapter) => chapter.id === url)) {
+      throw new Error("MangaWorld chapter does not belong to this series.");
     }
     const html = await fetchDirect(url, { maxBytesHint: 3 * 1024 * 1024 });
-    const pages = parseReaderPages(html, url);
+    const pages = parseReaderPages(html, url, mangaID);
     if (!pages.length) throw new Error("MangaWorld reader returned no readable pages.");
     return pages;
   }
 
+  // Home rails come from archive listings (cards there carry genres, the home
+  // page cards do not), so the adult filter applies to every rail item.
   async function discoveryHome() {
-    const html = await fetchDirect(BASE_URL, { maxBytesHint: 3 * 1024 * 1024 });
-    // The home page renders named rails as <h2>Section</h2> ... cards.
+    const rails = [
+      { id: "popular", title: "Più letti", sort: "most_read" },
+      { id: "latest", title: "Più recenti", sort: "newest" },
+    ];
     const sections = [];
-    const headingPattern = /<(h\d|h5)\b[^>]*>([\s\S]{2,60}?)<\/\1>([\s\S]*?)(?=<h\d\b|<h5\b|$)/gi;
-    let match;
-    while ((match = headingPattern.exec(html)) !== null) {
-      const title = stripHTML(match[2]);
-      if (!title || /accedi|social|pubblicit/i.test(title)) continue;
-      const items = parseSearchResults(match[3]).slice(0, 12);
-      if (items.length >= 3) {
-        sections.push({ id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), title, items });
-      }
-    }
-    if (!sections.length) {
-      const items = parseSearchResults(html);
-      if (items.length) sections.push({ id: "featured", title: "In evidenza", items });
+    for (let i = 0; i < rails.length; i += 1) {
+      if (i > 0) await sleep(1000);
+      const html = await fetchDirect(`${BASE_URL}/archive?sort=${rails[i].sort}`, { maxBytesHint: 3 * 1024 * 1024 });
+      const items = parseSearchResults(html).slice(0, 12);
+      if (items.length) sections.push({ id: rails[i].id, title: rails[i].title, items });
     }
     return { sections };
   }
 
   async function discoveryFeed(feedID, page = 1) {
-    return searchResults("__feed:popular", page);
+    return searchResults(String(feedID) === "latest" ? "__feed:latest" : "__feed:popular", page);
   }
 
   const handlers = {

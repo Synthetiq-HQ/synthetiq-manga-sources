@@ -1,0 +1,52 @@
+{
+  "id": "azora-manga",
+  "familyID": "azora-manga",
+  "legacyIDs": [],
+  "name": "Azora Manga (ازورا مانجا)",
+  "version": "0.1.0",
+  "minimumAppVersion": "1.0.0",
+  "language": "ar",
+  "contentType": "pageImages",
+  "contentRating": "suggestive",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://azorafly.com",
+  "universalLink": "https://synthetiq.uk/manga/modules/azora-manga",
+  "entry": {
+    "path": "modules/azora-manga/index.js",
+    "sha256": "b9e9ed00c4d587c5ba1080aedb849bb8c1bcdbf5da328e41ce849c422e235651"
+  },
+  "icon": {
+    "path": "modules/azora-manga/icon.png",
+    "sha256": "35b99ea0fc33e30ad41d367c3c0dab6db89bc206fef919554274496b17102dbe"
+  },
+  "allowedHosts": [
+    "azorafly.com",
+    "storage.azorafly.com"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "maxConcurrentRequests": 2,
+    "cacheTTLSeconds": 900
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://azorafly.com",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null
+  }
+}
