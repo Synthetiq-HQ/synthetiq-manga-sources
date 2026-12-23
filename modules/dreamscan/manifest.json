@@ -26,7 +26,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/dreamscan/index.js",
-    "sha256": "6c0fe46dcab6089225082d1f38d5c6f5771d4a9f4a5c052873a1327b33ed7be0"
+    "sha256": "53b979c4bfbff7132ff872e7581147c8acd3e70330e7eb183e91f7f64888ec64"
   },
   "familyID": "dreamscan",
   "icon": {
@@ -48,5 +48,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/dreamscan",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

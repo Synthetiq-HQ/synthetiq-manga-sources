@@ -1,16 +1,17 @@
 "use strict";
 
 (() => {
-  const BASE_URL = "https://w76.onepiece-manga-online.net";
+  const BASE_URL = "https://w78.onepiece-manga-online.net";
   const SERIES_URL = `${BASE_URL}/`;
   const SERIES_TITLE = "One Piece";
   const SERIES_SLUG = "one-piece";
   const SERIES_HOSTS = new Set([
+    "w78.onepiece-manga-online.net",
     "w76.onepiece-manga-online.net",
     "w64.onepiece-manga-online.net",
     "onepiece-manga-online.net",
   ]);
-  const IMAGE_HOSTS = new Set(["cdn.mangagoa.xyz"]);
+  const IMAGE_HOSTS = new Set(["cdn.mangagoa.xyz", "cdn2.mangagoa.xyz"]);
   const DEFAULT_HEADERS = {
     Accept: "text/html,application/xhtml+xml",
     Referer: SERIES_URL,
@@ -91,6 +92,19 @@
       const url = new URL(input, base);
       if (url.protocol !== "https:" || !IMAGE_HOSTS.has(url.hostname.toLowerCase())) return "";
       return url.toString().split("#")[0];
+    } catch (_) {
+      return "";
+    }
+  }
+
+  // Newer chapters wrap the image in an optimizer URL on another host
+  // (…/_next/image?url=<original>). Return the original so only the image
+  // host is ever contacted.
+  function unwrappedImageSource(value) {
+    const match = String(value || "").match(/\/_next\/image\?(?:[^#]*&)?url=([^&#]+)/i);
+    if (!match) return "";
+    try {
+      return decodeURIComponent(match[1]);
     } catch (_) {
       return "";
     }
@@ -277,14 +291,13 @@
     for (const match of String(html || "").matchAll(/<img\b[^>]*>/gi)) {
       const tag = match[0];
       const classes = attribute(tag, "class");
-      if (!/(^|\s)(?:manga-image|wp-manga-chapter-img)(?:\s|$)/i.test(classes)) continue;
-      const url = imageURL(
-        attribute(tag, "src")
-          || attribute(tag, "data-src")
-          || attribute(tag, "data-lazy-src")
-          || attribute(tag, "data-original"),
-        pageURL,
-      );
+      const source = attribute(tag, "src")
+        || attribute(tag, "data-src")
+        || attribute(tag, "data-lazy-src")
+        || attribute(tag, "data-original");
+      const wrapped = unwrappedImageSource(source);
+      if (!wrapped && !/(^|\s)(?:manga-image|wp-manga-chapter-img)(?:\s|$)/i.test(classes)) continue;
+      const url = imageURL(wrapped || source, pageURL);
       if (!url || seen.has(url)) continue;
       pages.push({
         url,

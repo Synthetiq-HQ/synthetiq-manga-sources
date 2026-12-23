@@ -5,6 +5,9 @@
   const MAX_TEXT_BYTES = 4 * 1024 * 1024;
   const MAX_CATALOG_BYTES = 4 * 1024 * 1024;
   const PAGE_SIZE = 40;
+  // Splitting volumes into sections means downloading every volume's full text.
+  // Long series list whole volumes instead so the chapter list loads in time.
+  const MAX_EXPANDED_VOLUMES = 12;
   const DEFAULT_HEADERS = {
     Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
@@ -345,6 +348,23 @@
     return { title: selected.title || stripHTML(String(html || "").match(/<h1\b[^>]*id=(['"])book-title\1[^>]*>([\s\S]*?)<\/h1>/i)?.[2]) || "Lnori volume", content: contentText };
   }
 
+  function volumeText(html) {
+    const parts = [];
+    const count = parseBookSections(html).length;
+    for (let index = 0; index < count; index += 1) {
+      try {
+        parts.push(chapterText(html, index));
+      } catch (error) {
+        // Picture-only sections have no text; skip just those.
+        if (!/text was empty/i.test(String(error?.message))) throw error;
+      }
+    }
+    if (!parts.length) throw new Error("Lnori volume text was empty.");
+    const content = parts.map((part) => `${part.title}\n\n${part.content}`).join("\n\n");
+    if (new TextEncoder().encode(content).byteLength > MAX_TEXT_BYTES) throw new Error("Lnori volume text exceeds the app size limit.");
+    return { title: stripHTML(String(html || "").match(/<h1\b[^>]*id=(['"])book-title\1[^>]*>([\s\S]*?)<\/h1>/i)?.[2]) || "Lnori volume", content };
+  }
+
   async function mapWithConcurrency(values, limit, worker) {
     const output = new Array(values.length);
     let next = 0;
@@ -380,6 +400,9 @@
   async function extractChapters(id) {
     const seriesURL = sourcePath(id, "series");
     const volumes = parseVolumes(await request(seriesURL), seriesURL);
+    if (volumes.length > MAX_EXPANDED_VOLUMES) {
+      return volumes.map((volume, index) => ({ ...volume, number: index + 1 }));
+    }
     const expanded = await mapWithConcurrency(volumes, 2, async (volume) => {
       const bookURL = sourcePath(volume.id, "book");
       const sections = parseBookSections(await request(bookURL, { maxBytes: MAX_TEXT_BYTES, maxBytesHint: MAX_TEXT_BYTES }));
@@ -399,8 +422,9 @@
   async function extractText(id) {
     const parsed = new URL(String(id || ""), BASE_URL);
     const bookURL = sourcePath(parsed.toString().split("#")[0], "book");
-    const sectionIndex = parsed.hash.match(/section=(\d+)/i)?.[1] || 0;
-    return chapterText(await request(bookURL, { maxBytes: MAX_TEXT_BYTES, maxBytesHint: MAX_TEXT_BYTES }), sectionIndex);
+    const sectionIndex = parsed.hash.match(/section=(\d+)/i)?.[1];
+    const html = await request(bookURL, { maxBytes: MAX_TEXT_BYTES, maxBytesHint: MAX_TEXT_BYTES });
+    return sectionIndex === undefined ? volumeText(html) : chapterText(html, sectionIndex);
   }
 
   async function discoveryHome() {

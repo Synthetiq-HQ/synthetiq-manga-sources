@@ -23,7 +23,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/wuxiadreams/index.js",
-    "sha256": "9753a5bf0448dd0e526ab4aec9b294e3d2f897a498f02aa09facaf30181f13c1"
+    "sha256": "39f4dcb1b59981e0dc1f56949b06860e8181ad23664c72cb52fbe580230955d0"
   },
   "familyID": "wuxiadreams",
   "icon": {
@@ -45,5 +45,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://wuxiadreams.com",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

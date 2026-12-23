@@ -382,7 +382,9 @@
       const before = region.slice(previousEnd, match.index);
       previousEnd = pattern.lastIndex;
       const images = before.match(/<img\b[^>]*>/gi);
-      const item = makeItem(match[2], match[3], images ? images[images.length - 1] : "");
+      // /popular-manga appends a rank badge ("<span>1</span>") inside the title link.
+      const title = match[3].replace(/<span\b[^>]*>\s*\d+\s*<\/span>\s*$/i, "");
+      const item = makeItem(match[2], title, images ? images[images.length - 1] : "");
       if (!item || seen.has(item.id)) continue;
       seen.add(item.id);
       items.push(item);

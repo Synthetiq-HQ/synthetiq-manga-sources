@@ -3,6 +3,8 @@
 (() => {
   const BASE = "https://chikari.moe";
   const TYPES = ["manga", "manhwa", "manhua"];
+  // The API serves covers and pages from either of the site's two CDNs.
+  const IMAGE_HOSTS = ["cdn.chikari.moe", "cdn.irakich.st"];
   const HEADERS = { Accept: "application/json", Referer: BASE + "/" };
 
   function identity(value, chapter = false) {
@@ -23,7 +25,7 @@
 
   function mediaURL(value) {
     const url = new URL(String(value || ""));
-    if (url.protocol !== "https:" || url.hostname !== "cdn.chikari.moe" || url.port || url.username || url.password) {
+    if (url.protocol !== "https:" || !IMAGE_HOSTS.includes(url.hostname) || url.port || url.username || url.password) {
       throw new Error("Chikari returned an unsupported image host.");
     }
     return url.href;

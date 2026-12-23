@@ -33,6 +33,9 @@
   const VERDICT_MAX = 400;
   const verdicts = new Map();
   const LIST_EXAMINE_LIMIT = 24;
+  // Listings must answer inside the manifest timeout (25 s). Series pages that
+  // cannot be checked in time stay hidden (fail closed).
+  const LIST_BUDGET_MS = 17_000;
   const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 3;
   const MIN_REQUEST_SPACING = 400;
@@ -471,7 +474,7 @@
 
   // Keeps only items whose series page passes the gate; any failure hides the
   // item. At most LIST_EXAMINE_LIMIT items are examined per page.
-  async function filterSafe(items, limit = LIST_EXAMINE_LIMIT) {
+  async function filterSafe(items, limit = LIST_EXAMINE_LIMIT, deadline = Date.now() + LIST_BUDGET_MS) {
     const candidates = items.slice(0, limit);
     const safe = new Array(candidates.length).fill(false);
     let next = 0;
@@ -479,6 +482,7 @@
       while (next < candidates.length) {
         const index = next;
         next += 1;
+        if (Date.now() >= deadline && !verdicts.has(seriesSlug(candidates[index].id).toLowerCase())) continue;
         try {
           const verdict = await seriesVerdict(seriesSlug(candidates[index].id));
           safe[index] = verdict.ok === true;
@@ -500,13 +504,13 @@
     return { items: await filterSafe(parsed.items), hasMore: parsed.hasMore };
   }
 
-  async function directoryPage(feed, page, limit = LIST_EXAMINE_LIMIT) {
+  async function directoryPage(feed, page, limit = LIST_EXAMINE_LIMIT, deadline) {
     const currentPage = Math.max(1, Number(page) || 1);
     const suffix = feed === "latest" ? "?latest" : "";
     const path = currentPage > 1 ? `/directory/${currentPage}.htm` : "/directory/";
     const parsed = parseListHTML(await fetchHTML(`${BASE_URL}${path}${suffix}`, { maxBytesHint: 2 * 1024 * 1024 }), currentPage);
     if (!parsed.items.length) throw new Error("MangaHere directory returned no titles.");
-    return { items: await filterSafe(parsed.items, limit), hasMore: parsed.hasMore };
+    return { items: await filterSafe(parsed.items, limit, deadline), hasMore: parsed.hasMore };
   }
 
   async function extractDetails(id) {
@@ -541,8 +545,9 @@
 
   async function discoveryHome() {
     // Serialized to stay well inside the host's request pacing.
-    const popular = await directoryPage("popular", 1, 12);
-    const latest = await directoryPage("latest", 1, 12);
+    const started = Date.now();
+    const popular = await directoryPage("popular", 1, 12, started + LIST_BUDGET_MS / 2);
+    const latest = await directoryPage("latest", 1, 12, started + LIST_BUDGET_MS);
     return {
       sections: [
         { id: "popular", title: "Popular", items: popular.items },

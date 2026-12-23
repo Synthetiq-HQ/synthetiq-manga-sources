@@ -4,6 +4,7 @@
     "www.readsakadays.com",
     "ww1.readsakadays.com",
     "ww2.readsakadays.com",
+    "ww3.readsakadays.com",
     "cdn.readsakadays.com",
     "cdn.imgchest.com",
     "i.imgur.com",
@@ -16,7 +17,7 @@
     "licenseURL": null,
     "website": "https://readsakadays.com"
   },
-  "baseURL": "https://ww2.readsakadays.com",
+  "baseURL": "https://ww3.readsakadays.com",
   "capabilities": [
     "popular",
     "latest",
@@ -32,7 +33,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/sakamoto-days/index.js",
-    "sha256": "b907c80b8278c75bd90c5ee09d42e24b4a3edc579d55d5f48e87dbda5f967f05"
+    "sha256": "4baebf67b82c070d3467c4c0deaecd2522ec51b6d13da01cd1807bccc49e35e2"
   },
   "familyID": "sakamoto-days",
   "icon": {
@@ -54,5 +55,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/sakamoto-days",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

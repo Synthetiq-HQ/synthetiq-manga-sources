@@ -2652,7 +2652,7 @@ test("Mgeko parses browse API search, gated listings, series chapters, and page 
     searchHTML: await text(`${dir}/search.html`),
     searchPage2: await text(`${dir}/search-page-2.html`),
     searchEmpty: await text(`${dir}/search-empty.html`),
-    blocked: await text(`${dir}/blocked.json`),
+    ink: await text(`${dir}/ink.json`),
     probeOk: await text(`${dir}/probe-ok.json`),
     probeLeak: await text(`${dir}/probe-leak.json`),
     details: await text(`${dir}/details.html`),
@@ -2676,10 +2676,10 @@ test("Mgeko parses browse API search, gated listings, series chapters, and page 
       if (url.includes("/browse-comics/data/")) {
         if (!/include_genres=/.test(url)) assert.match(url, /exclude_genres=Mature%2CHarem%2CSuggestive/);
         if (/include_genres=Mature(?:&|$)/.test(url)) return response(mode === "leak" ? fx.probeLeak : fx.probeOk);
-        if (/include_genres=/.test(url)) return response(fx.blocked);
         if (url.includes("page=9")) return response(fx.search.replace('"page": 1', '"page": 3'));
         return response(fx.search);
       }
+      if (url.includes("/browse-comics/ink/?")) return response(fx.ink);
       if (url.includes("/search/?")) {
         if (url.includes("search=nothing")) return response(fx.searchEmpty);
         if (url.includes("results=2") || url.includes("results=9")) return response(fx.searchPage2);
@@ -2716,7 +2716,18 @@ test("Mgeko parses browse API search, gated listings, series chapters, and page 
   assert.deepEqual(plain(home.sections.map((section) => section.id)), ["popular", "latest", "new"]);
   assert.deepEqual(plain((await module.discoveryFeed("latest", 1)).items), fx.expected.search.items);
   assert.equal(calls.filter((call) => /include_genres=Mature(?:&|$)/.test(call)).length, 1, "gate probe is cached");
-  assert.equal(calls.filter((call) => /include_genres=/.test(call) && !/Mature(?:&|$)/.test(call)).length, 1, "blocked-title list is cached");
+  // Rows the library JSON does not cover are checked on their title page.
+  const uncovered = await loadModule("modules/mgeko/index.js", {
+    fetchv2: async (url) => {
+      if (url.includes("/browse-comics/data/")) return response(fx.probeOk);
+      if (url.includes("/browse-comics/ink/?")) return response(JSON.stringify({ results: [], pages: 1 }));
+      if (url.includes("/search/?")) return response(fx.searchHTML);
+      if (url.includes("/manga/fixture-alpha/")) return response(fx.details);
+      return response(fx.adult);
+    },
+    setTimeout: (fn) => fn(),
+  });
+  assert.deepEqual(plain((await uncovered.searchResults("fixture", 1)).items.map((item) => item.title)), ["Fixture Alpha"]);
 
   assert.deepEqual(plain(await module.extractDetails(alpha)), fx.expected.details);
   const chapters = await module.extractChapters(alpha);
@@ -4542,7 +4553,7 @@ test("MangaDex (Español) uses the public API with es/es-la scoping and deduplic
   assert.ok(searchURL.includes("availableTranslatedLanguage[]=es"));
   assert.ok(searchURL.includes("contentRating[]=safe"));
   assert.ok(searchURL.includes("contentRating[]=suggestive"));
-  assert.ok(searchURL.includes("contentRating[]=erotica"));
+  assert.ok(!searchURL.includes("contentRating[]=erotica"));
   assert.equal(searchURL.includes("contentRating[]=pornographic"), false);
   assert.equal(searchURL.includes("translatedLanguage[]"), false);
 
@@ -7893,7 +7904,19 @@ test("DreamScan parses search, feeds, details, chapters and page images behind t
   const first = chapters.find((chapter) => chapter.id.includes("fixture-alpha-chapitre-1"));
   const pages = plain(await module.extractImages(first.id));
   assert.equal(pages.length, 3); // foreign hosts, odd queries and the duplicate are dropped
-  assert.ok(pages.every((page) => /^https:\/\/(?:dreamscan\.cc\/proxy\/scan\?id=|cmdxd98sb0x3yprd\.mangadex\.network\/data\/)/.test(page.url) && page.headers.Referer === "https://dreamscan.cc/"));
+  assert.ok(pages.every((page) => /^https:\/\/(?:dreamscan\.cc\/proxy\/scan\?id=|cmdxd98sb0x3yprd\.mangadex\.network\/data\/)/.test(page.url)));
+  // Site-hosted pages keep the Referer; MangaDex@Home pages send none, with an honest User-Agent.
+  for (const page of pages) {
+    if (page.url.startsWith("https://dreamscan.cc/")) {
+      assert.equal(page.headers.Referer, "https://dreamscan.cc/");
+      assert.ok(!("User-Agent" in page.headers));
+    } else {
+      assert.ok(!("Referer" in page.headers));
+      assert.equal(page.headers["User-Agent"], "SynthetiqBooks/2.5 (iOS)");
+    }
+  }
+  assert.ok(pages.some((page) => page.url.startsWith("https://dreamscan.cc/")));
+  assert.ok(pages.some((page) => page.url.includes(".mangadex.network/")));
   assert.ok(pages[1].url.endsWith("&fallback=fixture&p=2&ch=01&total=5"));
 
   const home = plain(await module.discoveryHome());

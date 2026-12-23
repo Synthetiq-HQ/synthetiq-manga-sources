@@ -23,7 +23,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/scp-wiki/index.js",
-    "sha256": "d4d775f18a83e90124e112e6ad2a71a63db9c8c39da8f4d6648397d385aa3ba2"
+    "sha256": "f574d03df8d42779716a2fbffefce7b92bb2b7d8a9b13ab280bb021438894494"
   },
   "familyID": "scp-wiki",
   "icon": {
@@ -45,5 +45,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://scp-wiki.wikidot.com",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

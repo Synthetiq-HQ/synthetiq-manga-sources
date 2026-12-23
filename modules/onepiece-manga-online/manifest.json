@@ -1,18 +1,20 @@
 {
   "allowedHosts": [
+    "w78.onepiece-manga-online.net",
     "w76.onepiece-manga-online.net",
     "w64.onepiece-manga-online.net",
     "onepiece-manga-online.net",
-    "cdn.mangagoa.xyz"
+    "cdn.mangagoa.xyz",
+    "cdn2.mangagoa.xyz"
   ],
   "attribution": {
     "author": "Synthetiq-HQ",
     "authorizationURL": null,
     "licenseName": null,
     "licenseURL": null,
-    "website": "https://w76.onepiece-manga-online.net"
+    "website": "https://w78.onepiece-manga-online.net"
   },
-  "baseURL": "https://w76.onepiece-manga-online.net",
+  "baseURL": "https://w78.onepiece-manga-online.net",
   "capabilities": [
     "popular",
     "latest",
@@ -28,7 +30,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/onepiece-manga-online/index.js",
-    "sha256": "5d56521c110501f9ffa3751d1d50b9e2f3a738a4cc179eeed8efcdbce491ad0b"
+    "sha256": "0d99aa387abf8bd2df347eaa19f10ffe02ce2f1ee7ae6854cc4e3e84beab3852"
   },
   "familyID": "onepiece-manga-online",
   "icon": {
@@ -50,5 +52,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/onepiece-manga-online",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

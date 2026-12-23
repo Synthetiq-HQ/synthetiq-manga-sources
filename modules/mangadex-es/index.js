@@ -12,7 +12,7 @@
   const API_URL = "https://api.mangadex.org";
   const UPLOADS_URL = "https://uploads.mangadex.org";
   const TRANSLATED_LANGUAGES = ["es-la", "es"];
-  const CONTENT_RATINGS = ["safe", "suggestive", "erotica"];
+  const CONTENT_RATINGS = ["safe", "suggestive"];
   const TITLE_LANGUAGES = ["es-la", "es", "en", "ja-ro", "ja"];
   const NO_SPANISH_CHAPTERS_NOTICE = "⚠️ Sin capítulos en español disponibles en MangaDex.";
   const FEED_SECTIONS = [
@@ -90,6 +90,9 @@
     }
     const headers = { ...DEFAULT_HEADERS, ...(options.headers || {}) };
     let lastError = null;
+    // The app's URL parser re-encodes a whole URL that holds raw brackets, which
+    // turned "%20" into "%2520" and made every multi-word search return nothing.
+    if (url.includes("%")) url = url.replace(/\[/g, "%5B").replace(/\]/g, "%5D");
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
       if (attempt > 1) await sleep(1200 * (attempt - 1));
       let response = null;

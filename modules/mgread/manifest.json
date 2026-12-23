@@ -27,7 +27,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mgread/index.js",
-    "sha256": "f79b06840b390dd7a3ef243539dd66f96671d979d305d5d7f5c6d99fbd7095ce"
+    "sha256": "6acafd9aba4b60634985071fd8efd8dce0ac6245caa798d37a751ae9f7e791c7"
   },
   "familyID": "mgread",
   "icon": {
@@ -52,5 +52,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mgread",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

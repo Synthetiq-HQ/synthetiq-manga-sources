@@ -18,9 +18,12 @@
     Accept: "text/html,application/xhtml+xml",
     Referer: `${BASE_URL}/`,
   };
+  // The app's default image User-Agent claims to be desktop Chrome, which the
+  // site answers with HTTP 403. Identify the reader honestly instead.
   const IMAGE_HEADERS = {
     Accept: "image/avif,image/webp,image/*,*/*",
     Referer: `${BASE_URL}/`,
+    "User-Agent": "SynthetiqBooks-LelManga/0.1.1 (+https://github.com/Synthetiq-HQ/synthetiq-manga-sources; open-source reader module)",
   };
   const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 3;

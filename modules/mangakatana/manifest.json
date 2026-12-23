@@ -26,7 +26,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mangakatana/index.js",
-    "sha256": "84cf3f1a13e358881ebc1edddcdabd54612674c94cf81509af282f67c6326d07"
+    "sha256": "6aefcf2898bb4e68c93f159bb0905ac40e92bda718521a3ad36a48d884ed1f4e"
   },
   "familyID": "mangakatana",
   "icon": {
@@ -48,5 +48,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mangakatana",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

@@ -516,7 +516,8 @@
     const text = tidy(writer.out);
     const blockquote = body.match(/<div\b[^>]*class=(["'])[^"']*\blicensebox\b[\s\S]*?<blockquote>([\s\S]*?)<\/blockquote>/i)?.[2];
     const credit = blockquote ? cleanLine(blockquote.replace(/<[^>]+>/g, " ")) : "";
-    return { title, text, tags, credit };
+    const hasImages = Boolean(findNode(content, (node) => node.tag === "img"));
+    return { title, text, tags, credit, hasImages };
   }
 
   function creditAuthor(page) {
@@ -648,8 +649,13 @@
   async function extractText(reference) {
     const slug = normalizeSlug(reference);
     const page = await fetchPage(slug, { cacheable: false });
-    if (page.text.length < 40) throw new Error("SCP Foundation page text was empty.");
-    const content = `${page.text}\n\n---\n${attributionLine(page, slug)}`;
+    let text = page.text;
+    if (text.length < 40) {
+      // A few articles (for example SCP-2521) are told entirely in pictures.
+      if (!page.hasImages) throw new Error("SCP Foundation page text was empty.");
+      text = `This article is told in pictures and has no readable text. View it on the wiki: ${pageURL(slug)}`;
+    }
+    const content = `${text}\n\n---\n${attributionLine(page, slug)}`;
     if (new TextEncoder().encode(content).byteLength > MAX_TEXT_BYTES) throw new Error("SCP Foundation page text exceeds the app size limit.");
     return { title: page.title, content };
   }

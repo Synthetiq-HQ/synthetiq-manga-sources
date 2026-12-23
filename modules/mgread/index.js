@@ -8,6 +8,8 @@
     Referer: `${BASE_URL}/`,
   };
   const MAX_CHAPTER_PAGES = 200;
+  // The REST chapter list returns at most 50 rows per page.
+  const CHAPTER_BATCH = 2;
   const RETRYABLE_STATUS = new Set([403, 408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 3;
   const searchSeenByQuery = new Map();
@@ -136,7 +138,7 @@
   function normalizedChapterURL(value) {
     const input = String(value || "").trim();
     const match = input.match(
-      /(?:https:\/\/(?:mgread\.io|likemanga\.io))?\/?manga\/([a-z0-9][a-z0-9-]*)\/(chapter-[0-9]+(?:\.[0-9]+)?)\/?/i,
+      /(?:https:\/\/(?:mgread\.io|likemanga\.io))?\/?manga\/([a-z0-9][a-z0-9-]*)\/(chapter-[0-9]+(?:[.-][0-9]+)*)\/?(?:$|[?#])/i,
     );
     if (match) return `${BASE_URL}/manga/${match[1]}/${match[2].toLowerCase()}/`;
     throw new Error("Invalid MGRead chapter identifier.");
@@ -149,7 +151,9 @@
     return fromTitle ? Number(fromTitle[1]) : null;
   }
 
-  function parseSearchHTML(html) {
+  function parseSearchHTML(page) {
+    // The sidebar's "Top Manga" widget is not part of the results.
+    const html = String(page).replace(/<aside\b[\s\S]*?<\/aside>/gi, " ");
     const items = [];
     const seen = new Set();
     const pattern = /href=(https:\/\/mgread\.io\/manga\/[a-z0-9][a-z0-9-]*)\/?(?:>|\s)/gi;
@@ -157,9 +161,13 @@
     while ((match = pattern.exec(html)) !== null) {
       const href = `${match[1].replace(/\/+$/, "")}/`;
       if (seen.has(href) || /\/chapter-/i.test(href)) continue;
+      const escaped = match[1].replace(/\/+$/, "").replace(/[.]/g, "\\.");
+      const heading = (html.match(new RegExp(`class=uk-link-heading\\s+href=${escaped}\\/?\\s*>([\\s\\S]*?)<\\/a>`, "i")) || [])[1] || "";
       // Prefer metadata that follows this specific result link.
       const window = html.slice(match.index, Math.min(html.length, match.index + 900));
-      let title = stripHTML((window.match(/alt=["']([^"']+)["']/i) || [])[1] || "");
+      let title = stripHTML(heading.replace(/<\/?mark>/gi, ""))
+        || stripHTML((window.match(/alt=["']([^"']+)["']/i) || [])[1] || "")
+          .replace(/^(?:Cover image of|Illustration:)\s+/i, "");
       if (!title) {
         title = stripHTML((window.match(/class=["']?[^"']*title[^"']*["']?[^>]*>([\s\S]*?)<\//i) || [])[1] || "");
       }
@@ -260,9 +268,61 @@
     return pages.length ? Math.max(...pages) : 1;
   }
 
+  async function chapterListPage(mangaID, page) {
+    const body = await fetchDirect(
+      `${BASE_URL}/wp-json/initmanga/v1/chapters?manga_id=${mangaID}&paged=${page}&per_page=50`,
+      { headers: { Accept: "application/json" }, maxBytesHint: 512 * 1024, responseClass: "json" },
+    );
+    const data = JSON.parse(body);
+    if (!data || !Array.isArray(data.items)) throw new Error("MGRead returned an invalid chapter list.");
+    return data;
+  }
+
+  // Walking the HTML pagination is one slow request per 26 chapters, which times out
+  // on long series; the site's own chapter API is smaller and safe to fetch in pairs.
+  async function extractListedChapters(seriesURL, mangaID) {
+    const first = await chapterListPage(mangaID, 1);
+    const totalPages = Math.min(Math.max(1, Number(first.total_pages) || 1), MAX_CHAPTER_PAGES);
+    const items = first.items.slice();
+    for (let page = 2; page <= totalPages; page += CHAPTER_BATCH) {
+      const pages = [];
+      for (let next = page; next < page + CHAPTER_BATCH && next <= totalPages; next += 1) pages.push(next);
+      for (const data of await Promise.all(pages.map((next) => chapterListPage(mangaID, next)))) {
+        items.push(...data.items);
+      }
+      if (typeof globalThis.reportProgress === "function") {
+        await globalThis.reportProgress({ stage: "chapters", completed: pages[pages.length - 1], total: totalPages });
+      }
+    }
+    const chapters = [];
+    const seen = new Set();
+    for (const item of items) {
+      const slug = String((item && item.slug) || "").toLowerCase();
+      if (!/^chapter-[0-9]+(?:[.-][0-9]+)*$/.test(slug)) continue;
+      // Never list paid or locked chapters.
+      if (item.lock_type && item.lock_type !== "none" && item.is_purchased !== true) continue;
+      const href = `${normalizedSeriesURL(seriesURL)}${slug}/`;
+      if (seen.has(href)) continue;
+      seen.add(href);
+      const number = Number.isFinite(Number(item.number)) ? Number(item.number) : chapterNumber("", href);
+      chapters.push({
+        id: href,
+        href,
+        url: href,
+        title: number == null ? "Chapter" : `Chapter ${number}`,
+        number,
+        releaseDate: null,
+        language: "en",
+      });
+    }
+    return chapters.sort((left, right) => (right.number ?? -1) - (left.number ?? -1));
+  }
+
   async function extractAllChapters(seriesURL) {
     const routes = chapterPageURLs(seriesURL);
     const firstHTML = await fetchDirect(routes.first, { maxBytesHint: 3 * 1024 * 1024 });
+    const mangaID = (firstHTML.match(/data-manga-id=["']?([0-9]+)/i) || [])[1];
+    if (mangaID) return extractListedChapters(seriesURL, mangaID);
     const totalPages = Math.min(maxChapterPage(firstHTML), MAX_CHAPTER_PAGES);
     const merged = parseChaptersHTML(firstHTML, seriesURL);
     const seen = new Set(merged.map((entry) => entry.id));

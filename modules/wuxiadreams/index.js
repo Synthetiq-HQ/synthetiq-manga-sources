@@ -352,6 +352,8 @@
       if (!item) continue;
       const chapters = card.match(/([0-9][0-9,]*)\s+Chapters?/i)?.[1];
       if (chapters) item.chapterCount = Number(chapters.replace(/,/g, ""));
+      // Some titles are listed with nothing to read ("0 Chapters"): skip them.
+      if (item.chapterCount === 0) continue;
       seen.add(slug);
       items.push(item);
     }

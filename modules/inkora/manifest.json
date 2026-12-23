@@ -24,7 +24,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/inkora/index.js",
-    "sha256": "aa9aaef3042de0c879e985e764e535b8a831175fd9817ef35e0b43daa2891ea7"
+    "sha256": "20001b1ae99d7461f78f7befab26eef82e23939ec0563d0ee0ac4e14708cb6da"
   },
   "familyID": "inkora",
   "icon": {
@@ -46,5 +46,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/inkora",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
