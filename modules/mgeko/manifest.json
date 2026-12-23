@@ -26,7 +26,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mgeko/index.js",
-    "sha256": "ed1f4befee30c695b3c87c55b76ff94976db34db1e9c7e97cbb6f9b081a522a9"
+    "sha256": "6c599da2e5071433089c9f7970e19e76043b307bae8010e637078be5c4b64fe1"
   },
   "familyID": "mgeko",
   "icon": {
@@ -48,5 +48,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mgeko",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

@@ -1,5 +1,6 @@
 {
   "allowedHosts": [
+    "w49.read-attackontitan-manga.com",
     "w47.read-attackontitan-manga.com",
     "w40.read-attackontitan-manga.com",
     "w46.read-attackontitan-manga.com",
@@ -13,9 +14,9 @@
     "authorizationURL": null,
     "licenseName": null,
     "licenseURL": null,
-    "website": "https://w47.read-attackontitan-manga.com"
+    "website": "https://w49.read-attackontitan-manga.com"
   },
-  "baseURL": "https://w47.read-attackontitan-manga.com",
+  "baseURL": "https://w49.read-attackontitan-manga.com",
   "capabilities": [
     "popular",
     "latest",
@@ -31,7 +32,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/attack-on-titan/index.js",
-    "sha256": "ef6ad42a65e1e3e2401cc83b14f86e546df4751623c45312a60d3995a2b8c636"
+    "sha256": "62f5708d9465f713872f282fad61e337df6596b7039eb2bc9afc9f39c48cdac1"
   },
   "familyID": "attack-on-titan",
   "icon": {
@@ -53,5 +54,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/attack-on-titan",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

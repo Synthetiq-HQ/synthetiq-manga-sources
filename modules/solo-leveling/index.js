@@ -105,7 +105,12 @@
     if (!input) return "";
     if (input.startsWith("https://")) return input.split("#")[0];
     if (input.startsWith("//")) return `https:${input}`.split("#")[0];
-    if (input.startsWith("/")) return `${base.replace(/\/+$/, "")}${input}`.split("#")[0];
+    if (input.startsWith("/")) {
+      // Root-relative links resolve against the origin: the homepage now
+      // redirects to "/manga/", which must not prefix chapter paths.
+      const origin = (String(base).match(/^https:\/\/[^/?#]+/i) || [BASE_URL])[0];
+      return `${origin}${input}`.split("#")[0];
+    }
     return `${base.replace(/\/+$/, "")}/${input}`.split("#")[0];
   }
 

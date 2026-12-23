@@ -20,7 +20,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/lnori/index.js",
-    "sha256": "e3bce3e8c0b15eee4d0e4f6ae8a1b0acf2a0fd3b46574a1d1c05d35ecb505740"
+    "sha256": "8e655743f6db7e8121949479fa371e3f34b40e6f9c283e9b87c2f79840f052bc"
   },
   "familyID": "lnori",
   "icon": {
@@ -42,5 +42,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://lnori.com",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

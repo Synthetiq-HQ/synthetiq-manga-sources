@@ -137,7 +137,7 @@ test("Sakamoto Days retries one transient catalogue response without using crede
   let attempts = 0;
   const module = await loadModule({
     fetchv2: async (url) => {
-      assert.equal(url, "https://ww2.readsakadays.com/manga/sakamoto-days/");
+      assert.equal(url, "https://ww3.readsakadays.com/manga/sakamoto-days/");
       attempts += 1;
       if (attempts === 1) return response("temporary upstream failure", 429);
       return response(details);

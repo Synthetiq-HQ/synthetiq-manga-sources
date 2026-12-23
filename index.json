@@ -151,12 +151,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangakatana/manifest.json",
-        "sha256": "09a71cd68dba76828f7bfd7ed1bfd6b454c5b56363100680103586b81b607030"
+        "sha256": "3dca242b3a2c0f383cd2bd28980f35e5c4c876f63e9b18cd4ab9934b465e65ec"
       },
       "name": "MangaKatana",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "sortPriority": 4
     },
     {
@@ -171,12 +171,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mgread/manifest.json",
-        "sha256": "7035870b3fa1a784ac85bbb3f51690b7ab83660f6057e145bfa63a91c409f0f7"
+        "sha256": "83aff4cef726ab7a36072680aa8e1a74e8e690029410e8226d9db1745e46ee71"
       },
       "name": "MGRead (LikeManga)",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "contentRating": "suggestive",
@@ -247,12 +247,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/solo-leveling/manifest.json",
-        "sha256": "97a025a6763d00e6cd002fe18af572ebf7e2cfd00e391cfbb84f0deecfcd4eb1"
+        "sha256": "540f68e7935458617ae68345012330e7c774779c80e0b30b9cd2b8b96fdbfe28"
       },
       "name": "Solo Leveling",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "contentRating": "suggestive",
@@ -418,12 +418,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/comicfury/manifest.json",
-        "sha256": "3694bac2bf9a14459b1e52b7019fcbe33fbdf75667a029b9697aabffdd97827d"
+        "sha256": "1d61ff35c917aca17009966c68d622669d9d4e1c792c8a724c793f0670a8e06c"
       },
       "name": "Comic Fury",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "contentRating": "unknown",
@@ -437,12 +437,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/lnori/manifest.json",
-        "sha256": "62bf46f288afa850a7f1886ba4f75a46731e282ec9d9af18459082ba658f2c4f"
+        "sha256": "71af6a78c4f33c8eaebdf8660a27d5f3e7dbd7bad4c7c2ef21a4d38d794e49b0"
       },
       "name": "Lnori",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "contentRating": "unknown",
@@ -527,7 +527,7 @@
       "id": "onepiece-manga-online",
       "familyID": "onepiece-manga-online",
       "name": "One Piece Manga Online",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -536,7 +536,7 @@
       "sortPriority": 88,
       "manifest": {
         "path": "modules/onepiece-manga-online/manifest.json",
-        "sha256": "40b137a66311bd48e55408178589fdf7e408beef20f6d2592ed7fd5202d17b65"
+        "sha256": "d7cbfd92ffec35941b40cb1178a8544855cc7717113caef04b815ac67fc3e41c"
       },
       "icon": {
         "path": "modules/onepiece-manga-online/icon.png",
@@ -567,7 +567,7 @@
       "id": "attack-on-titan",
       "familyID": "attack-on-titan",
       "name": "Attack on Titan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -576,7 +576,7 @@
       "sortPriority": 90,
       "manifest": {
         "path": "modules/attack-on-titan/manifest.json",
-        "sha256": "bd315531c29dc69e7b4311d4edb78be906a39648309d61d650310504cb9bd743"
+        "sha256": "17cbec8cd9dccc935e5adaa80ec7bcff2f20086b33431ca6e6578f3f67f89e4d"
       },
       "icon": {
         "path": "modules/attack-on-titan/icon.png",
@@ -627,7 +627,7 @@
       "id": "sakamoto-days",
       "familyID": "sakamoto-days",
       "name": "Sakamoto Days",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -636,7 +636,7 @@
       "sortPriority": 94,
       "manifest": {
         "path": "modules/sakamoto-days/manifest.json",
-        "sha256": "5048b030acf8e0481764152d7f712daec8eef2efee062b5c866df086c9f4aedf"
+        "sha256": "5aa822272e3bacb93e22dd56aa5e21f7f5c82738f99609e3b78c3361ffebc7a2"
       },
       "icon": {
         "path": "modules/sakamoto-days/icon-v1.0.2.png",
@@ -767,7 +767,7 @@
       "id": "oceanofpdf",
       "familyID": "oceanofpdf",
       "name": "OceanofPDF",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "language": "multi",
       "contentType": "publication",
       "contentRating": "unknown",
@@ -775,7 +775,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/oceanofpdf/manifest.json",
-        "sha256": "e0f325332528f37617c6600aaf6aa3cd9b32b01085e8192cf99cf3f0f5173d39"
+        "sha256": "76bcd7381b44b8f5888e6bf6b837d2fe2319fdba93afe394316002d24cee7533"
       },
       "icon": {
         "path": "modules/oceanofpdf/icon.png",
@@ -866,7 +866,7 @@
       "id": "chikari",
       "familyID": "chikari",
       "name": "Chikari",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -874,7 +874,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/chikari/manifest.json",
-        "sha256": "30de4ae4167d85a556fb67e7bb75de77843f93b12a65d2cecf97c50b9388008d"
+        "sha256": "e6a7126ce55e33d5837656613f99549b628bf8c156d3572d7c1df9e4e757fc0a"
       },
       "icon": {
         "path": "modules/chikari/icon.png",
@@ -913,12 +913,12 @@
       "language": "es",
       "manifest": {
         "path": "modules/mangadex-es/manifest.json",
-        "sha256": "1f02864d8d687d9d2a70df006b2a600c99e33b18c2d58a3728075b2d00a1a85b"
+        "sha256": "f6161be76896499a6eb9c2fe56443eaf5c69acb6051dbb53df9cffe91b7065c1"
       },
       "name": "MangaDex (Español)",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "contentRating": "suggestive",
@@ -932,12 +932,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/inkora/manifest.json",
-        "sha256": "371a031d6815a6610ef5d2496a20685cca5bc56b0d72cda14188fe489e8a565a"
+        "sha256": "b62aba1d1fb8752f93f9daa8f7230a8cf5cb59275deb0275a15ce7f3b23ce6fb"
       },
       "name": "Inkora",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "contentRating": "suggestive",
@@ -1122,12 +1122,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mgeko/manifest.json",
-        "sha256": "9097d809665fee9261c1800be7a4d2cf072cc6f4a2f5f5a3d64a2817d8109ce3"
+        "sha256": "806ec2a662c7cd3728819026d82b7e9674a5f25b07d3dd94acd21c867804fef1"
       },
       "name": "Mgeko",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "contentRating": "suggestive",
@@ -1350,12 +1350,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangadoom/manifest.json",
-        "sha256": "f4149781d045aa43d6e61ffd7a2f7ea6b34de9d61d1f4f6eac9516ee3f802ed2"
+        "sha256": "5315c6b17ca06b7e73f583049ee23b4f5c24d5d51ef1c967cc932782af3a1333"
       },
       "name": "MangaDoom",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "contentRating": "suggestive",
@@ -1617,12 +1617,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/scp-wiki/manifest.json",
-        "sha256": "14457b3ad81842a2527c398900d5b210197a1997d4ae6be6ae6d0327770f9cac"
+        "sha256": "311d08a9f80b4cde48403f9c4852fd6e16bee888fedb10efb586d91a24a0781f"
       },
       "name": "SCP Foundation",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "id": "webtoons",
@@ -1655,12 +1655,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangahere/manifest.json",
-        "sha256": "91f4f06195b171c232eef84d44d4d1502133c60d036a2f91482835a30497a12d"
+        "sha256": "1dcb456ee13059337b33595b8d1f1f33705c1b83f8e88695473c9e9c8a12b3e1"
       },
       "name": "MangaHere",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "id": "sushiscan",
@@ -1856,7 +1856,7 @@
       "id": "wuxiadreams",
       "familyID": "wuxiadreams",
       "name": "Wuxia Dreams",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "language": "en",
       "contentType": "text",
       "contentRating": "suggestive",
@@ -1864,7 +1864,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/wuxiadreams/manifest.json",
-        "sha256": "72d65f6d3f4c02a694d6cf5610026bdbb0a711047a54b85f51675305fed618e4"
+        "sha256": "d31a285e4d9a362313299b79fa3067ff17028be1e41a99518d77d9168eecb4a8"
       },
       "icon": {
         "path": "modules/wuxiadreams/icon.png",
@@ -2160,7 +2160,7 @@
       "id": "lelmanga",
       "familyID": "lelmanga",
       "name": "LelManga",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -2168,7 +2168,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/lelmanga/manifest.json",
-        "sha256": "263a3c368494ad65e6bf87ad28c74f9ed6b8952e4f3b42d0a28582b21f036e59"
+        "sha256": "2d27c1147d338308c84b9cf8db9c7c6653c5741227aff55caffbd0b2a74510d4"
       },
       "icon": {
         "path": "modules/lelmanga/icon.png",
@@ -2369,7 +2369,7 @@
       "id": "dreamscan",
       "familyID": "dreamscan",
       "name": "DreamScan",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "language": "multi",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -2377,7 +2377,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/dreamscan/manifest.json",
-        "sha256": "d3b4d60969237552ce86abe1e1edc24ae1f81f17e0b7cb4463ad4f9143baccf3"
+        "sha256": "bca0f481b8d42496db5e8a3d85d54f1034251622b002737d43e6f4c1d0c5d107"
       },
       "icon": {
         "path": "modules/dreamscan/icon.png",

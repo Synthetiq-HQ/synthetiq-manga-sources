@@ -1,0 +1,35 @@
+{
+ "results": [
+  {
+   "url": "/manga/fixture-alpha/",
+   "title": "Fixture Alpha",
+   "genres": [
+    "Action"
+   ]
+  },
+  {
+   "url": "/manga/fixture-beta/",
+   "title": "Fixture Beta & Friends",
+   "genres": [
+    "Comedy"
+   ]
+  },
+  {
+   "url": "/manga/fixture-adult/",
+   "title": "Fixture Adult",
+   "genres": [
+    "Suggestive"
+   ]
+  },
+  {
+   "url": "/manga/fixture-gamma/",
+   "title": "Fixture Gamma",
+   "genres": [
+    "Action"
+   ]
+  }
+ ],
+ "page": 1,
+ "pages": 1,
+ "total": 4
+}

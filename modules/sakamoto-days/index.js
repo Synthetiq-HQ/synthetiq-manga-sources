@@ -1,7 +1,10 @@
 "use strict";
 
 (() => {
+  // The site moved to ww3. Stored series and chapter ids keep the ww2 form so
+  // existing libraries still match; only the requests use the live host.
   const BASE_URL = "https://ww2.readsakadays.com";
+  const LIVE_URL = "https://ww3.readsakadays.com";
   const SERIES_PATH = "/manga/sakamoto-days/";
   const SERIES_URL = BASE_URL + SERIES_PATH;
   const SERIES_TITLE = "Sakamoto Days";
@@ -12,6 +15,7 @@
     "www.readsakadays.com",
     "ww1.readsakadays.com",
     "ww2.readsakadays.com",
+    "ww3.readsakadays.com",
   ]);
   const IMAGE_HOSTS = new Map([
     ["cdn.readsakadays.com", /^\/file\/mangap\//i],
@@ -20,7 +24,7 @@
   const COVER_HOST = "i.imgur.com";
   const DEFAULT_HEADERS = {
     Accept: "text/html,application/xhtml+xml",
-    Referer: BASE_URL + "/",
+    Referer: LIVE_URL + "/",
   };
   const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 2;
@@ -185,7 +189,7 @@
     }
     if (!forceRefresh && seriesCache.promise) return seriesCache.promise;
 
-    const promise = fetchHTML(SERIES_URL).then((value) => {
+    const promise = fetchHTML(LIVE_URL + SERIES_PATH).then((value) => {
       seriesCache = { fetchedAt: Date.now(), value, promise: null };
       return value;
     }).catch((error) => {
@@ -277,11 +281,25 @@
     return tokens.every((token) => haystack.includes(token));
   }
 
+  // Current markup links chapters by opaque /chapters/<id>; the number is only
+  // in the row text. The old per-number URL still redirects to the right page.
+  function listedChapterHrefs(html) {
+    const hrefs = [];
+    for (const match of String(html || "").matchAll(/<li\b[^>]*\bdata-chapter-entry\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+      const number = stripHTML(match[1]).match(/\bChapter\s+([0-9]+(?:\.[0-9]+)?)/i);
+      if (number) hrefs.push(`/chapter/sakamoto-days-chapter-${number[1]}/`);
+    }
+    for (const match of String(html || "").matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)) {
+      hrefs.push(attribute(match[0], "href"));
+    }
+    return hrefs;
+  }
+
   function parseChapterList(html, base) {
     const chapters = [];
     const seen = new Set();
-    for (const match of String(html || "").matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)) {
-      const parts = chapterURLParts(attribute(match[0], "href"), base || BASE_URL);
+    for (const href of listedChapterHrefs(html)) {
+      const parts = chapterURLParts(href, base || BASE_URL);
       if (!parts || seen.has(parts.key)) continue;
       const canonicalURL = `${BASE_URL}/chapter/sakamoto-days-chapter-${parts.numberText}/`;
       chapters.push({
@@ -306,7 +324,9 @@
     const seen = new Set();
     for (const match of String(html || "").matchAll(/<img\b[^>]*>/gi)) {
       const tag = match[0];
-      if (!/(^|\s)js-page(?:\s|$)/i.test(attribute(tag, "class"))) continue;
+      const isPage = /(^|\s)js-page(?:\s|$)/i.test(attribute(tag, "class"))
+        || /\bChapter\s+[0-9.]+\s+Page\s+[0-9]+$/i.test(attribute(tag, "alt"));
+      if (!isPage) continue;
       const candidates = [
         attribute(tag, "data-src"),
         attribute(tag, "data-lazy-src"),
@@ -369,8 +389,9 @@
   async function extractImages(id) {
     const chapter = chapterURLParts(id, BASE_URL);
     if (!chapter) throw new Error(`Invalid ${SERIES_TITLE} chapter identifier.`);
-    const page = await fetchHTML(chapter.url, { headers: { Referer: chapter.url } });
-    const pageURL = sourceURL(page.finalUrl || chapter.url, chapter.url) || chapter.url;
+    const liveURL = LIVE_URL + new URL(chapter.url).pathname;
+    const page = await fetchHTML(liveURL, { headers: { Referer: liveURL } });
+    const pageURL = sourceURL(page.finalUrl || liveURL, liveURL) || liveURL;
     const pages = parseImages(page.body, pageURL);
     if (!pages.length) {
       if (/coming\s+soon|not\s+available|pending/i.test(page.body)) {

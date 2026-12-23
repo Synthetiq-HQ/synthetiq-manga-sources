@@ -131,6 +131,14 @@
     return `https://${domain}`;
   }
 
+  // The app hands back header names as the server or URLSession spells them
+  // ("Location", "Set-Cookie"), so look them up without regard to case.
+  function headerValue(response, name) {
+    const headers = response?.headers || {};
+    const key = Object.keys(headers).find((candidate) => candidate.toLowerCase() === name);
+    return key ? String(headers[key] || "") : "";
+  }
+
   function isContentWarningPage(body) {
     // The interstitial form declares no method attribute (defaults to GET), so
     // only the action target and the proceed field identify it reliably.
@@ -150,7 +158,7 @@
 
     // The interstitial issues a token cookie on the first visit; keep it so the
     // proceed POST works even without a persistent cookie store.
-    const setCookie = String(response?.headers?.["set-cookie"] || response?.headers?.["Set-Cookie"] || "");
+    const setCookie = headerValue(response, "set-cookie");
     let cookieValue = setCookie.match(/^([^=;]+=[^;]+)/)?.[1] || "";
 
     // Content-warning interstitial: POST back with the token to continue.
@@ -169,18 +177,18 @@
           `token=${encodeURIComponent(token)}&proceed=${encodeURIComponent("View Webcomic")}`,
           { followRedirects: false, maxBytesHint: 8192, responseClass: "html" },
         );
-        const location = String(response?.headers?.location || "");
+        const location = headerValue(response, "location");
         if (location) {
           // A successful proceed POST sets a webcomic_warnings cookie that
           // bypasses the interstitial on subsequent requests to this comic.
-          const warnings = String(response?.headers?.["set-cookie"] || "").match(/webcomic_warnings=[^;]+/i);
+          const warnings = headerValue(response, "set-cookie").match(/webcomic_warnings=[^;]+/i);
           if (warnings) warningsCookieCache.set(slug, warnings[0]);
           const parsed = new URL(location);
           return parsed.hostname;
         }
         // The interstitial re-renders with a fresh token and cookie; retry once
         // with the rotated values.
-        const rotatedCookie = String(response?.headers?.["set-cookie"] || response?.headers?.["Set-Cookie"] || "");
+        const rotatedCookie = headerValue(response, "set-cookie");
         if (rotatedCookie) {
           const rotatedValue = rotatedCookie.match(/^([^=;]+=[^;]+)/)?.[1] || "";
           if (rotatedValue) cookieValue = rotatedValue;
@@ -189,9 +197,9 @@
       }
     }
 
-    const location = String(response?.headers?.location || "");
+    const location = headerValue(response, "location");
     if (location) {
-      const parsed = new URL(location);
+      const parsed = new URL(location, url);
       return parsed.hostname;
     }
     // Fallback: some bridges only expose finalURL after following.
@@ -213,10 +221,8 @@
     const source = String(html || "");
     const items = [];
     const seen = new Set();
-    const blockPattern = /<div class="webcomic-result">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/gi;
-    let block;
-    while ((block = blockPattern.exec(source)) !== null) {
-      const body = block[1];
+    // One block per result: each starts at its own wrapper and runs to the next.
+    for (const body of source.split(/<div class="webcomic-result">/i).slice(1)) {
       const profile = body.match(/<a\b[^>]*href=["']\/comicprofile\.php\?url=([a-z0-9_-]+)["']/i);
       if (!profile) continue;
       const slug = profile[1].toLowerCase();
@@ -359,6 +365,19 @@
         if (!Number.isFinite(number) || seen.has(`/comics/${number}/`) || !canonical) continue;
         seen.add(`/comics/${number}/`);
         rows.push({ number, title, url: `https://${canonical}/comics/${number}/` });
+      }
+    }
+    if (!rows.length) {
+      // Table archives that only mark the title link itself.
+      for (const match of String(source || "").matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)) {
+        const tag = match[0].match(/^<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/i)?.[0] || "";
+        if (!/\bclass=["']archivecomictitle["']/i.test(tag)) continue;
+        const href = absoluteURL(tag.match(/\bhref=["']([^"']+)["']/i)?.[1] || "", base);
+        if (!href || seen.has(href)) continue;
+        seen.add(href);
+        const number = rows.length + 1;
+        const title = stripHTML(match[0].slice(tag.length).replace(/<\/a>$/i, "")) || `Page ${number}`;
+        rows.push({ number, title, url: href });
       }
     }
     return rows;
@@ -785,7 +804,7 @@
     const normalized = normalizeSearchQuery(query);
     const currentPage = Math.max(1, Number(page) || 1);
     const sort = normalized.feed === "popular" ? "1" : "2";
-    const url = `${SEARCH_URL}?vr=1&query=${encodeURIComponent(normalized.text)}&sort=${sort}&lastupdate=0&completed=1&fn=2&fv=2&fs=2&fl=2${currentPage > 1 ? `&page=${currentPage}` : ""}`;
+    const url = `${SEARCH_URL}?vr=1&query=${encodeURIComponent(normalized.text)}&sort=${sort}&lastupdate=0&completed=1&fn=0&fv=2&fs=1&fl=2${currentPage > 1 ? `&page=${currentPage}` : ""}`;
     const items = parseSearchHTML(await fetchDirect(url, { maxBytesHint: 2 * 1024 * 1024 })).items;
     return { items, hasMore: items.length >= 20 };
   }

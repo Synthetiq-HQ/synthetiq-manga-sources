@@ -27,7 +27,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/lelmanga/index.js",
-    "sha256": "b05f3e82424fd9b3af0cbd8836f43e480f93caf5e2358637185d0db92b93a089"
+    "sha256": "c1602f2dc57e4d52a471b54e6b49ed4e35aad4dcf35ba91f4ff411a7e93d8fbe"
   },
   "familyID": "lelmanga",
   "icon": {
@@ -49,5 +49,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/lelmanga",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

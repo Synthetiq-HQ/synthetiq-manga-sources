@@ -1,11 +1,12 @@
 "use strict";
 
 (() => {
-  const BASE_URL = "https://w47.read-attackontitan-manga.com";
+  const BASE_URL = "https://w49.read-attackontitan-manga.com";
   const SERIES_URL = BASE_URL + "/";
   const SERIES_TITLE = "Attack on Titan";
   const SERIES_SLUG = "attack-on-titan";
   const SERIES_HOSTS = new Set([
+    "w49.read-attackontitan-manga.com",
     "w47.read-attackontitan-manga.com",
     "w40.read-attackontitan-manga.com",
     "w46.read-attackontitan-manga.com",

@@ -26,7 +26,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/comicfury/index.js",
-    "sha256": "7247a8bd6ca33f6d4cd36c9bb3daed676f0f6ef1a767c78012ac3dde347f6b09"
+    "sha256": "d78d1f524b25343d4531490e4f1bfe36655d49ac344bdfdafb24a914720640c8"
   },
   "familyID": "comicfury",
   "icon": {
@@ -48,5 +48,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/comicfury",
-  "version": "1.0.2"
+  "version": "1.0.3"
 }

@@ -153,7 +153,28 @@
     return fromTitle ? Number(fromTitle[1]) : null;
   }
 
-  function parseSearchHTML(html) {
+  // Result pages also carry a "hot manga" widget with the same card markup;
+  // only the #book_list block holds real results.
+  function resultListHTML(html) {
+    const start = html.indexOf('id="book_list"');
+    if (start === -1) return html;
+    const end = html.indexOf('id="hot_book"', start);
+    return html.slice(start, end === -1 ? html.length : end);
+  }
+
+  // A search with exactly one match redirects straight to that series page.
+  function singleResult(page) {
+    const href = decodeEntities((page.match(/og:url" content="(https:\/\/mangakatana\.com\/manga\/[^"]+)"/i) || [])[1] || "");
+    if (!href) return [];
+    const details = parseDetailsHTML(page, href);
+    return [{ id: href, href, title: details.title, image: details.image }];
+  }
+
+  function parseSearchHTML(page) {
+    if (String(page).includes('id="single_book"')) {
+      return { items: singleResult(String(page)), hasMore: false };
+    }
+    const html = resultListHTML(String(page));
     const items = [];
     const seen = new Set();
     const pattern = /<h3 class="title">\s*<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
@@ -176,10 +197,10 @@
       seen.add(href);
       items.push({ id: href, href, title, image });
     }
-    const totalMatch = String(html).match(/Search results\s*\((\d+)\)/i);
+    const totalMatch = String(page).match(/Search results\s*\((\d+)\)/i);
     const total = totalMatch ? Number(totalMatch[1]) : items.length;
-    const hasPageLink = /href=["'][^"']*page\/[0-9]+[^"']*search=/i.test(html)
-      || /href=["'][^"']*search=[^"']*page=/i.test(html);
+    const hasPageLink = /href=["'][^"']*page\/[0-9]+[^"']*search=/i.test(page)
+      || /href=["'][^"']*search=[^"']*page=/i.test(page);
     return {
       items,
       hasMore: hasPageLink || (Number.isFinite(total) && items.length > 0 && items.length < total),
@@ -347,6 +368,10 @@
     const parsed = query === "__feed:popular" || query === "__feed:latest"
       ? parseListHTML(html)
       : parseSearchHTML(html);
+    if (query === "__feed:popular" || query === "__feed:latest") {
+      const next = (Number(page) || 1) + 1;
+      parsed.hasMore = new RegExp(`href=["'][^"']*/(?:new-manga|latest)/page/${next}["']`, "i").test(html);
+    }
     const key = String(query || "");
     if (Number(page) <= 1 || !searchSeenByQuery.has(key)) searchSeenByQuery.set(key, new Set());
     const seen = searchSeenByQuery.get(key);

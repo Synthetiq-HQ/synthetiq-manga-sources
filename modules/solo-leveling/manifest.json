@@ -27,7 +27,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/solo-leveling/index.js",
-    "sha256": "e583de3cf2209e0971582dccd1ecde0c2e42a1db629edc75d022a96cfa1300bc"
+    "sha256": "9a3912833e33bedf12ad4474a146d1322216db4353536bf2be3fcb9f725c21b7"
   },
   "familyID": "solo-leveling",
   "icon": {
@@ -49,5 +49,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/solo-leveling",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

@@ -28,7 +28,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mangahere/index.js",
-    "sha256": "c617c65ae64aef12e8cd679994b773b4a40b8ca5351d9df8ad4011bc5f4dfff0"
+    "sha256": "dd36397f3fa8f4236d93b7b6cab7bc440cb66bf604020fb6660abe4c03f6de18"
   },
   "familyID": "mangahere",
   "icon": {
@@ -50,5 +50,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mangahere",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

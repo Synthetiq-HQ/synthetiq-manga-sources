@@ -35,8 +35,10 @@
   const MAX_ATTEMPTS = 3;
   const SERIES_ID_PATTERN = /^al-[a-z0-9][a-z0-9-]{1,48}$/i;
   const SERIES_URL_PATTERN = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*spacely\.tech\/manhwa\/(al-[a-z0-9-]+)(?:[/?#].*)?$/i;
-  const CHAPTER_ID_PATTERN = /^[a-z]{2,8}-[A-Za-z0-9][A-Za-z0-9-]{2,170}$/;
-  const CHAPTER_URL_PATTERN = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*spacely\.tech\/manhwa\/al-[a-z0-9-]+\/read\/([a-z]{2,8}-[A-Za-z0-9][A-Za-z0-9-]{2,170})(?:[/?#].*)?$/i;
+  // Provider IDs differ: "sc-" ones carry "~" and percent escapes, "mkt-" ones
+  // dots. Dropping them hid most of a title's chapters.
+  const CHAPTER_ID_PATTERN = /^[a-z]{2,8}-[A-Za-z0-9](?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){2,170}$/;
+  const CHAPTER_URL_PATTERN = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*spacely\.tech\/manhwa\/al-[a-z0-9-]+\/read\/([a-z]{2,8}-[A-Za-z0-9](?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){2,170})(?:[/?#].*)?$/i;
 
   function sleep(milliseconds) {
     return new Promise((resolve) => {
@@ -271,10 +273,18 @@
     };
   }
 
+  // Search returns hentai alongside everything else; refuse explicit genres.
+  const BLOCKED_GENRES = new Set(["adult", "hentai", "erotica", "pornographic", "smut"]);
+
+  function isExplicit(entry) {
+    return genreNames(entry && entry.genres).some((name) => BLOCKED_GENRES.has(name.toLowerCase()));
+  }
+
   function summarizeResults(payload) {
     const results = Array.isArray(payload.results) ? payload.results : [];
     const items = [];
     for (const result of results) {
+      if (isExplicit(result)) continue;
       const summary = resultSummary(result);
       if (summary) items.push(summary);
     }
@@ -309,6 +319,9 @@
     if (nonEmpty(payload.id).toLowerCase() !== id) {
       throw new Error("Inkora returned details for a different title.");
     }
+    if (isExplicit(payload)) {
+      throw new Error("This title is tagged as adult content and is not available in this module.");
+    }
     return payload;
   }
 
@@ -339,6 +352,20 @@
     };
   }
 
+  // Some providers fail on read (VortexScans: 403 "no public reader images";
+  // Lagoon: 502 on new chapters). Use another version the API offers for that
+  // chapter when there is one.
+  const UNRELIABLE_PROVIDER = /^sc-(vortexscans|lagoon)-/;
+
+  function readableChapterID(chapter) {
+    const primary = nonEmpty(chapter.id);
+    if (!UNRELIABLE_PROVIDER.test(primary)) return primary;
+    const others = (Array.isArray(chapter.versions) ? chapter.versions : [])
+      .map((version) => nonEmpty(version && version.id))
+      .filter((id) => CHAPTER_ID_PATTERN.test(id) && !UNRELIABLE_PROVIDER.test(id));
+    return others.find((id) => /^(mk|mkt|asura)-/.test(id)) || others[0] || primary;
+  }
+
   async function extractChapters(seriesID) {
     const payload = await fetchInfo(seriesID);
     const id = normalizeSeriesID(payload.id);
@@ -350,7 +377,7 @@
     const output = [];
     for (let index = 0; index < raw.length; index += 1) {
       const chapter = raw[index] || {};
-      const chapterID = nonEmpty(chapter.id);
+      const chapterID = readableChapterID(chapter);
       if (!chapterID || !CHAPTER_ID_PATTERN.test(chapterID) || seen.has(chapterID)) continue;
       seen.add(chapterID);
       const parsedNumber = Number(chapter.chapterNumber);

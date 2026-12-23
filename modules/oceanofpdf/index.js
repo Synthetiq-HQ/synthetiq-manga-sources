@@ -103,12 +103,18 @@
       if (typeof globalThis.pagev2 !== "function") {
         throw new Error("OceanofPDF needs Books browser verification support (pagev2).");
       }
-      const snapshot = await globalThis.pagev2({
+      let snapshot;
+      try {
+        snapshot = await globalThis.pagev2({
         url, headers: {}, timeoutMilliseconds: 18000, settleMilliseconds: 300,
         includeHTML: false, captureResponseBodies: false, maxEntries: 1,
         maxResponseCharacters: MAX_HTML, waitForSelector: "main",
         returnScript: `(${capturePage.toString()})(${JSON.stringify(kind)})`,
-      });
+        });
+      } catch (error) {
+        // A Cloudflare interstitial never renders <main>, so the page load times out.
+        throw new Error(`OceanofPDF page did not load; browser verification may be required. (${String(error?.message || error).slice(0, 200)})`);
+      }
       let data = snapshot?.evaluatedData;
       if (typeof data === "string") data = JSON.parse(data);
       if (!data || webURL(data.url).href !== url) {
@@ -159,7 +165,8 @@
   }
 
   async function discoveryFeed(feedID, page = 1) {
-    if (feedID !== "recently-added") throw new Error("Unknown OceanofPDF discovery feed.");
+    // Books asks every source for the "popular" and "latest" feeds; the site only has Recently Added.
+    if (!["recently-added", "popular", "latest"].includes(feedID)) throw new Error("Unknown OceanofPDF discovery feed.");
     const number = pageNumber(page);
     return listing(`${BASE}/recently-added/${number === 1 ? "" : `page/${number}/`}`);
   }

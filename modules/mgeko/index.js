@@ -262,41 +262,54 @@
     return match && FEEDS[match[1]] ? match[1] : null;
   }
 
-  // The browse API's own "q" only matches a narrow set of titles (it misses
-  // e.g. "Blue Lock"), so text search uses the site's /search/ page, which
-  // lists 30 titles per page without genres. Those rows are checked against the
-  // full set of blocked titles, read from the browse API by the same tags.
-  const BLOCKLIST_MAX_PAGES = 60;
-  let blocklist = null;
-  let blocklistLoading = null;
+  // Text search uses the site's /search/ page, which lists 30 titles per page
+  // without genres. Genres come from the browse JSON the site's own library
+  // page reads (one request per 24 matches). Its "q" misses some titles (e.g.
+  // "Blue Lock"), so rows it does not cover are checked on their title page.
+  // A row that cannot be checked either way is dropped (fail closed).
+  const INK_MAX_PAGES = 2;
+  const MAX_TITLE_CHECKS = 8;
 
-  async function loadBlocklist() {
-    if (blocklist && Date.now() - blocklist.at < GATE_TTL) return blocklist.slugs;
-    if (!blocklistLoading) {
-      blocklistLoading = (async () => {
-        const slugs = new Set();
-        let expected = null;
-        const include = `include_genres=${encodeURIComponent(BLOCKED_GENRES.join(","))}`;
-        for (let page = 1; page <= BLOCKLIST_MAX_PAGES; page += 1) {
-          const data = await browseJSON(`${BASE_URL}/browse-comics/data/?${include}&page=${page}`, { noCache: true });
-          if (page === 1) {
-            expected = Number(data.total_results);
-            if (expected > BLOCKLIST_MAX_PAGES * PAGE_SIZE) {
-              throw new Error(`${NAME} content filter list is too large to read; refusing to search.`);
-            }
-          }
-          if (Number(data.page) !== page) break;
-          for (const item of parseCards(data.results_html, true)) slugs.add(seriesSlug(item.id));
-          if (page >= Number(data.num_pages)) break;
-        }
-        if (expected === null || slugs.size < expected) {
-          throw new Error(`${NAME} content filter list was incomplete (${slugs.size}/${expected}); refusing to search.`);
-        }
-        blocklist = { at: Date.now(), slugs };
-        return slugs;
-      })().finally(() => { blocklistLoading = null; });
+  async function inkVerdicts(text) {
+    const verdicts = new Map();
+    for (let page = 1; page <= INK_MAX_PAGES; page += 1) {
+      const body = await fetchDirect(
+        `${BASE_URL}/browse-comics/ink/?page=${page}&sort=popular_all_time&safe_mode=1&q=${encodeURIComponent(text)}`,
+        { headers: { Accept: "application/json" }, maxBytesHint: 2 * 1024 * 1024, responseClass: "json" },
+      );
+      let data;
+      try { data = JSON.parse(body); } catch (_) { data = null; }
+      if (!data || !Array.isArray(data.results)) throw new Error(`${NAME} library response was not recognised.`);
+      for (const row of data.results) {
+        let slug;
+        try { slug = seriesSlug(absoluteURL(row.url)); } catch (_) { continue; }
+        const genres = Array.isArray(row.genres) ? row.genres.filter((g) => typeof g === "string" && g.trim()) : [];
+        verdicts.set(slug, genres.length > 0 && !blockedGenre(genres) && !BLOCKED_TITLE.test(String(row.title || "")));
+      }
+      if (page >= Number(data.pages || 1)) break;
     }
-    return blocklistLoading;
+    return verdicts;
+  }
+
+  async function allowedSearchRows(rows, text) {
+    const candidates = rows.filter((item) => !BLOCKED_TITLE.test(item.title));
+    if (!candidates.length) return [];
+    const verdicts = await inkVerdicts(text);
+    const unknown = candidates.filter((item) => !verdicts.has(seriesSlug(item.id))).slice(0, MAX_TITLE_CHECKS);
+    let next = 0;
+    const worker = async () => {
+      while (next < unknown.length) {
+        const item = unknown[next++];
+        try {
+          await assertSeriesAllowed(item.id);
+          verdicts.set(seriesSlug(item.id), true);
+        } catch (_) {
+          verdicts.set(seriesSlug(item.id), false);
+        }
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    return candidates.filter((item) => verdicts.get(seriesSlug(item.id)) === true);
   }
 
   function parseSearchRows(html) {
@@ -336,7 +349,6 @@
       }
       return { items, hasMore: currentPage < totalPages };
     }
-    const blocked = await loadBlocklist();
     const html = await fetchDirect(
       `${BASE_URL}/search/?search=${encodeURIComponent(text).replace(/%20/g, "+")}${currentPage > 1 ? `&results=${currentPage}` : ""}`,
       { maxBytesHint: 2 * 1024 * 1024 },
@@ -347,7 +359,7 @@
     const pager = (n) => new RegExp(`[?&]search=[^"']*&(?:amp;)?results=${n}(?![0-9])`).test(html);
     if (currentPage > 1 && !pager(currentPage - 1)) return { items: [], hasMore: false };
     const rows = parseSearchRows(html);
-    const items = rows.filter((item) => !blocked.has(seriesSlug(item.id)) && !BLOCKED_TITLE.test(item.title));
+    const items = await allowedSearchRows(rows, text);
     const hasMore = pager(currentPage + 1);
     return { items, hasMore };
   }

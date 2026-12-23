@@ -508,7 +508,14 @@
       const url = pageImageURL(image);
       if (!url || seen.has(url)) continue;
       seen.add(url);
-      pages.push({ url, headers: { ...IMAGE_HEADERS } });
+      const headers = { ...IMAGE_HEADERS };
+      // MangaDex@Home answers a third-party Referer with a placeholder image and
+      // the app's default browser User-Agent with HTTP 404: send neither.
+      if (!url.startsWith(`${BASE_URL}/`)) {
+        delete headers.Referer;
+        headers["User-Agent"] = "SynthetiqBooks/2.5 (iOS)";
+      }
+      pages.push({ url, headers });
     }
     if (!pages.length) throw new Error(`${SITE} chapter returned no readable pages.`);
     await probeFirstPage(pages[0], pages.length);
