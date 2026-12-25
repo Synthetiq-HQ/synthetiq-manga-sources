@@ -22,14 +22,16 @@ itself is replaced. Production distribution should use the app's
 - Do not embed API keys, account cookies, credentials, analytics, or telemetry.
 
 `fetchv2` is for deterministic direct HTTP. `pagev2` is reserved for sources
-that need browser execution or browser-owned session state. MangaFire uses
-`pagev2` and returns an error when browser JSON is unavailable; it does not
-pretend a challenge page is valid data.
+that need browser execution or browser-owned session state. MangaFire
+opens the site's ordinary public pages in `pagev2` and reads what they render.
+It does not call or sign the site's API, decrypt replies, or answer challenges:
+a browser check is reported as an error.
 
 ## Content Controls
 
-WeebCentral requests `adult=False`. MangaFire sends the observed excluded-genre
-IDs and drops explicitly excluded records. These controls reduce exposure but
+WeebCentral requests `adult=False`. MangaFire browses only the
+site's safe and suggestive ratings, excludes its adult genres, and refuses title
+pages that carry them. These controls reduce exposure but
 do not replace app-level content policy or source review, so both modules are
 rated `suggestive`, not `safe`.
 
@@ -44,21 +46,12 @@ classification, so the module is rated `unknown`.
 ## Parser And Resource Rules
 
 - No `eval`, dynamic code download, script injection, filesystem access, or
-  process execution in module code. Sole documented exception: MangaFire
-  (mangafire-v2) runs the site's own protection polyfill
-  (`s.mfcdn.nl/build/mf/assets/polyfill-*.js`, selected by the home page's
-  `modulepreload` link) with the `Function` constructor inside the module
-  runtime, solely to compute per-request `vrf` API signatures. The polyfill
-  gets no network access beyond the module's own `fetchv2` policy and never
-  receives user data. `scripts/verify-repository.mjs` enforces this carve-out
-  by module folder name; all other modules remain eval-free.
+  process execution in module code. There are no exceptions;
+  `scripts/verify-repository.mjs` enforces this for every module.
 - Treat HTML and JSON as untrusted input; never execute strings from responses.
 - Deduplicate chapters and preserve source ordering.
 - Reject invalid or non-HTTPS image/resource URLs.
 - Text extraction is capped at 4 MiB. App response limits remain authoritative.
-- MangaFire scramble offsets are preserved as URL markers. The app's native
-  image pipeline is responsible for any pixel descrambling required by a future
-  response shape.
 
 Report security issues privately to the repository owner. Do not include live
 credentials, private item metadata, or copyrighted fixture payloads in a report.

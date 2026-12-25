@@ -2,38 +2,347 @@
 
 (() => {
   const BASE_URL = "https://mangafire.to";
-  const API_LIMIT = 200;
-  const MAX_CHAPTER_PAGES = 64;
-  const EXCLUDED_GENRE_IDS = [7, 268929, 268930, 268932];
-  const API_HEADERS = {
-    Accept: "application/json,text/plain,*/*",
-    Referer: `${BASE_URL}/`,
-    "X-Requested-With": "XMLHttpRequest",
-  };
-  const MAX_ATTEMPTS = 3;
-  // The API rate-limits sustained bursts with 429s; keep a floor between
-  // API calls so a full reader walk stays under the burst budget.
-  const MIN_REQUEST_SPACING = 500;
-  let lastRequestAt = 0;
-  let protectionRequired = false;
-  let signerPromise = null;
+  // Every pagev2 call is capped at the manifest's 30 second limit by the app.
+  const PAGE_TIMEOUT = 30_000;
+  // Stop walking a long chapter list with time left to hand back the result.
+  const WALK_DEADLINE = 24_000;
+  // Pause between chapter-list pages; only one page is ever requested at a time.
+  const WALK_PAUSE = 60;
+  const CONTENT_RATINGS = "safe,suggestive";
+  const RESULT_KEY = "__synthetiqMangaFireResult";
+  const MARKER_ID = "synthetiq-mangafire-complete";
 
-  function sleep(milliseconds) {
-    return new Promise((resolve) => {
-      if (typeof globalThis.setTimeout === "function") globalThis.setTimeout(resolve, milliseconds);
-      else Promise.resolve().then(resolve);
+  // The site's own filter ids. `kind` is the browse parameter that includes it;
+  // every kind is excluded through `genres_ex`.
+  const FILTERS = {
+    genres_in: {
+      "Action": 1, "Adventure": 78, "Boys Love": 4, "Comedy": 5, "Crime": 268921,
+      "Drama": 6, "Fantasy": 79, "Girls Love": 9, "Historical": 268922, "Horror": 530,
+      "Isekai": 13, "Magical Girls": 268923, "Mecha": 19, "Medical": 268924,
+      "Mystery": 22, "Philosophical": 268925, "Psychological": 536, "Romance": 26,
+      "Sci-Fi": 28, "Slice of Life": 538, "Sports": 34, "Superhero": 268926,
+      "Thriller": 38, "Tragedy": 268927, "Wuxia": 268928,
+    },
+    theme_ids: {
+      "Cooking": 268935, "Martial Arts": 268947, "Military": 268948, "Music": 268951,
+      "Post-Apocalyptic": 268955, "Reincarnation": 268956, "Samurai": 268958,
+      "School Life": 268959, "Supernatural": 268961, "Survival": 268962,
+      "Time Travel": 268963, "Vampires": 268965, "Video Games": 268966,
+      "Virtual Reality": 268968, "Zombies": 268969,
+    },
+    demographics: { "Josei": 268919, "Seinen": 268920, "Shoujo": 268917, "Shounen": 268918 },
+  };
+  // Ecchi, Adult, Hentai and Smut stay out of every list and title page.
+  const EXCLUDED_GENRE_IDS = [7, 268929, 268930, 268932];
+  const STATUS_VALUES = {
+    ongoing: "releasing", publishing: "releasing", releasing: "releasing",
+    completed: "finished", complete: "finished", finished: "finished",
+    hiatus: "on_hiatus", cancelled: "discontinued", canceled: "discontinued",
+  };
+
+  const filterByName = new Map();
+  for (const [kind, entries] of Object.entries(FILTERS)) {
+    for (const [name, id] of Object.entries(entries)) filterByName.set(name.toLowerCase(), { kind, id });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Functions in this section run inside the MangaFire page, not in the module.
+  // They only read what the site renders and press the site's own controls.
+  // ---------------------------------------------------------------------------
+
+  function pageTools() {
+    const text = (node) => String((node && node.textContent) || "").replace(/\s+/g, " ").trim();
+    const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+    // Hidden pages throttle repeating timers, so wait on DOM changes instead.
+    const until = (check, milliseconds) => new Promise((resolve) => {
+      const first = check();
+      if (first) {
+        resolve(first);
+        return;
+      }
+      let timer = null;
+      const observer = new MutationObserver(() => {
+        const value = check();
+        if (!value) return;
+        observer.disconnect();
+        clearTimeout(timer);
+        resolve(value);
+      });
+      observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+      timer = setTimeout(() => {
+        observer.disconnect();
+        resolve(check() || null);
+      }, milliseconds);
     });
+
+    // A verification page is reported to the reader, never worked around.
+    const blocked = () => /just a moment|attention required|verify you are human/i.test(document.title)
+      || Boolean(document.querySelector("#challenge-form, #challenge-running, #challenge-stage, #cf-error-details"));
+
+    const failure = () => {
+      if (blocked()) return "MangaFire is asking for a browser check, so this source cannot load right now.";
+      const state = document.querySelector(".error-state");
+      if (!state) return "";
+      const code = text(state.querySelector(".error-state__code"));
+      return `MangaFire page error ${code}: ${text(state.querySelector(".error-state__title"))}`;
+    };
+
+    const ready = async (check, message) => {
+      const outcome = await until(() => {
+        const error = failure();
+        return error ? { error } : (check() ? { ok: true } : null);
+      }, Math.max(1_000, 27_000 - performance.now()));
+      if (!outcome) throw new Error(message);
+      if (outcome.error) throw new Error(outcome.error);
+    };
+
+    const press = (node) => {
+      for (const type of ["mousedown", "mouseup", "click"]) {
+        node.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }));
+      }
+    };
+
+    const button = (label) => document.querySelector(`button[aria-label="${label}"]`);
+
+    // Read the numbered buttons. The arrow buttons disappear a few pages early,
+    // as soon as the last page number is in view.
+    const pager = (scope) => {
+      const nav = document.querySelector(`${scope} nav.pagination`);
+      const current = nav && nav.querySelector('[aria-current="page"]');
+      const page = current ? Number(text(current)) : 1;
+      const next = nav && Array.from(nav.querySelectorAll("button")).find((node) => text(node) === String(page + 1));
+      return { page, next: next || null };
+    };
+
+    return { text, pause, until, ready, press, button, pager };
+  }
+
+  async function readBrowsePage(tools) {
+    const { text, ready, pager } = tools;
+    const links = () => Array.from(document.querySelectorAll('.results a[href^="/title/"]'));
+    const settled = () => Boolean(document.querySelector('.results [aria-busy="false"]'));
+    const count = () => text(document.querySelector(".results__count"));
+    await ready(
+      () => (links().length && settled()) || /^0 titles?$/i.test(count()),
+      "MangaFire did not show any results in time.",
+    );
+    return {
+      items: links().map((link) => ({
+        path: link.getAttribute("href"),
+        title: text(link.querySelector(".manga-row__title, .card__title")),
+        image: String((link.querySelector("img") || {}).src || ""),
+      })),
+      hasMore: Boolean(pager(".results").next),
+    };
+  }
+
+  async function readTitlePage(tools) {
+    const { text, ready } = tools;
+    await ready(() => document.querySelector("h1.hero__title"), "MangaFire did not show this title in time.");
+    const chips = Array.from(document.querySelectorAll(".detail__aside a.chip"));
+    const groupLabel = (chip) => text(chip.closest(".chip-group") && chip.closest(".chip-group").querySelector(".chip-group__label"));
+    const cover = document.querySelector(".hero__img");
+    const synopsis = document.querySelector(".synopsis__text");
+    const sample = document.querySelector("a.chapter__num");
+    return {
+      path: location.pathname,
+      chapterPath: sample ? sample.getAttribute("href") : "",
+      title: text(document.querySelector("h1.hero__title")),
+      image: String((cover && cover.src) || ""),
+      synopsis: synopsis ? synopsis.innerHTML : "",
+      badges: Array.from(document.querySelectorAll(".hero__badges .badge")).map(text),
+      authors: Array.from(document.querySelectorAll('.hero__credits a[href*="authors="]')).map(text),
+      genres: chips.map((chip) => ({
+        name: text(chip),
+        group: groupLabel(chip),
+        id: Number((chip.getAttribute("href").match(/=([0-9]+)$/) || [])[1]),
+      })),
+    };
+  }
+
+  async function readChapterPages(tools, options) {
+    const { text, pause, until, ready, press, button, pager } = tools;
+    const known = new Set(options.known);
+    const list = () => document.querySelector(".chapters__list");
+    const rows = () => Array.from(document.querySelectorAll(".chapters__list .chapter a.chapter__num"));
+    const isEmpty = () => Boolean(document.querySelector(".chapters__list .chapters__empty"));
+    const isFailed = () => Boolean(document.querySelector('.chapters__list [role="alert"]'));
+    const isEnglish = (node) => /\/gb\.png$/i.test(String((node.querySelector("img.flag") || {}).src || ""));
+    const settled = () => {
+      const node = list();
+      return Boolean(node) && node.getAttribute("aria-busy") !== "true"
+        && !node.classList.contains("chapters__list--loading")
+        && (rows().length > 0 || isEmpty());
+    };
+    const position = () => pager(".chapters");
+    const load = async (check) => {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const outcome = await until(() => (isFailed() ? "failed" : (settled() && check() ? "ready" : null)), 9_000);
+        if (outcome === "ready") return;
+        const retry = document.querySelector('.chapters__list [role="alert"] button');
+        if (outcome !== "failed" || !retry || attempt > 0) break;
+        await pause(1_500);
+        press(retry);
+      }
+      throw new Error("MangaFire stopped answering while the chapter list was loading.");
+    };
+
+    await ready(
+      () => (settled() || isFailed()) && document.querySelector('button[aria-label^="Language:"]'),
+      "MangaFire did not show the chapter list in time.",
+    );
+    await load(() => true);
+    if (isEmpty()) return { chapters: [], complete: true };
+
+    const language = () => document.querySelector('button[aria-label^="Language:"]');
+    const languages = () => Array.from(language().closest(".dropdown").querySelectorAll('[role="option"]'));
+    press(language());
+    if (!await until(() => languages().length, 3_000)) throw new Error("MangaFire's language list did not open.");
+    const english = languages().find(isEnglish);
+    if (!english) return { chapters: [], complete: true };
+    press(english);
+    await load(() => !/all languages/i.test(language().getAttribute("aria-label")) && rows().every(isEnglish));
+
+    if (options.oldestFirst) {
+      press(button("Newest first"));
+      await load(() => button("Oldest first") && position().page === 1);
+    }
+
+    const chapters = [];
+    for (let page = 1; ; page += 1) {
+      const visible = rows().map((link) => ({
+        path: link.getAttribute("href"),
+        label: text(link.querySelector(".chapter__label")),
+        name: text(link.querySelector(".chapter__name")),
+        official: Boolean(link.querySelector(".chapter__official")),
+        age: text(link.closest(".chapter").querySelector(".chapter__time")),
+      }));
+      chapters.push(...visible);
+      const { next } = position();
+      if (!next) return { chapters, complete: true };
+      // The second pass runs from the oldest chapter until it meets the first.
+      if (known.size && visible.every((chapter) => known.has(chapter.path))) return { chapters, complete: true };
+      if (performance.now() > options.deadline) return { chapters, complete: false };
+      await pause(options.pause);
+      press(next);
+      await load(() => position().page === page + 1);
+    }
+  }
+
+  async function readReaderPages(tools) {
+    const { text, until, ready, press, button } = tools;
+    const segments = () => Array.from(document.querySelectorAll(".reader-progress__segment")).map((node) => {
+      const match = String(node.getAttribute("aria-label") || "").match(/([0-9]+)(?:\s*[–-]\s*([0-9]+))?\s+of\s+([0-9]+)/i);
+      return match ? { node, first: Number(match[1]), last: Number(match[2] || match[1]), total: Number(match[3]) } : null;
+    }).filter(Boolean);
+    const isEmpty = () => /has no pages yet/i.test(text(document.querySelector(".reader-end__title")));
+    await ready(() => segments().length || isEmpty(), "MangaFire did not open this chapter in time.");
+    if (isEmpty()) throw new Error("MangaFire has not added pages to this chapter yet.");
+
+    // Webtoons open as a long strip that only loads while it is scrolled. Use
+    // the reader's own "Single" setting so its page bar works for them too.
+    const isPaged = () => Boolean(document.querySelector(".reader-surface--paged"));
+    if (!isPaged()) {
+      const single = () => Array.from(document.querySelectorAll('[role="group"][aria-label="Reading mode"] button'))
+        .find((node) => text(node) === "Single");
+      if (button("Reader settings")) press(button("Reader settings"));
+      if (await until(single, 3_000)) press(single());
+      if (!await until(isPaged, 3_000)) throw new Error("MangaFire's reader did not switch to single pages.");
+    }
+
+    const total = segments()[0].total;
+    const pages = new Map();
+    const collect = () => {
+      for (const image of document.querySelectorAll("img.reader-page__image")) {
+        const match = String(image.alt || "").match(/^Page ([0-9]+)$/i);
+        const source = String(image.getAttribute("src") || "");
+        if (match && /^https:\/\//i.test(source) && !pages.has(Number(match[1]))) pages.set(Number(match[1]), source);
+      }
+    };
+    const has = (number) => () => {
+      collect();
+      return pages.has(number);
+    };
+    // The reader keeps pages near the current one mounted. Jump forward with
+    // the site's own page bar until every page address has been seen.
+    for (let number = 1; number <= total; number += 1) {
+      if (has(number)()) continue;
+      let found = false;
+      for (const target of [Math.min(total, number + 2), number]) {
+        const segment = segments().find((entry) => entry.first <= target && target <= entry.last);
+        if (!segment) continue;
+        press(segment.node);
+        found = Boolean(await until(has(number), 3_000));
+        if (found) break;
+      }
+      if (!found) throw new Error(`MangaFire only showed ${pages.size} of ${total} pages.`);
+    }
+    const series = document.querySelector('.reader-rail a[href^="/title/"], .reader-end__links a[href^="/title/"]');
+    return {
+      total,
+      series: series ? series.getAttribute("href") : location.pathname,
+      pages: Array.from(pages.entries()).sort((left, right) => left[0] - right[0]),
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Module side
+  // ---------------------------------------------------------------------------
+
+  // WebKit cannot hand a Promise back from the page. Start the work, leave the
+  // answer as text, then add a marker element the app waits for.
+  function pageScript(reader, options) {
+    return `(() => {
+      const finish = (value) => {
+        globalThis[${JSON.stringify(RESULT_KEY)}] = JSON.stringify(value);
+        const marker = document.createElement("div");
+        marker.id = ${JSON.stringify(MARKER_ID)};
+        marker.hidden = true;
+        (document.body || document.documentElement).appendChild(marker);
+      };
+      (${reader.toString()})((${pageTools.toString()})(), ${JSON.stringify(options)})
+        .then((value) => finish({ ok: true, value }))
+        .catch((error) => finish({ ok: false, error: String((error && error.message) || error) }));
+      return true;
+    })()`;
+  }
+
+  async function openPage(url, reader, options = {}) {
+    if (typeof globalThis.pagev2 !== "function") {
+      throw new Error("MangaFire needs a newer version of the app.");
+    }
+    const snapshot = await globalThis.pagev2({
+      url,
+      headers: { Accept: "text/html,application/xhtml+xml" },
+      userAgent: null,
+      timeoutMilliseconds: PAGE_TIMEOUT,
+      settleMilliseconds: 0,
+      includeHTML: false,
+      captureResponseBodies: false,
+      maxEntries: 1,
+      maxResponseCharacters: 1_024,
+      actionScript: pageScript(reader, options),
+      returnScript: `globalThis[${JSON.stringify(RESULT_KEY)}] || ""`,
+      waitForSelector: `#${MARKER_ID}`,
+      waitForURLIncludes: null,
+      waitForRequestURLIncludes: null,
+      waitForResponseURLIncludes: null,
+      waitForResponseBodyIncludes: null,
+    });
+    let result = null;
+    try {
+      result = JSON.parse(String((snapshot && snapshot.evaluatedData) || ""));
+    } catch (_) {
+      // Reported below.
+    }
+    if (!result || (result.ok && !result.value)) throw new Error("MangaFire returned an unreadable page.");
+    if (!result.ok) throw new Error(String(result.error || "MangaFire could not be read."));
+    return result.value;
   }
 
   function decodeEntities(value) {
-    const named = {
-      amp: "&",
-      apos: "'",
-      gt: ">",
-      lt: "<",
-      nbsp: " ",
-      quot: '"',
-    };
+    const named = { amp: "&", apos: "'", gt: ">", lt: "<", nbsp: " ", quot: '"' };
     return String(value || "")
       .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
       .replace(/&#([0-9]+);/g, (_, decimal) => String.fromCodePoint(parseInt(decimal, 10)))
@@ -43,8 +352,6 @@
   function stripHTML(value) {
     return decodeEntities(
       String(value || "")
-        .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
-        .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
         .replace(/<br\s*\/?\s*>/gi, "\n")
         .replace(/<[^>]+>/g, " "),
     )
@@ -53,624 +360,24 @@
       .trim();
   }
 
-  function parseJSON(value) {
-    if (value && typeof value === "object") return value;
-    const text = String(value || "").trim();
-    if (!text) return null;
-    try {
-      return JSON.parse(text);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function JSONFromHTML(html) {
-    const pre = String(html || "").match(/<pre\b[^>]*>([\s\S]*?)<\/pre>/i);
-    return parseJSON(decodeEntities(pre ? pre[1] : stripHTML(html)));
-  }
-
-  function assertAPIURL(value) {
-    const target = new URL(String(value || ""));
-    if (target.protocol !== "https:" || target.hostname !== "mangafire.to" || !target.pathname.startsWith("/api/")) {
-      throw new Error("MangaFire requests are restricted to its HTTPS API.");
-    }
-    return target.toString();
-  }
-
-  function protectionValue(value) {
-    const text = String(value || "");
-    if (/^-?[0-9]+(?:\.[0-9]+)?$/.test(text)) return Number(text);
-    if (text === "true") return true;
-    if (text === "false") return false;
-    return text;
-  }
-
-  function protectionRequest(value) {
-    const target = new URL(assertAPIURL(value));
-    target.searchParams.delete("vrf");
-    const params = {};
-    for (const [rawKey, rawValue] of target.searchParams.entries()) {
-      const isArray = rawKey.endsWith("[]");
-      const key = isArray ? rawKey.slice(0, -2) : rawKey;
-      const value = protectionValue(rawValue);
-      if (!Object.prototype.hasOwnProperty.call(params, key)) {
-        params[key] = isArray ? [value] : value;
-      } else {
-        if (!Array.isArray(params[key])) params[key] = [params[key]];
-        params[key].push(value);
-      }
-    }
-    return {
-      target,
-      path: target.pathname,
-      params,
-      cacheKey: `${target.pathname}?${target.searchParams.toString()}`,
-    };
-  }
-
-  function protectedFetchActionScript(requests) {
-    const specs = requests.map((value) => {
-      const request = protectionRequest(value);
-      return {
-        path: request.path.replace(/^\/api/, ""),
-        params: request.params,
-      };
-    });
-    return `(() => {
-      const resultKey = '__synthetiqMangaFireProtectedResult';
-      const markerID = 'synthetiq-mangafire-protected-complete';
-      globalThis[resultKey] = null;
-      const finish = () => {
-        let marker = document.getElementById(markerID);
-        if (!marker) {
-          marker = document.createElement('div');
-          marker.id = markerID;
-          marker.hidden = true;
-          document.body.appendChild(marker);
-        }
-      };
-      void (async () => {
-      try {
-      const moduleURL = Array.from(document.querySelectorAll('link[rel="modulepreload"]'))
-        .map((link) => link.href)
-        .find((href) => href.includes('/polyfill-') && href.endsWith('.js'));
-      if (!moduleURL) throw new Error('MangaFire protection module was not found.');
-      const protection = await import(moduleURL);
-      if (typeof protection.a !== 'function') throw new Error('MangaFire protection module changed.');
-      const interceptors = [];
-      protection.a({ interceptors: { request: { use(handler) { interceptors.push(handler); } } } });
-      if (!interceptors.length) throw new Error('MangaFire request interceptor was not registered.');
-      const output = [];
-      for (const spec of ${JSON.stringify(specs)}) {
-        const config = await interceptors[0]({ url: spec.path, params: spec.params, headers: {} });
-        const queryParams = new URLSearchParams();
-        for (const [key, value] of Object.entries(config.params || {})) {
-          if (Array.isArray(value)) value.forEach((entry) => queryParams.append(key + '[]', String(entry)));
-          else queryParams.append(key, String(value));
-        }
-        const query = queryParams.toString();
-        const response = await fetch('/api' + spec.path + (query ? '?' + query : ''), {
-          headers: { Accept: 'application/json,text/plain,*/*', 'X-Requested-With': 'XMLHttpRequest' }
-        });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.message || ('MangaFire HTTP ' + response.status));
-        output.push(payload);
-      }
-      globalThis[resultKey] = JSON.stringify({ ok: true, payloads: output });
-      } catch (error) {
-        globalThis[resultKey] = JSON.stringify({
-          ok: false,
-          error: String(error && error.message ? error.message : error)
-        });
-      } finally {
-        finish();
-      }
-      })();
-    })()`;
-  }
-
-  async function protectedPageJSON(requests) {
-    const snapshot = await globalThis.pagev2({
-      url: `${BASE_URL}/`,
-      headers: { Accept: "text/html,application/xhtml+xml", Referer: `${BASE_URL}/` },
-      userAgent: null,
-      timeoutMilliseconds: 30_000,
-      settleMilliseconds: 100,
-      includeHTML: false,
-      captureResponseBodies: false,
-      maxEntries: 16,
-      maxResponseCharacters: 1_000_000,
-      // WKWebView.evaluateJavaScript cannot bridge a JavaScript Promise or an
-      // array of page-realm objects. Start the async work without returning
-      // its Promise, wait for a DOM marker, then bridge one JSON string.
-      actionScript: protectedFetchActionScript(requests),
-      returnScript: "globalThis.__synthetiqMangaFireProtectedResult || JSON.stringify({ ok: false, error: 'MangaFire protected request did not finish.' })",
-      waitForSelector: "#synthetiq-mangafire-protected-complete",
-      waitForURLIncludes: null,
-      waitForRequestURLIncludes: null,
-      waitForResponseURLIncludes: null,
-      waitForResponseBodyIncludes: null,
-    });
-    const result = parseJSON(snapshot && snapshot.evaluatedData);
-    if (!result || result.ok !== true) {
-      throw new Error(
-        result && result.error
-          ? String(result.error)
-          : "MangaFire protected request returned no result."
-      );
-    }
-    const payloads = result.payloads;
-    if (!Array.isArray(payloads) || payloads.length !== requests.length) {
-      throw new Error("MangaFire protected request returned incomplete data.");
-    }
-    return payloads;
-  }
-
-  // The site protects every API call with a per-request `vrf` signature that
-  // its obfuscated polyfill computes from the request path, its parameters,
-  // the `__config`/`__build` values on the home page, and navigator
-  // properties. The signature is pure computation: no browser state is
-  // needed, so we can run the site's own polyfill inside the module runtime
-  // and sign plain fetchv2 requests. This is the documented exception to the
-  // "no dynamic code" rule (see docs/SECURITY.md and
-  // scripts/verify-repository.mjs); every other module stays eval-free.
-
-  function sandboxDocumentStub() {
-    const makeElement = (tag) => {
-      const element = {
-        tagName: String(tag || "div").toUpperCase(),
-        nodeName: String(tag || "div").toUpperCase(),
-        nodeType: 1,
-        children: [],
-        style: {},
-        dataset: {},
-        classList: { add() {}, remove() {}, contains() { return false; }, toggle() {} },
-        appendChild(child) { this.children.push(child); return child; },
-        removeChild(child) { return child; },
-        insertBefore(child) { this.children.push(child); return child; },
-        addEventListener() {},
-        removeEventListener() {},
-        setAttribute() {},
-        getAttribute() { return null; },
-        getBoundingClientRect() { return { top: 0, left: 0, width: 0, height: 0, right: 0, bottom: 0 }; },
-        querySelector() { return null; },
-        querySelectorAll() { return []; },
-        cloneNode() { return makeElement(tag); },
-        getContext() { return new Proxy({}, { get: (target, key) => (key in target ? target[key] : () => null) }); },
-      };
-      return element;
-    };
-    return {
-      readyState: "complete",
-      cookie: "",
-      title: "",
-      head: makeElement("head"),
-      body: makeElement("body"),
-      documentElement: { style: {}, dataset: {} },
-      createElement: (tag) => makeElement(tag || "div"),
-      createElementNS: () => makeElement("svg"),
-      createEvent: () => ({ initEvent() {}, addEventListener() {}, dispatchEvent() { return true; } }),
-      addEventListener() {},
-      removeEventListener() {},
-      querySelector() { return null; },
-      querySelectorAll() { return []; },
-      getElementById() { return null; },
-      getElementsByTagName() { return []; },
-      getElementsByClassName() { return []; },
-      getElementsByName() { return []; },
-    };
-  }
-
-  function defineGlobal(name, value) {
-    try {
-      Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-    } catch (_) {
-      try { globalThis[name] = value; } catch (_) { /* keep going */ }
-    }
-  }
-
-  // A real browser page already has every global the polyfill reads. In
-  // runtimes without a DOM (test harnesses, headless scripts) install inert
-  // stubs so the signature computation still works.
-  function ensureSandboxGlobals() {
-    if (typeof document !== "undefined" && typeof location !== "undefined") return;
-    if (typeof window === "undefined") {
-      defineGlobal("window", globalThis);
-    }
-    if (typeof navigator === "undefined" || typeof navigator.appCodeName !== "string" || !navigator.appCodeName) {
-      defineGlobal("navigator", {
-        appCodeName: "Mozilla",
-        userAgent: "Mozilla/5.0 (compatible; SynthetiqModule)",
-        appVersion: "5.0 (compatible)",
-        platform: "",
-        vendor: "",
-        language: "en-US",
-        languages: ["en-US"],
-        hardwareConcurrency: 2,
-        maxTouchPoints: 0,
-        cookieEnabled: false,
-        onLine: true,
-        javaEnabled() { return false; },
-      });
-    }
-    if (typeof location === "undefined") {
-      defineGlobal("location", {
-        href: `${BASE_URL}/`,
-        origin: BASE_URL,
-        protocol: "https:",
-        host: "mangafire.to",
-        pathname: "/",
-        search: "",
-      });
-    }
-    if (typeof document === "undefined") {
-      defineGlobal("document", sandboxDocumentStub());
-      defineGlobal("localStorage", {
-        getItem() { return null; }, setItem() {}, removeItem() {}, clear() {}, key() { return null; },
-        get length() { return 0; },
-      });
-      defineGlobal("sessionStorage", {
-        getItem() { return null; }, setItem() {}, removeItem() {}, clear() {}, key() { return null; },
-        get length() { return 0; },
-      });
-      defineGlobal("screen", {
-        width: 1440, height: 900, availWidth: 1440, availHeight: 877,
-        colorDepth: 24, pixelDepth: 24, orientation: { type: "landscape-primary" },
-      });
-      defineGlobal("history", { pushState() {}, replaceState() {}, back() {}, forward() {}, go() {} });
-      defineGlobal("matchMedia", () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
-      defineGlobal("getComputedStyle", () => ({ getPropertyValue() { return ""; }, length: 0 }));
-      defineGlobal("requestAnimationFrame", (callback) => setTimeout(callback, 16));
-      defineGlobal("cancelAnimationFrame", (identifier) => clearTimeout(identifier));
-      defineGlobal("requestIdleCallback", (callback) => setTimeout(() => callback({ didTimeout: false }), 1));
-      defineGlobal("cancelIdleCallback", (identifier) => clearTimeout(identifier));
-      defineGlobal("MutationObserver", class MutationObserver { observe() {} disconnect() {} takeRecords() { return []; } });
-      defineGlobal("Event", class Event { constructor(type) { this.type = type; } });
-      defineGlobal("CustomEvent", class CustomEvent extends Event {});
-      defineGlobal("MessageEvent", class MessageEvent extends Event {});
-      defineGlobal("KeyboardEvent", class KeyboardEvent extends Event { get key() { return ""; } });
-      defineGlobal("PointerEvent", class PointerEvent extends Event {});
-      defineGlobal("MouseEvent", class MouseEvent extends Event {});
-      defineGlobal("TouchEvent", class TouchEvent extends Event {});
-      defineGlobal("XMLHttpRequest", class XMLHttpRequest { open() {} send() {} setRequestHeader() {} abort() {} getResponseHeader() { return null; } });
-      defineGlobal("Audio", class Audio { play() { return Promise.resolve(); } });
-      defineGlobal("Image", class Image { set src(value) { this._src = value; } get src() { return this._src; } });
-      defineGlobal("WebSocket", function WebSocket() {});
-      defineGlobal("Worker", function Worker() {});
-      defineGlobal("open", () => null);
-      defineGlobal("alert", () => {});
-      defineGlobal("confirm", () => true);
-      defineGlobal("prompt", () => null);
-      defineGlobal("print", () => {});
-      defineGlobal("DeviceOrientationEvent", class DeviceOrientationEvent {
-        static requestPermission() { return Promise.resolve("granted"); }
-      });
-    }
-  }
-
-  async function loadSigner(forceRefresh = false) {
-    if (signerPromise && !forceRefresh) return signerPromise;
-    signerPromise = (async () => {
-      ensureSandboxGlobals();
-      const homeResponse = await globalThis.fetchv2(`${BASE_URL}/`, {
-        Accept: "text/html,application/xhtml+xml",
-        Referer: `${BASE_URL}/`,
-      });
-      if (!homeResponse || homeResponse.error) {
-        throw new Error(homeResponse && homeResponse.error ? String(homeResponse.error) : "MangaFire home page request failed.");
-      }
-      if (!homeResponse.ok) throw new Error(`MangaFire home page returned HTTP ${homeResponse.status || "error"}.`);
-      const html = String(homeResponse.body || "");
-      const configMatch = html.match(/window\.__config\s*=\s*"([^"]+)"/);
-      const buildMatch = html.match(/window\.__build\s*=\s*"([^"]+)"/);
-      const polyfillMatch = html.match(/href="([^"]*\/polyfill-[^"]+\.js)"/);
-      if (!configMatch || !buildMatch || !polyfillMatch) {
-        throw new Error("MangaFire protection configuration was not found on the home page.");
-      }
-      const polyfillResponse = await globalThis.fetchv2(polyfillMatch[1], { Accept: "*/*" });
-      if (!polyfillResponse || polyfillResponse.error || !polyfillResponse.ok) {
-        throw new Error("MangaFire protection module could not be downloaded.");
-      }
-      const polyfillSource = String(polyfillResponse.body || "");
-      const exportsMatch = polyfillSource.match(/export\s*\{([^}]*)\}/);
-      if (!exportsMatch) throw new Error("MangaFire protection module changed.");
-      const bindings = exportsMatch[1].split(",").map((pair) => {
-        const parts = pair.trim().split(/\s+as\s+/);
-        return parts.length === 2 ? `${parts[1].trim()}: ${parts[0].trim()}` : parts[0].trim();
-      });
-      const wrappedSource = polyfillSource.replace(/export\s*\{[^}]*\};?/, "")
-        + `\nglobalThis.__synthetiqMangaFireSigner={${bindings.join(",")}};`;
-      defineGlobal("__config", configMatch[1]);
-      defineGlobal("__build", buildMatch[1]);
-      const factory = Function(wrappedSource);
-      factory();
-      const signer = globalThis.__synthetiqMangaFireSigner;
-      if (!signer || typeof signer.a !== "function") {
-        throw new Error("MangaFire protection module changed.");
-      }
-      return signer;
-    })();
-    try {
-      await signerPromise;
-    } catch (error) {
-      signerPromise = null;
-      throw error;
-    }
-    return signerPromise;
-  }
-
-  async function signRequestURL(url, signer) {
-    const request = protectionRequest(url);
-    const interceptors = [];
-    signer.a({ interceptors: { request: { use(handler) { interceptors.push(handler); } } } });
-    if (!interceptors.length) throw new Error("MangaFire request interceptor was not registered.");
-    const config = await interceptors[0]({
-      url: request.path.replace(/^\/api/, ""),
-      params: request.params,
-      headers: {},
-    });
-    const signed = new URL(request.target.toString());
-    signed.search = "";
-    if (config && config.params && typeof config.params === "object") {
-      for (const [key, value] of Object.entries(config.params)) {
-        if (Array.isArray(value)) value.forEach((entry) => signed.searchParams.append(`${key}[]`, String(entry)));
-        else signed.searchParams.append(key, String(value));
-      }
-    }
-    return signed.toString();
-  }
-
-  async function headlessPageJSON(url, options = {}) {
-    if (typeof globalThis.fetchv2 !== "function") {
-      throw new Error("MangaFire requires the fetchv2 bridge.");
-    }
-    let signer = await loadSigner();
-    let signedURL = await signRequestURL(url, signer);
-    let response = await globalThis.fetchv2(signedURL, { ...API_HEADERS, ...(options.headers || {}) });
-    if (response && !response.error && !response.ok) {
-      const rejected = parseJSON(response.body);
-      if (rejected && /token/i.test(String(rejected.message || rejected.error || ""))) {
-        // The site rotates its protection configuration; refresh once.
-        signer = await loadSigner(true);
-        signedURL = await signRequestURL(url, signer);
-        response = await globalThis.fetchv2(signedURL, { ...API_HEADERS, ...(options.headers || {}) });
-      }
-    }
-    if (!response) throw new Error("MangaFire API returned no response.");
-    if (response.error) throw new Error(String(response.error));
-    if (!response.ok) {
-      const rejected = parseJSON(response.body);
-      const message = rejected && (rejected.message || rejected.error)
-        ? String(rejected.message || rejected.error)
-        : `MangaFire API returned HTTP ${response.status || "error"}`;
-      throw new Error(message);
-    }
-    const payload = parseJSON(response.body);
-    if (!payload) throw new Error("MangaFire API returned no JSON payload.");
-    return payload;
-  }
-
-  async function pagev2JSON(url, options = {}) {
-    let target = assertAPIURL(url);
-    let lastError = null;
-    // The API answers bursts and cold WebKit sessions with 429/challenge
-    // bodies; retry with backoff instead of failing the whole stage.
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-      if (attempt > 1) await sleep(1200 * (attempt - 1));
-      const spacingWait = lastRequestAt + MIN_REQUEST_SPACING - Date.now();
-      if (spacingWait > 0) await sleep(spacingWait);
-      lastRequestAt = Date.now();
-      try {
-        const snapshot = await globalThis.pagev2({
-          url: target,
-          headers: { ...API_HEADERS, ...(options.headers || {}) },
-          userAgent: null,
-          timeoutMilliseconds: options.timeoutMilliseconds || 15_000,
-          settleMilliseconds: 75,
-          includeHTML: true,
-          captureResponseBodies: false,
-          maxEntries: 16,
-          maxResponseCharacters: 1_000_000,
-          actionScript: null,
-          returnScript: "document.body ? document.body.innerText : ''",
-          waitForSelector: "body",
-          waitForURLIncludes: "/api/",
-          waitForRequestURLIncludes: null,
-          waitForResponseURLIncludes: null,
-          waitForResponseBodyIncludes: null,
-        });
-
-        let payload = parseJSON(snapshot && snapshot.evaluatedData);
-        if (!payload && snapshot && Array.isArray(snapshot.events)) {
-          for (let index = snapshot.events.length - 1; index >= 0 && !payload; index -= 1) {
-            payload = parseJSON(snapshot.events[index] && snapshot.events[index].body);
-          }
-        }
-        if (!payload && snapshot) payload = JSONFromHTML(snapshot.html);
-        if (!payload) {
-          throw new Error("MangaFire pagev2 returned no JSON. The source may be challenged or unavailable.");
-        }
-        const APIMessage = String((payload && (payload.error || payload.message)) || "");
-        if (/token/i.test(APIMessage)) {
-          protectionRequired = true;
-          return (await protectedPageJSON([url]))[0];
-        }
-        if (payload.error) throw new Error(`MangaFire API error: ${String(payload.error)}`);
-        return payload;
-      } catch (error) {
-        lastError = error instanceof Error ? error : new Error(String(error));
-      }
-    }
-    throw lastError || new Error("MangaFire request failed.");
-  }
-
-  async function pageJSON(url, options = {}) {
-    const target = assertAPIURL(url);
-    // Prefer signing plain fetchv2 requests with the site's own polyfill;
-    // fall back to the interactive browser bridge when that is unavailable
-    // or rejected (e.g. WebKit CSP forbids the Function constructor).
-    const transports = [headlessPageJSON];
-    if (typeof globalThis.pagev2 === "function") transports.push(pagev2JSON);
-    let lastError = null;
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-      if (attempt > 1) await sleep(1200 * (attempt - 1));
-      const spacingWait = lastRequestAt + MIN_REQUEST_SPACING - Date.now();
-      if (spacingWait > 0) await sleep(spacingWait);
-      lastRequestAt = Date.now();
-      for (const transport of transports) {
-        try {
-          const payload = await transport(target, options);
-          const APIMessage = String((payload && (payload.error || payload.message)) || "");
-          if (/token/i.test(APIMessage)) {
-            throw new Error(`MangaFire API requires protection refresh: ${APIMessage}`);
-          }
-          if (payload.error) throw new Error(`MangaFire API error: ${String(payload.error)}`);
-          return payload;
-        } catch (error) {
-          lastError = error instanceof Error ? error : new Error(String(error));
-        }
-      }
-    }
-    throw lastError || new Error("MangaFire request failed.");
-  }
-
-  function readerChapterURL(value) {
-    const input = String(value || "").trim();
-    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/([^/?#]+)\/chapter\/([0-9]+)/i);
-    return match ? `${BASE_URL}/title/${match[1]}/chapter/${match[2]}` : "";
-  }
-
-  function readerPageActionScript() {
-    return `(() => {
-      const resultKey = '__synthetiqMangaFireReaderResult';
-      const markerID = 'synthetiq-mangafire-reader-complete';
-      const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-      const finish = () => {
-        let marker = document.getElementById(markerID);
-        if (!marker) {
-          marker = document.createElement('div');
-          marker.id = markerID;
-          marker.hidden = true;
-          document.body.appendChild(marker);
-        }
-      };
-      const readImages = (pages) => {
-        for (const image of document.querySelectorAll('img.reader-img, img')) {
-          const pageMatch = String(image.alt || '').match(/page\\s+([0-9]+)/i);
-          const source = image.currentSrc || image.src || '';
-          if (!pageMatch || !/^https:\/\//i.test(source)) continue;
-          const number = Number(pageMatch[1]);
-          if (!Number.isInteger(number) || number < 1) continue;
-          if (image.complete && image.naturalWidth > 0) pages.set(number, source);
-        }
-      };
-      void (async () => {
-        try {
-          let controls = [];
-          for (let attempt = 0; attempt < 80 && !controls.length; attempt += 1) {
-            controls = Array.from(document.querySelectorAll('button[aria-label^="Page "]'));
-            if (!controls.length) await wait(125);
-          }
-          if (!controls.length) throw new Error('MangaFire reader page controls were not found.');
-          const pages = new Map();
-          const positions = new Set([0, controls.length - 1]);
-          for (let index = 0; index < controls.length; index += 4) positions.add(index);
-          for (const index of [...positions].sort((left, right) => left - right)) {
-            const control = controls[index];
-            if (!control) continue;
-            control.click();
-            await wait(300);
-            readImages(pages);
-          }
-          for (let attempt = 0; attempt < 4; attempt += 1) {
-            await wait(250);
-            readImages(pages);
-          }
-          globalThis[resultKey] = JSON.stringify({
-            ok: true,
-            expected: controls.length,
-            pages: [...pages.entries()].sort((left, right) => left[0] - right[0]).map(([number, url]) => ({ number, url }))
-          });
-        } catch (error) {
-          globalThis[resultKey] = JSON.stringify({
-            ok: false,
-            error: String(error && error.message ? error.message : error)
-          });
-        } finally {
-          finish();
-        }
-      })();
-    })()`;
-  }
-
-  async function readerPageImages(url) {
-    if (typeof globalThis.pagev2 !== "function") throw new Error("MangaFire reader requires the pagev2 bridge.");
-    const snapshot = await globalThis.pagev2({
-      url,
-      headers: { Accept: "text/html,application/xhtml+xml", Referer: `${BASE_URL}/` },
-      userAgent: null,
-      timeoutMilliseconds: 30_000,
-      settleMilliseconds: 300,
-      includeHTML: false,
-      captureResponseBodies: false,
-      maxEntries: 32,
-      maxResponseCharacters: 1_000_000,
-      actionScript: readerPageActionScript(),
-      returnScript: "globalThis.__synthetiqMangaFireReaderResult || JSON.stringify({ ok: false, error: 'MangaFire reader did not finish.' })",
-      waitForSelector: "#synthetiq-mangafire-reader-complete",
-      waitForURLIncludes: "/title/",
-      waitForRequestURLIncludes: null,
-      waitForResponseURLIncludes: null,
-      waitForResponseBodyIncludes: null,
-    });
-    const result = parseJSON(snapshot && snapshot.evaluatedData);
-    if (!result || result.ok !== true) {
-      throw new Error(result && result.error ? String(result.error) : "MangaFire reader returned no image data.");
-    }
-    const expected = Number(result.expected);
-    const pages = Array.isArray(result.pages) ? result.pages.map(pageDescriptor).filter(Boolean) : [];
-    if (!pages.length) throw new Error("MangaFire reader returned no readable image URLs.");
-    if (Number.isInteger(expected) && expected > 0 && pages.length < expected) {
-      throw new Error(`MangaFire reader returned ${pages.length} of ${expected} pages.`);
-    }
-    return pages;
-  }
-
   function titlePath(value) {
     const input = String(value || "").trim();
-    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/([^/?#]+)/i);
+    const match = input.match(/^(?:https:\/\/mangafire\.to)?\/?title\/([a-z0-9-]+)/i);
     if (match) return `/title/${match[1]}`;
     if (/^[a-z0-9]+(?:-[a-z0-9-]+)?$/i.test(input)) return `/title/${input}`;
     throw new Error("Invalid MangaFire title identifier.");
   }
 
   function titleHID(value) {
-    return titlePath(value).replace("/title/", "").split("-")[0];
+    return titlePath(value).replace("/title/", "").split("-")[0].toLowerCase();
   }
 
-  function chapterID(value) {
-    const input = String(value || "").trim();
-    const match = input.match(/(?:https:\/\/mangafire\.to)?\/?title\/[^/?#]+\/chapter\/([0-9]+)/i)
-      || input.match(/(?:https:\/\/mangafire\.to)?\/?chapter\/([0-9]+)/i);
-    if (match) return match[1];
-    if (/^[0-9]+$/.test(input)) return input;
-    throw new Error("Invalid MangaFire chapter identifier.");
+  function chapterParts(value) {
+    const match = String(value || "").trim()
+      .match(/^(?:https:\/\/mangafire\.to)?\/?title\/([a-z0-9-]+)\/chapter\/([a-z0-9]+)\/?$/i);
+    if (!match) throw new Error("Invalid MangaFire chapter identifier.");
+    return { title: match[1], chapter: match[2] };
   }
-
-  function addExcludedGenres(params) {
-    EXCLUDED_GENRE_IDS.forEach((id) => params.push(["genres_ex[]", String(id)]));
-  }
-
-  function queryString(pairs) {
-    return pairs.map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`).join("&");
-  }
-
-  const FALLBACK_TAGS = [
-    "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror", "Isekai",
-    "Martial Arts", "Mystery", "Psychological", "Romance", "School Life",
-    "Sci-Fi", "Seinen", "Shoujo", "Shounen", "Slice of Life", "Sports",
-    "Supernatural", "Tragedy",
-  ];
 
   function normalizeSearchQuery(query) {
     if (typeof query === "string" && query.startsWith("__niche__:")) {
@@ -681,306 +388,241 @@
       }
     }
     if (query && typeof query === "object" && !Array.isArray(query)) {
-      const tags = Array.isArray(query.tags)
-        ? query.tags.map((t) => String(typeof t === "object" ? (t.name || t.id || "") : t).trim()).filter(Boolean)
-        : [];
-      const excludeTags = Array.isArray(query.excludeTags)
-        ? query.excludeTags.map((t) => String(typeof t === "object" ? (t.name || t.id || "") : t).trim()).filter(Boolean)
-        : [];
+      const names = (list) => (Array.isArray(list) ? list : [])
+        .map((entry) => String(entry && typeof entry === "object" ? (entry.name || entry.id || "") : entry).trim())
+        .filter(Boolean);
       return {
         text: String(query.text || query.query || "").trim(),
-        tags,
-        excludeTags,
+        tags: names(query.tags),
+        excludeTags: names(query.excludeTags),
         status: String(query.status || "").trim(),
       };
     }
     return { text: String(query || "").trim(), tags: [], excludeTags: [], status: "" };
   }
 
-  function searchURL(query, page) {
-    const currentPage = Math.max(1, Number(page) || 1);
-    const normalized = normalizeSearchQuery(query);
-    const text = normalized.text;
+  function browseURL(normalized, page) {
+    const { text, tags, excludeTags, status } = normalized;
+    const include = { genres_in: [], theme_ids: [], demographics: [] };
+    const words = text && !text.startsWith("__feed:") ? [text] : [];
+    for (const tag of tags) {
+      const filter = filterByName.get(tag.toLowerCase());
+      if (filter) include[filter.kind].push(filter.id);
+      else words.push(tag);
+    }
+    const excluded = excludeTags
+      .map((tag) => filterByName.get(tag.toLowerCase()))
+      .filter(Boolean)
+      .map((filter) => filter.id);
+    const keyword = words.join(" ").slice(0, 200);
+
     const params = [];
-    if (text === "__feed:popular" && !normalized.tags.length && !normalized.status) {
-      params.push(["order[views_7d]", "desc"]);
-    } else if (text === "__feed:latest" && !normalized.tags.length && !normalized.status) {
-      params.push(["order[chapter_updated_at]", "desc"]);
-    } else if (text === "__feed:niche" && !normalized.tags.length && !normalized.status) {
-      params.push(["order[chapter_updated_at]", "asc"]);
-    } else {
-      // Genre names as keyword is the most reliable public search surface.
-      const keyword = [text && !text.startsWith("__feed:") ? text : "", ...normalized.tags]
-        .filter(Boolean)
-        .join(" ")
-        .slice(0, 200);
-      if (keyword) params.push(["keyword", keyword]);
-      if (normalized.status) {
-        const status = normalized.status.toLowerCase();
-        if (status === "ongoing" || status === "publishing") params.push(["status[]", "releasing"]);
-        else if (status === "completed" || status === "complete") params.push(["status[]", "finished"]);
-      }
-    }
-    addExcludedGenres(params);
-    params.push(["page", String(currentPage)], ["limit", "30"]);
-    return `${BASE_URL}/api/titles?${queryString(params)}`;
-  }
-
-  function mapStatus(value) {
-    switch (String(value || "").toLowerCase()) {
-      case "releasing": return "Ongoing";
-      case "finished":
-      case "completed": return "Completed";
-      case "on_hiatus": return "Hiatus";
-      case "discontinued": return "Cancelled";
-      default: return "Unknown";
-    }
-  }
-
-  function isExplicitlyExcluded(item) {
-    const groups = [item && item.genres, item && item.themes, item && item.demographics];
-    return groups.some((group) => Array.isArray(group) && group.some((entry) => EXCLUDED_GENRE_IDS.includes(Number(entry && entry.id))));
-  }
-
-  function isUnavailableAccess(item) {
-    if (!item || typeof item !== "object") return false;
-    const booleanFlags = [
-      "locked", "isLocked", "paid", "isPaid", "premium", "isPremium",
-      "requiresPurchase", "requiresSubscription", "requiresLogin", "loginRequired",
-    ];
-    if (booleanFlags.some((key) => item[key] === true)) return true;
-    if (item.canRead === false || item.readable === false || item.isFree === false) return true;
-    const blockedStates = new Set(["locked", "paid", "premium", "members", "members-only", "login", "login-required", "unavailable"]);
-    return [item.access, item.availability, item.state, item.status]
-      .some((value) => blockedStates.has(String(value || "").trim().toLowerCase()));
+    if (keyword) params.push(["keyword", keyword], ["sort", "relevance:desc"]);
+    else if (text === "__feed:latest") params.push(["sort", "chapter_updated_at:desc"]);
+    else if (text === "__feed:niche") params.push(["sort", "chapter_updated_at:asc"]);
+    else params.push(["sort", "views_7d:desc"]);
+    params.push(["content_rating", CONTENT_RATINGS]);
+    const statusValue = STATUS_VALUES[status.toLowerCase()];
+    if (statusValue) params.push(["statuses", statusValue]);
+    for (const [name, ids] of Object.entries(include)) if (ids.length) params.push([name, ids.join(",")]);
+    params.push(["genres_ex", [...EXCLUDED_GENRE_IDS, ...excluded].join(",")]);
+    const pageNumber = Math.max(1, Math.floor(Number(page)) || 1);
+    if (pageNumber > 1) params.push(["page", String(pageNumber)]);
+    return `${BASE_URL}/browse?${params.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join("&")}`;
   }
 
   function mapSearchItem(item) {
-    if (!item || !item.title || !item.url || isExplicitlyExcluded(item)) return null;
-    const path = titlePath(item.url);
-    const href = `${BASE_URL}${path}`;
-    const poster = item.poster || {};
+    if (!item || !item.title || !item.path) return null;
+    const href = `${BASE_URL}${titlePath(item.path)}`;
     return {
       id: href,
       href,
       url: href,
       title: String(item.title),
-      image: String(poster.medium || poster.large || poster.small || ""),
-      status: mapStatus(item.status),
+      // The list shows the 100px cover; the site also serves the same file at 300px.
+      image: String(item.image || "").replace(/@100(\.[a-z]+)$/i, "@300$1"),
     };
   }
 
   async function searchResults(query, page = 1) {
     const normalized = normalizeSearchQuery(query);
-    const payload = await pageJSON(searchURL(query, page));
-    let items = (Array.isArray(payload.items) ? payload.items : [])
-      .map(mapSearchItem)
-      .filter(Boolean);
-    // Client-side exclude pass when the API only accepts keyword search.
-    if (normalized.excludeTags.length) {
-      const blocked = new Set(normalized.excludeTags.map((t) => t.toLowerCase()));
-      items = items.filter((item) => {
-        const hay = `${item.title} ${item.status || ""}`.toLowerCase();
-        return ![...blocked].some((tag) => hay.includes(tag));
-      });
+    const result = await openPage(browseURL(normalized, page), readBrowsePage);
+    const blocked = normalized.excludeTags
+      .map((tag) => tag.toLowerCase())
+      .filter((tag) => !filterByName.has(tag));
+    const seen = new Set();
+    const items = result.items.map(mapSearchItem).filter((item) => {
+      if (!item || seen.has(item.id)) return false;
+      seen.add(item.id);
+      return !blocked.some((tag) => item.title.toLowerCase().includes(tag));
+    });
+    if (result.items.length && !items.length && !blocked.length) {
+      throw new Error("MangaFire's result list has changed and could not be read.");
     }
-    return {
-      items,
-      hasMore: payload.meta
-        ? Boolean(payload.meta.hasNext)
-        : items.length >= 30,
-    };
+    return { items, hasMore: Boolean(result.hasMore) };
   }
 
   async function extractTags() {
-    return FALLBACK_TAGS.slice();
+    return Object.values(FILTERS).flatMap((entries) => Object.keys(entries)).sort();
   }
 
-  function detailsObject(payload, fallback) {
-    const item = payload && payload.data ? payload.data : payload;
-    if (!item || !item.title || isExplicitlyExcluded(item)) {
-      throw new Error("MangaFire details are missing or excluded by the module content policy.");
+  function mapStatus(badges) {
+    const statuses = {
+      "releasing": "Ongoing",
+      "finished": "Completed",
+      "on hiatus": "Hiatus",
+      "discontinued": "Cancelled",
+    };
+    for (const badge of badges) {
+      const status = statuses[String(badge).toLowerCase()];
+      if (status) return status;
     }
-    const path = titlePath(item.url || fallback);
+    return "Unknown";
+  }
+
+  async function extractDetails(id) {
+    const requested = titlePath(id);
+    const item = await openPage(`${BASE_URL}${requested}`, readTitlePage);
+    const isExcluded = item.badges.some((badge) => /^(erotica|pornographic)$/i.test(badge))
+      || item.genres.some((genre) => EXCLUDED_GENRE_IDS.includes(genre.id));
+    if (!item.title || isExcluded) {
+      throw new Error("MangaFire details are missing or excluded by the source's content policy.");
+    }
+    // Keep the identifier the library already uses. Only a bare id is expanded.
+    let path = requested;
+    if (!requested.replace("/title/", "").includes("-")) {
+      path = [item.path, item.chapterPath]
+        .filter((candidate) => /^\/title\/[a-z0-9]+-/i.test(String(candidate || "")))
+        .map(titlePath)
+        .find((candidate) => titleHID(candidate) === titleHID(requested)) || requested;
+    }
     const href = `${BASE_URL}${path}`;
-    const poster = item.poster || {};
-    const groupTitles = (group) => Array.isArray(group)
-      ? group.map((entry) => String((entry && entry.title) || "")).filter(Boolean)
-      : [];
-    const genres = [...groupTitles(item.genres), ...groupTitles(item.themes), ...groupTitles(item.demographics)];
-    const authors = Array.isArray(item.authors)
-      ? item.authors.map((author) => String((author && author.title) || "")).filter(Boolean)
-      : [];
+    const authors = Array.from(new Set(item.authors.filter(Boolean)));
+    const genres = item.genres
+      .filter((genre) => genre.name && /^(genres|themes)$/i.test(genre.group))
+      .map((genre) => genre.name);
     return {
       id: href,
       href,
       url: href,
-      title: String(item.title),
-      description: stripHTML(item.synopsisHtml || item.description || ""),
-      image: String(poster.large || poster.medium || poster.small || ""),
+      title: item.title,
+      description: stripHTML(item.synopsis),
+      image: item.image,
       author: authors.join(", "),
       authors,
-      genres,
-      status: mapStatus(item.status),
+      genres: Array.from(new Set(genres)),
+      status: mapStatus(item.badges),
     };
   }
 
-  async function extractDetails(id) {
-    const hid = titleHID(id);
-    return detailsObject(await pageJSON(`${BASE_URL}/api/titles/${encodeURIComponent(hid)}`), id);
-  }
-
-  function ISODate(value) {
-    const seconds = Number(value);
-    if (!Number.isFinite(seconds) || seconds <= 0) return null;
-    return new Date(seconds * 1_000).toISOString();
-  }
-
-  async function canonicalTitlePath(id, hid) {
-    const path = titlePath(id);
-    if (path.replace("/title/", "").includes("-")) return path;
-    const details = detailsObject(await pageJSON(`${BASE_URL}/api/titles/${encodeURIComponent(hid)}`), id);
-    return titlePath(details.url);
-  }
-
-  function chapterURL(hid, page) {
-    const params = [
-      ["language", "en"],
-      ["sort", "number"],
-      ["order", "desc"],
-      ["page", String(page)],
-      ["limit", String(API_LIMIT)],
-    ];
-    return `${BASE_URL}/api/titles/${encodeURIComponent(hid)}/chapters?${queryString(params)}`;
+  // The site shows ages, not dates. Up to six days back that names a day; past
+  // that ("3 weeks ago") any date would be a guess, so none is given.
+  function dateFromAge(age, now = Date.now()) {
+    const value = String(age || "").trim();
+    const match = value.match(/^([0-9]+) (min|hr|days?) ago$/i);
+    if (!match && !/^yesterday$/i.test(value)) return null;
+    const amount = match ? Number(match[1]) : 1;
+    const unit = match ? match[2].toLowerCase() : "day";
+    const minutes = amount * (unit === "min" ? 1 : (unit === "hr" ? 60 : 1_440));
+    const date = new Date(now - minutes * 60_000);
+    if (minutes >= 1_440) date.setUTCHours(0, 0, 0, 0);
+    else date.setUTCSeconds(0, 0);
+    return date.toISOString();
   }
 
   async function extractChapters(id) {
+    const path = titlePath(id);
     const hid = titleHID(id);
-    const path = await canonicalTitlePath(id, hid);
-    const first = await pageJSON(chapterURL(hid, 1));
-    const lastPage = Math.max(1, Number(first.meta && first.meta.lastPage) || 1);
-    if (lastPage > MAX_CHAPTER_PAGES) {
-      throw new Error(`MangaFire chapter list exceeds the ${MAX_CHAPTER_PAGES}-page safety limit.`);
-    }
-
-    const responses = [first];
-    const remainingURLs = [];
-    for (let page = 2; page <= lastPage; page += 1) remainingURLs.push(chapterURL(hid, page));
-    if (protectionRequired && remainingURLs.length) {
-      responses.push(...await protectedPageJSON(remainingURLs));
-      if (typeof globalThis.reportProgress === "function") {
-        await globalThis.reportProgress({ stage: "chapters", completed: lastPage, total: lastPage });
-      }
-    } else {
-      for (let page = 2; page <= lastPage; page += 1) {
-        responses.push(await pageJSON(chapterURL(hid, page)));
-        if (typeof globalThis.reportProgress === "function") {
-          await globalThis.reportProgress({ stage: "chapters", completed: page, total: lastPage });
-        }
-      }
+    const walk = (oldestFirst, known) => openPage(`${BASE_URL}${path}`, readChapterPages, {
+      oldestFirst,
+      known,
+      deadline: WALK_DEADLINE,
+      pause: WALK_PAUSE,
+    });
+    const newest = await walk(false, []);
+    let entries = newest.chapters;
+    if (!newest.complete) {
+      // Too long for one visit: read the rest from the other end and join them.
+      const oldest = await walk(true, newest.chapters.map((chapter) => chapter.path));
+      if (!oldest.complete) throw new Error("This MangaFire chapter list is too long to load completely. Try again on a faster connection.");
+      entries = [...newest.chapters, ...oldest.chapters.reverse()];
     }
 
     const seen = new Set();
     const chapters = [];
-    for (const response of responses) {
-      for (const item of Array.isArray(response.items) ? response.items : []) {
-        if (isUnavailableAccess(item)) continue;
-        const remoteID = String((item && item.id) || "");
-        if (!/^[0-9]+$/.test(remoteID) || seen.has(remoteID)) continue;
-        const number = Number(item.number);
-        const chapterName = String(item.name || "").trim();
-        const label = Number.isFinite(number) ? `Chapter ${number}` : "Chapter";
-        const title = chapterName ? `${label}: ${chapterName}` : label;
-        const href = `${BASE_URL}${path}/chapter/${remoteID}`;
-        chapters.push({
-          id: href,
-          href,
-          url: href,
-          title,
-          number: Number.isFinite(number) ? number : null,
-          releaseDate: ISODate(item.createdAt),
-          language: String(item.language || "en"),
-          type: String(item.type || ""),
-        });
-        seen.add(remoteID);
-      }
+    for (const entry of entries) {
+      const parts = chapterParts(entry.path);
+      if (titleHID(parts.title) !== hid) throw new Error("MangaFire returned chapters for a different title.");
+      if (seen.has(parts.chapter)) continue;
+      seen.add(parts.chapter);
+      const numberText = (String(entry.label || "").match(/([0-9]+(?:\.[0-9]+)?)/) || [])[1];
+      const number = numberText === undefined ? null : Number(numberText);
+      const label = number === null ? "Chapter" : `Chapter ${number}`;
+      const href = `${BASE_URL}${path}/chapter/${parts.chapter}`;
+      chapters.push({
+        id: href,
+        href,
+        url: href,
+        title: entry.name ? `${label}: ${entry.name}` : label,
+        number,
+        releaseDate: dateFromAge(entry.age),
+        language: "en",
+        type: entry.official ? "official" : "unofficial",
+      });
     }
     return chapters;
   }
 
-  function pageDescriptor(value) {
-    const object = Array.isArray(value) ? null : value;
-    const rawURL = Array.isArray(value) ? value[0] : object && (object.url || object.src || object.image);
-    let offset = Number(Array.isArray(value) ? value[2] : object && (object.offset || object.scrambleOffset));
-    if (!Number.isFinite(offset) || offset <= 0) offset = 0;
-    let url = String(rawURL || "");
-    if (!url.startsWith("https://")) return null;
-    const host = new URL(url).hostname.toLowerCase();
-    if (!(host === "mfcdn.nl" || host.endsWith(".mfcdn.nl") || host.endsWith(".mfcdn1.xyz") || host.endsWith(".mfcdn2.xyz") || host.endsWith(".mfcdn3.xyz"))) return null;
-    if (offset > 0 && !/#scrambled_[0-9]+$/i.test(url)) {
-      url = `${url.split("#")[0]}#scrambled_${offset}`;
-    }
-    const marker = url.match(/#scrambled_([0-9]+)$/i);
-    if (marker) offset = Number(marker[1]);
-    const descriptor = {
-      url,
-      headers: {
-        Accept: "image/avif,image/webp,image/*,*/*",
-        Referer: `${BASE_URL}/`,
-      },
-      scrambled: offset > 0,
-      scrambleOffset: offset || null,
-    };
-    if (object) {
-      const markerKeys = [
-        "algorithm", "isScrambled", "key", "order", "scramble", "scrambled",
-        "scrambleKey", "seed", "tileMap", "tiles",
-      ];
-      markerKeys.forEach((key) => {
-        if (Object.prototype.hasOwnProperty.call(object, key)) descriptor[key] = object[key];
-      });
-    }
-    return descriptor;
+  function isImageHost(hostname) {
+    const host = hostname.toLowerCase();
+    return host === "mfcdn.nl" || [".mfcdn.nl", ".mfcdn1.xyz", ".mfcdn2.xyz", ".mfcdn3.xyz"].some((suffix) => host.endsWith(suffix));
   }
 
   async function extractImages(id) {
-    const readerURL = readerChapterURL(id);
-    if (readerURL && typeof globalThis.pagev2 === "function") {
-      try {
-        return await readerPageImages(readerURL);
-      } catch (_) {
-        // Some app/runtime versions expose only fetchv2. Retain the API
-        // reader fallback for those clients and for numeric chapter IDs.
+    // Chapters saved before the site changed have numeric ids. MangaFire still
+    // redirects those links to the matching new chapter, so they stay readable.
+    const { title, chapter } = chapterParts(id);
+    let result;
+    try {
+      result = await openPage(`${BASE_URL}/title/${title}/chapter/${chapter}`, readReaderPages);
+    } catch (error) {
+      if (/^[0-9]+$/.test(chapter) && /page error 404/i.test(String(error && error.message))) {
+        throw new Error("This old MangaFire chapter link no longer works. Refresh this title, then open the chapter again.");
       }
+      throw error;
     }
-    const remoteID = chapterID(id);
-    const payload = await pageJSON(`${BASE_URL}/api/chapters/${encodeURIComponent(remoteID)}`);
-    const chapter = payload && payload.data ? payload.data : payload;
-    if (isUnavailableAccess(chapter)) throw new Error("MangaFire chapter is locked or requires paid access.");
-    const pages = (chapter && Array.isArray(chapter.pages) ? chapter.pages : [])
-      .map(pageDescriptor)
-      .filter(Boolean);
-    if (!pages.length) throw new Error("MangaFire chapter returned no readable image entries.");
+    if (titleHID(result.series) !== titleHID(title)) {
+      throw new Error("MangaFire opened a chapter from a different title.");
+    }
+    const pages = result.pages.map(([number, source]) => {
+      const url = new URL(source);
+      if (url.protocol !== "https:" || !isImageHost(url.hostname)) {
+        throw new Error(`MangaFire page ${number} is on an unexpected image host.`);
+      }
+      // The site adds `r` when it retries a slow image.
+      url.searchParams.delete("r");
+      return {
+        url: url.toString(),
+        headers: { Accept: "image/avif,image/webp,image/*,*/*", Referer: `${BASE_URL}/` },
+      };
+    });
+    if (!pages.length || pages.length !== result.total || new Set(pages.map((page) => page.url)).size !== pages.length) {
+      throw new Error(`MangaFire returned ${pages.length} of ${result.total} pages.`);
+    }
     return pages;
   }
 
   async function discoveryHome() {
-    const popular = await searchResults("__feed:popular", 1);
-    const latest = await searchResults("__feed:latest", 1);
-    const niche = await searchResults("__feed:niche", 1);
-    return {
-      sections: [
-        { id: "popular", title: "Popular", items: popular.items },
-        { id: "latest", title: "Latest", items: latest.items },
-        { id: "niche", title: "Niche Gems", items: niche.items },
-      ],
-    };
+    const sections = [];
+    for (const [id, title] of [["popular", "Popular"], ["latest", "Latest"], ["niche", "Niche Gems"]]) {
+      sections.push({ id, title, items: (await searchResults(`__feed:${id}`, 1)).items });
+    }
+    return { sections };
   }
 
   async function discoveryFeed(feedID, page = 1) {
     const feed = String(feedID || "").toLowerCase();
-    const mapped = feed === "latest" ? "latest" : (feed === "niche" ? "niche" : "popular");
-    return searchResults(`__feed:${mapped}`, page);
+    return searchResults(`__feed:${["latest", "niche"].includes(feed) ? feed : "popular"}`, page);
   }
 
   const handlers = {

@@ -47,11 +47,11 @@ All modules: `contentRating` suggestive (except Internet Archive `unknown`), lan
 - **Risks:** HTML structure drift; image CDN host changes.
 - **Legal posture:** Third-party catalogue; no CAPTCHA bypass in module.
 
-#### MangaFire (`mangafire-v2` / v2.0.1)
-- **Fixtures:** Pass (JSON chapter/page paths + descramble token path).
-- **Live (last known):** Works when API/HTML endpoints respond; may require `interactivePage` / pagev2 for some flows.
-- **Risks:** Endpoint churn; image descramble offset changes.
-- **Legal posture:** Aggregator; no CF bypass.
+#### MangaFire (`mangafire-v2` / v2.2.0)
+- **Fixtures:** Pass (rendered browse, title, chapter-list, and reader pages).
+- **Live (25 Dec 2026):** Works in the app's WebKit runtime on macOS. Needs `pagev2`; a Node-only probe cannot test it.
+- **Risks:** Page markup changes; very long chapter lists take up to half a minute.
+- **Legal posture:** Aggregator; reads public pages only, no challenge bypass.
 
 #### Internet Archive Open Texts (`internet-archive` / v1.0.0)
 - **Fixtures:** Pass (search, open/public/restricted metadata, text, resources).

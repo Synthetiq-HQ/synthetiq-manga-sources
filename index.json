@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T02:00:00Z",
+  "generatedAt": "2026-12-25T15:30:00Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -93,12 +93,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangafire/manifest.json",
-        "sha256": "a5413d3a29ae8a9022beaf6f89397ab3e8b30e3125538b92925a18a2d3e3cee9"
+        "sha256": "458f256dfb2dbab8849b1c525388ed1a8cb021ec3989e26b93e186ae0669d7d4"
       },
       "name": "MangaFire",
       "releaseTrack": "stable",
       "status": "active",
-      "version": "2.1.1",
+      "version": "2.2.0",
       "sortPriority": 3
     },
     {

@@ -23,7 +23,8 @@
    "chapterScope": "endpoint-scoped"
   },
   "mangafire-v2": {
-   "chapterScope": "api"
+   "chapterScope": "endpoint-scoped",
+   "requiredCodeFragments": ["titleHID(parts.title) !== hid", "titleHID(result.series) !== titleHID(title)"]
   },
   "internet-archive": {
    "chapterScope": "resource-derived"

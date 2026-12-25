@@ -1403,36 +1403,20 @@ if (slug === "novelfire") {
           }
         }
         if (slug === "mangafire") {
-          const u = String(task.url);
+          const { pathname } = new URL(String(task.url));
           let payload = null;
-          if (/\/browse\?keyword=/.test(u) && home) {
-            return {
-              finalURL: u,
-              title: "",
-              html: null,
-              cookies: {},
-              events: [{
-                phase: "response",
-                url: "https://mangafire.to/api/titles?keyword=fixture&vrf=fixture",
-                body: home,
-              }],
-              evaluatedData: null,
-            };
-          }
-          if ((/\/api\/titles\?/.test(u) || /\/api\/top-titles\?/.test(u)) && home) payload = home;
-          else if (/\/api\/titles\/fixture$/.test(u) && details) payload = details;
-          else if (/\/api\/titles\/fixture\/chapters/.test(u) && /page=1/.test(u)) payload = await fixture("chapters-page-1.json");
-          else if (/\/api\/titles\/fixture\/chapters/.test(u) && /page=2/.test(u)) payload = await fixture("chapters-page-2.json");
-          else if (/\/api\/chapters\/9001$/.test(u) && special.chapterJSON) payload = special.chapterJSON;
-          else if (/\/api\/chapters\/\d+$/.test(u) && sourcePages) payload = sourcePages;
+          if (pathname === "/browse") payload = search;
+          else if (pathname.includes("/chapter/")) payload = sourcePages;
+          else if (task.actionScript.includes("readTitlePage")) payload = details;
+          else payload = await fixture(task.actionScript.includes('"oldestFirst":true') ? "chapters-page-2.json" : "chapters-page-1.json");
           if (payload) {
             return {
-              finalURL: u,
+              finalURL: String(task.url),
               title: "",
               html: null,
               cookies: {},
               events: [],
-              evaluatedData: typeof payload === "string" ? payload : JSON.stringify(payload),
+              evaluatedData: `{"ok":true,"value":${payload}}`,
             };
           }
         }

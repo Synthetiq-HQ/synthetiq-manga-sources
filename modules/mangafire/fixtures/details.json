@@ -1,21 +1,15 @@
 {
-  "data": {
-    "id": 101,
-    "hid": "fixture",
-    "slug": "fixture-alpha",
-    "title": "Fixture Alpha",
-    "type": "manga",
-    "status": "releasing",
-    "poster": {
-      "small": "https://static.mfcdn.nl/fixture/alpha@100.jpg",
-      "medium": "https://static.mfcdn.nl/fixture/alpha@280.jpg",
-      "large": "https://static.mfcdn.nl/fixture/alpha.jpg"
-    },
-    "url": "/title/fixture-fixture-alpha",
-    "synopsisHtml": "A protected-flow fixture.<br><br><b>No live content.</b>",
-    "genres": [{ "id": 1, "title": "Action" }, { "id": 78, "title": "Adventure" }],
-    "themes": [{ "id": 5000, "title": "Found Family" }],
-    "demographics": [{ "id": 31, "title": "Shounen" }],
-    "authors": [{ "id": 2001, "title": "Fixture Author" }]
-  }
+  "path": "/title/fixture-fixture-alpha",
+  "chapterPath": "/title/fixture-fixture-alpha/chapter/9k01abc",
+  "title": "Fixture Alpha",
+  "image": "https://s.mfcdn.nl/images/poster/f/fx/alpha.webp",
+  "synopsis": "A rendered-page fixture.<br><br><b>No live content.</b>",
+  "badges": ["Manga", "2026", "Releasing", "Safe"],
+  "authors": ["Fixture Author", "Fixture Author"],
+  "genres": [
+    { "name": "Shounen", "group": "Genres", "id": 268918 },
+    { "name": "Action", "group": "Genres", "id": 1 },
+    { "name": "Zombies", "group": "Themes", "id": 268969 },
+    { "name": "Absent Parent", "group": "Tags", "id": 336541 }
+  ]
 }
