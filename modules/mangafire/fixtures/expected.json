@@ -6,8 +6,7 @@
         "href": "https://mangafire.to/title/fixture-fixture-alpha",
         "url": "https://mangafire.to/title/fixture-fixture-alpha",
         "title": "Fixture Alpha",
-        "image": "https://static.mfcdn.nl/fixture/alpha@280.jpg",
-        "status": "Ongoing"
+        "image": "https://s.mfcdn.nl/images/poster/f/fx/alpha@300.webp"
       }
     ],
     "hasMore": true
@@ -17,81 +16,72 @@
     "href": "https://mangafire.to/title/fixture-fixture-alpha",
     "url": "https://mangafire.to/title/fixture-fixture-alpha",
     "title": "Fixture Alpha",
-    "description": "A protected-flow fixture.\nNo live content.",
-    "image": "https://static.mfcdn.nl/fixture/alpha.jpg",
+    "description": "A rendered-page fixture.\nNo live content.",
+    "image": "https://s.mfcdn.nl/images/poster/f/fx/alpha.webp",
     "author": "Fixture Author",
-    "authors": ["Fixture Author"],
-    "genres": ["Action", "Adventure", "Found Family", "Shounen"],
+    "authors": [
+      "Fixture Author"
+    ],
+    "genres": [
+      "Shounen",
+      "Action",
+      "Zombies"
+    ],
     "status": "Ongoing"
   },
   "chapters": [
     {
-      "id": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9001",
-      "href": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9001",
-      "url": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9001",
+      "id": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9k01abc",
+      "href": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9k01abc",
+      "url": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9k01abc",
       "title": "Chapter 12.5: A Decimal Chapter",
       "number": 12.5,
-      "releaseDate": "2026-01-01T00:00:00.000Z",
+      "releaseDate": null,
       "language": "en",
       "type": "official"
     },
     {
-      "id": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9000",
-      "href": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9000",
-      "url": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9000",
+      "id": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9k00abc",
+      "href": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9k00abc",
+      "url": "https://mangafire.to/title/fixture-fixture-alpha/chapter/9k00abc",
       "title": "Chapter 12: The Previous Chapter",
       "number": 12,
-      "releaseDate": "2025-12-31T00:00:00.000Z",
+      "releaseDate": null,
       "language": "en",
       "type": "unofficial"
     },
     {
-      "id": "https://mangafire.to/title/fixture-fixture-alpha/chapter/8999",
-      "href": "https://mangafire.to/title/fixture-fixture-alpha/chapter/8999",
-      "url": "https://mangafire.to/title/fixture-fixture-alpha/chapter/8999",
-      "title": "Chapter 11: The First Fixture",
+      "id": "https://mangafire.to/title/fixture-fixture-alpha/chapter/8k99abc",
+      "href": "https://mangafire.to/title/fixture-fixture-alpha/chapter/8k99abc",
+      "url": "https://mangafire.to/title/fixture-fixture-alpha/chapter/8k99abc",
+      "title": "Chapter 11",
       "number": 11,
-      "releaseDate": "2025-12-30T00:00:00.000Z",
+      "releaseDate": null,
       "language": "en",
       "type": "unofficial"
     }
   ],
   "images": [
     {
-      "url": "https://k1.mfcdn1.xyz/fixture/page-001.jpg",
+      "url": "https://k1.mfcdn1.xyz/mf/fixture-1/h/p.jpg",
       "headers": {
         "Accept": "image/avif,image/webp,image/*,*/*",
         "Referer": "https://mangafire.to/"
-      },
-      "scrambled": false,
-      "scrambleOffset": null
+      }
     },
     {
-      "url": "https://k1.mfcdn1.xyz/fixture/page-002.jpg#scrambled_3",
+      "url": "https://k1.mfcdn2.xyz/mf/fixture-2/h/p.jpg",
       "headers": {
         "Accept": "image/avif,image/webp,image/*,*/*",
         "Referer": "https://mangafire.to/"
-      },
-      "scrambled": true,
-      "scrambleOffset": 3
+      }
     },
     {
-      "url": "https://k1.mfcdn1.xyz/fixture/page-003.jpg#scrambled_5",
+      "url": "https://k1.mfcdn3.xyz/mf/fixture-3/h/p.jpg",
       "headers": {
         "Accept": "image/avif,image/webp,image/*,*/*",
         "Referer": "https://mangafire.to/"
-      },
-      "scrambled": true,
-      "scrambleOffset": 5
-    },
-    {
-      "url": "https://k1.mfcdn1.xyz/fixture/page-004.jpg#scrambled_7",
-      "headers": {
-        "Accept": "image/avif,image/webp,image/*,*/*",
-        "Referer": "https://mangafire.to/"
-      },
-      "scrambled": true,
-      "scrambleOffset": 7
+      }
     }
   ]
 }

@@ -39,10 +39,14 @@ Search requests set `adult=False`.
 
 ### MangaFire
 
-Use `pagev2` for the current `/api/...` flows so browser cookies and challenges
-remain in the app-owned WebKit boundary. Chapter extraction follows every API
-page and fails instead of returning a partial list. If a page response contains
-a positive scramble offset, preserve `#scrambled_<offset>` on the image URL.
+Read the rendered browse, title, and reader pages through `pagev2`. Do not call,
+sign, or decrypt the site's API. Chapter extraction presses the site's own page
+numbers one at a time (20 chapters each) and fails instead of returning a partial
+list. Follow the numbered buttons, not the "Next page" arrow, which the site
+hides before the last page. A list too long for one 30-second page visit is
+finished by a second visit from the oldest chapter. Hidden pages throttle
+repeating timers, so wait on DOM changes. If a browser check appears, report it
+and stop.
 
 ### Internet Archive
 

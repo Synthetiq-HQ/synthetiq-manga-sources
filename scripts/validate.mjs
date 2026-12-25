@@ -192,79 +192,26 @@ async function testWeebCentral() {
 }
 
 async function testMangaFire() {
-  const fixtures = {
-    search: await textFile("modules/mangafire/fixtures/search.json"),
-    details: await textFile("modules/mangafire/fixtures/details.json"),
-    chapters1: await textFile("modules/mangafire/fixtures/chapters-page-1.json"),
-    chapters2: await textFile("modules/mangafire/fixtures/chapters-page-2.json"),
-    chapter: await textFile("modules/mangafire/fixtures/chapter.json"),
-    structuredPages: await textFile("modules/mangafire/fixtures/pages.json"),
-  };
+  const fixture = (name) => textFile(`modules/mangafire/fixtures/${name}`);
   const expected = await JSONFile("modules/mangafire/fixtures/expected.json");
   const pagev2 = async (task) => {
-    assert.equal(new URL(task.url).hostname, "mangafire.to");
-    if (new URL(task.url).pathname === "/browse") {
-      assert.equal(task.captureResponseBodies, true);
-      return {
-        finalURL: task.url,
-        title: "",
-        html: null,
-        events: [{
-          phase: "response",
-          url: "https://mangafire.to/api/titles?keyword=fixture&vrf=fixture",
-          body: fixtures.search,
-        }],
-        cookies: {},
-        evaluatedData: null,
-      };
-    }
-    if (new URL(task.url).pathname === "/title/fixture-fixture-alpha/chapter/9001") {
-      assert.equal(task.waitForSelector, "#synthetiq-mangafire-reader-complete");
-      assert.equal(task.returnScript, "globalThis.__synthetiqMangaFireReaderResult || JSON.stringify({ ok: false, error: 'MangaFire reader did not finish.' })");
-      assert.match(task.actionScript, /button\[aria-label\^="Page "\]/);
-      assert.match(task.actionScript, /img\.reader-img/);
-      return {
-        finalURL: task.url,
-        title: "",
-        html: null,
-        events: [],
-        cookies: {},
-        evaluatedData: JSON.stringify({
-          ok: true,
-          expected: 4,
-          pages: expected.images.map((page, index) => ({ number: index + 1, url: page.url })),
-        }),
-      };
-    }
-    assert.ok(new URL(task.url).pathname.startsWith("/api/"));
-    assert.equal(task.returnScript, "document.body ? document.body.innerText : ''");
-    assert.equal(task.captureResponseBodies, false);
-    let body;
     const url = new URL(task.url);
-    if (url.pathname === "/api/titles" || url.pathname === "/api/top-titles") body = fixtures.search;
-    else if (url.pathname === "/api/titles/fixture/chapters") body = url.searchParams.get("page") === "2" ? fixtures.chapters2 : fixtures.chapters1;
-    else if (url.pathname === "/api/titles/fixture") body = fixtures.details;
-    else if (url.pathname === "/api/chapters/9001") body = fixtures.chapter;
-    else if (url.pathname === "/api/chapters/9002") body = fixtures.structuredPages;
-    else throw new Error(`Unexpected MangaFire URL: ${task.url}`);
-    return {
-      finalURL: task.url,
-      title: "",
-      html: `<html><body><pre>${body.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</pre></body></html>`,
-      events: [],
-      cookies: {},
-      evaluatedData: body,
-    };
+    assert.equal(url.hostname, "mangafire.to");
+    assert.equal(task.captureResponseBodies, false);
+    assert.equal(task.waitForSelector, "#synthetiq-mangafire-complete");
+    let body;
+    if (url.pathname === "/browse") body = await fixture("search.json");
+    else if (url.pathname === "/title/fixture-fixture-alpha/chapter/9k01abc") body = await fixture("pages.json");
+    else if (url.pathname !== "/title/fixture-fixture-alpha") throw new Error(`Unexpected MangaFire URL: ${task.url}`);
+    else if (task.actionScript.includes("readTitlePage")) body = await fixture("details.json");
+    else body = await fixture(task.actionScript.includes('"oldestFirst":true') ? "chapters-page-2.json" : "chapters-page-1.json");
+    return { finalURL: task.url, title: "", html: null, events: [], cookies: {}, evaluatedData: `{"ok":true,"value":${body}}` };
   };
   const module = await loadModule("mangafire", { pagev2, reportProgress: async () => ({ ok: true }) });
   equalJSON(await module.searchResults("fixture", 1), expected.search, "MangaFire search fixture");
   equalJSON(await module.extractDetails(expected.details.url), expected.details, "MangaFire details fixture");
-  equalJSON(await module.extractChapters(expected.details.url), expected.chapters, "MangaFire paginated chapter fixture");
-  equalJSON(await module.extractImages(expected.chapters[0].url), expected.images, "MangaFire image-marker fixture");
-  const structured = await module.extractImages("9002");
-  assert.equal(structured[1].scrambled, true, "MangaFire structured scramble flag");
-  assert.equal(structured[1].scrambleKey, "fixture-key", "MangaFire structured scramble key");
-  equalJSON(structured[1].tiles, { rows: 4, columns: 4, order: [3, 0, 1, 2] }, "MangaFire tile metadata");
+  equalJSON(await module.extractChapters(expected.details.url), expected.chapters, "MangaFire joined chapter fixture");
+  equalJSON(await module.extractImages(expected.chapters[0].url), expected.images, "MangaFire image fixture");
 }
 
 async function testInternetArchive() {

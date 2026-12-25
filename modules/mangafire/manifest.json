@@ -30,7 +30,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mangafire/index.js",
-    "sha256": "205fda8fb9dffde1a4e38c79a53485f0c293d140c992398d3dd1cf0cbe7dd46a"
+    "sha256": "c22fcee2e4700b9c54a01bc5bcaaa528bdd3b12958221b255c1295d9bba28825"
   },
   "familyID": "mangafire-v2",
   "icon": {
@@ -56,5 +56,5 @@
   "releaseTrack": "stable",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mangafire-v2",
-  "version": "2.1.1"
+  "version": "2.2.0"
 }
