@@ -1,0 +1,55 @@
+{
+  "allowedHosts": [
+    "lagoonscans.net",
+    "i0.wp.com",
+    "i1.wp.com",
+    "i2.wp.com",
+    "i3.wp.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://lagoonscans.net"
+  },
+  "baseURL": "https://lagoonscans.net",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/lagoon-scans/index.js",
+    "sha256": "05dfddea838732fe967d9d35ad21f665984a9557a29f406528423be08402c0c1"
+  },
+  "familyID": "lagoon-scans",
+  "icon": {
+    "path": "modules/lagoon-scans/icon.png",
+    "sha256": "2c2721484c8fd0ddbddaf715d3dc50580c06214636d523d351877afb75ce7fca"
+  },
+  "id": "lagoon-scans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Lagoon Scans",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/lagoon-scans",
+  "version": "0.1.0"
+}

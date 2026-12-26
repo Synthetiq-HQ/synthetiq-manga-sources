@@ -1,0 +1,55 @@
+{
+  "allowedHosts": [
+    "madarascans.net",
+    "i0.wp.com",
+    "i1.wp.com",
+    "i2.wp.com",
+    "i3.wp.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://madarascans.net"
+  },
+  "baseURL": "https://madarascans.net",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/madara-scans/index.js",
+    "sha256": "1b4b39f7c17d257cf5f7ad3139dd30e2cae7000fbb54df88677ad4b34cf48cd3"
+  },
+  "familyID": "madara-scans",
+  "icon": {
+    "path": "modules/madara-scans/icon.png",
+    "sha256": "78d383afc06fa1f72f593fd9c2b6bdcfde6c1b98b8ba2b9a5f2cd9330ea4ef14"
+  },
+  "id": "madara-scans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Madara Scans",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/madara-scans",
+  "version": "0.1.0"
+}

@@ -1,0 +1,35 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "slug": "101st-confession",
+   "title": "101st Confession",
+   "cover": "https://media.magustoon.org/upload/2026/12/101st-confession.webp",
+   "type": "MANHWA",
+   "status": "ONGOING",
+   "publishStatus": "PUBLIC"
+  },
+  {
+   "id": 1,
+   "slug": "fixture-unreviewed",
+   "title": "Fixture Unreviewed",
+   "cover": "https://media.magustoon.org/upload/2026/12/fixture-unreviewed.webp",
+   "type": "MANHWA",
+   "status": "ONGOING",
+   "publishStatus": "PUBLIC"
+  },
+  {
+   "id": 1,
+   "slug": "fixture-novel",
+   "title": "Fixture Novel",
+   "cover": "https://media.magustoon.org/upload/2026/12/fixture-novel.webp",
+   "type": "NOVEL",
+   "status": "ONGOING",
+   "publishStatus": "PUBLIC"
+  }
+ ],
+ "totalItems": 3,
+ "totalPages": 2,
+ "current": 1,
+ "next": 2
+}

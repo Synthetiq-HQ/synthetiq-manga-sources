@@ -1,0 +1,33 @@
+{
+ "id": 1,
+ "slug": "chapter-1",
+ "number": 1,
+ "title": null,
+ "price": 0,
+ "isFree": true,
+ "publishStatus": "PUBLIC",
+ "dmcaAt": null,
+ "createdAt": "2026-12-01T10:00:00.000Z",
+ "requiresPurchase": false,
+ "content": null,
+ "totalImages": 3,
+ "images": [
+  {
+   "url": "https://media.magustoon.org//upload/series/fixture/02.webp",
+   "order": 1
+  },
+  {
+   "url": "https://media.magustoon.org//upload/series/fixture/01.webp",
+   "order": 0
+  },
+  {
+   "url": "https://media.magustoon.org//upload/series/fixture/03.webp",
+   "order": 2
+  }
+ ],
+ "series": {
+  "slug": "101st-confession",
+  "title": "101st Confession",
+  "type": "MANHWA"
+ }
+}

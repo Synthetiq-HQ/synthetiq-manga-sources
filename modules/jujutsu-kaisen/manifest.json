@@ -1,0 +1,54 @@
+{
+  "id": "jujutsu-kaisen",
+  "familyID": "jujutsu-kaisen",
+  "name": "Read Jujutsu Kaisen",
+  "version": "0.1.0",
+  "minimumAppVersion": "1.0.0",
+  "language": "en",
+  "contentType": "pageImages",
+  "contentRating": "suggestive",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://ww7.readjujutsukaisen.com",
+  "universalLink": "https://synthetiq.uk/manga/modules/jujutsu-kaisen",
+  "entry": {
+    "path": "modules/jujutsu-kaisen/index.js",
+    "sha256": "5af281ed2ccb0c60dba5e47bb3689b54c50d8af9fa3e9e0c31b9354619bc445f"
+  },
+  "icon": {
+    "path": "modules/jujutsu-kaisen/icon.png",
+    "sha256": "80de91283eec3ffec28dd9d04a79b9f66361fd8584ac1ef48502d8320cb6a290"
+  },
+  "allowedHosts": [
+    "readjujutsukaisen.com",
+    "*.readjujutsukaisen.com",
+    "cdn.readjujutsukaisen.com",
+    "ww7.readjujutsukaisen.com"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "maxConcurrentRequests": 2,
+    "cacheTTLSeconds": 900
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://ww7.readjujutsukaisen.com",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null
+  },
+  "legacyIDs": []
+}

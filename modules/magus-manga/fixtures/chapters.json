@@ -1,0 +1,80 @@
+{
+ "data": [
+  {
+   "id": 6,
+   "slug": "chapter-6",
+   "number": 6,
+   "title": null,
+   "price": 100,
+   "isFree": false,
+   "publishStatus": "PUBLIC",
+   "dmcaAt": null,
+   "createdAt": "2026-12-06T10:00:00.000Z",
+   "requiresPurchase": true
+  },
+  {
+   "id": 5,
+   "slug": "chapter-5",
+   "number": 5,
+   "title": null,
+   "price": 0,
+   "isFree": true,
+   "publishStatus": "PUBLIC",
+   "dmcaAt": null,
+   "createdAt": "2026-12-05T10:00:00.000Z",
+   "requiresPurchase": true
+  },
+  {
+   "id": 4,
+   "slug": "chapter-4",
+   "number": 4,
+   "title": null,
+   "price": 0,
+   "isFree": true,
+   "publishStatus": "PUBLIC",
+   "dmcaAt": "2026-12-05T00:00:00Z",
+   "createdAt": "2026-12-04T10:00:00.000Z",
+   "requiresPurchase": false
+  },
+  {
+   "id": 3,
+   "slug": "chapter-3",
+   "number": 3,
+   "title": null,
+   "price": 0,
+   "isFree": true,
+   "publishStatus": "PRIVATE",
+   "dmcaAt": null,
+   "createdAt": "2026-12-03T10:00:00.000Z",
+   "requiresPurchase": false
+  },
+  {
+   "id": 2,
+   "slug": "chapter-2",
+   "number": 2,
+   "title": "side story",
+   "price": 0,
+   "isFree": true,
+   "publishStatus": "PUBLIC",
+   "dmcaAt": null,
+   "createdAt": "2026-12-02T10:00:00.000Z",
+   "requiresPurchase": false
+  },
+  {
+   "id": 1,
+   "slug": "chapter-1",
+   "number": 1,
+   "title": null,
+   "price": 0,
+   "isFree": true,
+   "publishStatus": "PUBLIC",
+   "dmcaAt": null,
+   "createdAt": "2026-12-01T10:00:00.000Z",
+   "requiresPurchase": false
+  }
+ ],
+ "totalItems": 6,
+ "totalPages": 1,
+ "current": 1,
+ "next": null
+}

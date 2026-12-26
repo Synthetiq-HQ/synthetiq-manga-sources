@@ -1,0 +1,25 @@
+{
+ "id": 1,
+ "slug": "101st-confession",
+ "title": "101st Confession",
+ "cover": "https://media.magustoon.org/upload/2026/12/101st-confession.webp",
+ "type": "MANHWA",
+ "status": "ONGOING",
+ "publishStatus": "PUBLIC",
+ "description": "<p>A fixture &amp; a story.</p>",
+ "author": "Fixture Author",
+ "artist": null,
+ "dmcaAt": null,
+ "genres": [
+  {
+   "id": 21,
+   "name": "Romance",
+   "slug": "romance"
+  },
+  {
+   "id": 8,
+   "name": "Fantasy",
+   "slug": "fantasy"
+  }
+ ]
+}

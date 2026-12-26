@@ -3,15 +3,26 @@
  "modules": {
   "novelcool": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChapters(html, id)", "chapter-item-list", "function isAllowed(title, genres, description)"]
+   "requiredCodeFragments": [
+    "function parseChapters(html, id)",
+    "chapter-item-list",
+    "function isAllowed(title, genres, description)"
+   ]
   },
   "books-owned-pi-qa-v1": {
    "chapterScope": "endpoint-scoped",
-   "requiredCodeFragments": ["data.seriesId !== matches[0].seriesId", "options.language !== edition.language", "encoded(details.workID) + \"/editions/\" + encoded(edition.editionID)"]
+   "requiredCodeFragments": [
+    "data.seriesId !== matches[0].seriesId",
+    "options.language !== edition.language",
+    "encoded(details.workID) + \"/editions/\" + encoded(edition.editionID)"
+   ]
   },
   "oceanofpdf": {
    "chapterScope": "resource-derived",
-   "requiredCodeFragments": ["function resourceFromHTML(html, fileName)", "actualName !== fileName"]
+   "requiredCodeFragments": [
+    "function resourceFromHTML(html, fileName)",
+    "actualName !== fileName"
+   ]
   },
   "mangaball": {
    "chapterScope": "api"
@@ -24,7 +35,10 @@
   },
   "mangafire-v2": {
    "chapterScope": "endpoint-scoped",
-   "requiredCodeFragments": ["titleHID(parts.title) !== hid", "titleHID(result.series) !== titleHID(title)"]
+   "requiredCodeFragments": [
+    "titleHID(parts.title) !== hid",
+    "titleHID(result.series) !== titleHID(title)"
+   ]
   },
   "internet-archive": {
    "chapterScope": "resource-derived"
@@ -37,7 +51,10 @@
   },
   "unglueit": {
    "chapterScope": "resource-derived",
-   "requiredCodeFragments": ["function isAdult(entry)", "function hostAllowed(host)"]
+   "requiredCodeFragments": [
+    "function isAdult(entry)",
+    "function hostAllowed(host)"
+   ]
   },
   "internet-archive-publications": {
    "chapterScope": "resource-derived"
@@ -122,7 +139,11 @@
   },
   "wikisource": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["async function listSubpages(root)", "gapprefix: `${key}/`", "owner.title !== root"]
+   "requiredCodeFragments": [
+    "async function listSubpages(root)",
+    "gapprefix: `${key}/`",
+    "owner.title !== root"
+   ]
   },
   "lnori": {
    "chapterScope": "selected-series-dom",
@@ -278,15 +299,24 @@
   },
   "mangaread": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "aquamanga": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "mangasushi": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "manhuaplus": {
    "chapterScope": "selected-series-dom",
@@ -297,50 +327,85 @@
   },
   "readmanga": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "/read/${slug}/"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "/read/${slug}/"
+   ]
   },
   "oriyami": {
    "chapterScope": "api"
   },
   "mgeko": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html)", "chapter-list"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html)",
+    "chapter-list"
+   ]
   },
   "mangafreak": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "mangamikan": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html)",
+    "data-chapter-list"
+   ]
   },
   "mangatown": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "mangacherri": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html)", "data-chapter-list"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html)",
+    "data-chapter-list"
+   ]
   },
   "anime-sama": {
    "chapterScope": "endpoint-scoped",
-   "requiredCodeFragments": ["function parseChapterID(value)", "owned.oeuvres.includes(chapter.oeuvre)", "async function readReaderPage(slug, readerPath)", "function buildChapterList(steps, counts)"]
+   "requiredCodeFragments": [
+    "function parseChapterID(value)",
+    "owned.oeuvres.includes(chapter.oeuvre)",
+    "async function readReaderPage(slug, readerPath)",
+    "function buildChapterList(steps, counts)"
+   ]
   },
   "aniverse": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function chaptersFrom(rows, seriesURL)", "does not belong to the selected title"]
+   "requiredCodeFragments": [
+    "function chaptersFrom(rows, seriesURL)",
+    "does not belong to the selected title"
+   ]
   },
   "mangapill": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "mangaID"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "mangaID"
+   ]
   },
   "sushiscan": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapterlist"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "chapterlist"
+   ]
   },
   "mangaberri": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "chapterSlug(id) !== slug"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, slug)",
+    "chapterSlug(id) !== slug"
+   ]
   },
   "mangak": {
    "chapterScope": "api",
@@ -358,7 +423,10 @@
   },
   "manhuabuddy": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesID)", "prefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesID)",
+    "prefix"
+   ]
   },
   "mangadoom": {
    "chapterScope": "selected-series-dom",
@@ -369,7 +437,10 @@
   },
   "ccel": {
    "chapterScope": "resource-derived",
-   "requiredCodeFragments": ["function parseWorkPage(html, workID)", "does not offer a free EPUB or PDF"]
+   "requiredCodeFragments": [
+    "function parseWorkPage(html, workID)",
+    "does not offer a free EPUB or PDF"
+   ]
   },
   "fanfox": {
    "chapterScope": "selected-series-dom",
@@ -394,7 +465,10 @@
   },
   "scp-wiki": {
    "chapterScope": "api",
-   "requiredCodeFragments": ["function loadSeriesChapters(number)", "crom:series-${number}"]
+   "requiredCodeFragments": [
+    "function loadSeriesChapters(number)",
+    "crom:series-${number}"
+   ]
   },
   "openlibrary": {
    "chapterScope": "resource-derived"
@@ -404,19 +478,34 @@
   },
   "wikiquote": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["async function loadSections(title)", "const section = sections.find((entry) => entry.anchor === anchor);", "normalizeTitle(parsed.title) !== page.title"]
+   "requiredCodeFragments": [
+    "async function loadSections(title)",
+    "const section = sections.find((entry) => entry.anchor === anchor);",
+    "normalizeTitle(parsed.title) !== page.title"
+   ]
   },
   "presidency-project": {
    "chapterScope": "resource-derived",
-   "requiredCodeFragments": ["function normalizeSlug(value)", "function parseDocument(html, slug)", "unavailable under the module safety filter"]
+   "requiredCodeFragments": [
+    "function normalizeSlug(value)",
+    "function parseDocument(html, slug)",
+    "unavailable under the module safety filter"
+   ]
   },
   "classicshorts": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["if (!catalogue.paths.has(path))", "function assertSafe(story)"]
+   "requiredCodeFragments": [
+    "if (!catalogue.paths.has(path))",
+    "function assertSafe(story)"
+   ]
   },
   "wanderers-library": {
    "chapterScope": "source-page-dom",
-   "requiredCodeFragments": ["function parsePage(html, slug)", "if (!textIsSafe(title, text))", "const READABLE_TAGS = new Set([\"entry\"])"]
+   "requiredCodeFragments": [
+    "function parsePage(html, slug)",
+    "if (!textIsSafe(title, text))",
+    "const READABLE_TAGS = new Set([\"entry\"])"
+   ]
   },
   "livius": {
    "chapterScope": "selected-series-dom",
@@ -428,7 +517,12 @@
   },
   "wuxiaworld": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseToc(html, slug)", "if (match[1] !== slug) continue;", "item.novelId === novel.id", "item.isTeaser === false"]
+   "requiredCodeFragments": [
+    "function parseToc(html, slug)",
+    "if (match[1] !== slug) continue;",
+    "item.novelId === novel.id",
+    "item.isTeaser === false"
+   ]
   },
   "lightnovelheaven": {
    "chapterScope": "selected-series-dom",
@@ -448,19 +542,35 @@
   },
   "baka-tsuki": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["async function owningProject(title)", "gapprefix: `${key}:`", "!title.startsWith(`${root}:`)"]
+   "requiredCodeFragments": [
+    "async function owningProject(title)",
+    "gapprefix: `${key}:`",
+    "!title.startsWith(`${root}:`)"
+   ]
   },
   "scan-vf": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "does not belong to the selected title", "HIDDEN_SLUGS"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, slug)",
+    "does not belong to the selected title",
+    "HIDDEN_SLUGS"
+   ]
   },
   "tcb-scans": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["const REVIEWED_SERIES = {", "chapter.slug.startsWith(`${ref.slug}-`)", "chapter.slug.startsWith(`${owner.slug}-`)"]
+   "requiredCodeFragments": [
+    "const REVIEWED_SERIES = {",
+    "chapter.slug.startsWith(`${ref.slug}-`)",
+    "chapter.slug.startsWith(`${owner.slug}-`)"
+   ]
   },
   "onma": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURLValue)", "does not belong to the selected title", "chapterListOf(html, slug)"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURLValue)",
+    "does not belong to the selected title",
+    "chapterListOf(html, slug)"
+   ]
   },
   "azora-manga": {
    "chapterScope": "selected-series-dom",
@@ -471,15 +581,25 @@
   },
   "tortuga-ceviri": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix", "does not belong to the selected title"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix",
+    "does not belong to the selected title"
+   ]
   },
   "manga-scantrad": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "vortex-scans": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function publicChapters(series)", "chapter is not a public chapter of this series"]
+   "requiredCodeFragments": [
+    "function publicChapters(series)",
+    "chapter is not a public chapter of this series"
+   ]
   },
   "flame-comics": {
    "chapterScope": "selected-series-dom",
@@ -490,7 +610,10 @@
   },
   "mangaverse": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function chaptersFrom(rows, seriesURL)", "does not belong to the selected title"]
+   "requiredCodeFragments": [
+    "function chaptersFrom(rows, seriesURL)",
+    "does not belong to the selected title"
+   ]
   },
   "team-x": {
    "chapterScope": "selected-series-dom",
@@ -501,7 +624,10 @@
   },
   "juinjutsu": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, slug)", "parsed.slug !== slug"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, slug)",
+    "parsed.slug !== slug"
+   ]
   },
   "openmanga": {
    "chapterScope": "api",
@@ -513,19 +639,32 @@
   },
   "hayalistic": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "seriesPrefix"
+   ]
   },
   "webton": {
    "chapterScope": "api",
-   "requiredCodeFragments": ["does not belong to the selected title", "function isSafeSeries(series)", "textOf(entry.series.slug).toLowerCase() !== slug"]
+   "requiredCodeFragments": [
+    "does not belong to the selected title",
+    "function isSafeSeries(series)",
+    "textOf(entry.series.slug).toLowerCase() !== slug"
+   ]
   },
   "lelmanga": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapterlist"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "chapterlist"
+   ]
   },
   "trmanga": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesRef)", "seriesPrefix"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesRef)",
+    "seriesPrefix"
+   ]
   },
   "mangarw": {
    "chapterScope": "selected-series-dom",
@@ -553,7 +692,10 @@
   },
   "toonary": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function chaptersFrom(content, seriesURL)", "does not belong to the selected title"]
+   "requiredCodeFragments": [
+    "function chaptersFrom(content, seriesURL)",
+    "does not belong to the selected title"
+   ]
   },
   "mangaswan": {
    "chapterScope": "selected-series-dom",
@@ -578,15 +720,77 @@
   },
   "komikcast": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function parseChaptersHTML(html, seriesURL)", "chapter-grid", "does not belong to the checked title"]
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "chapter-grid",
+    "does not belong to the checked title"
+   ]
   },
   "leercapitulo": {
    "chapterScope": "selected-series-dom",
-   "requiredCodeFragments": ["function chaptersFrom(html, seriesURL)", "does not belong to the selected title"]
+   "requiredCodeFragments": [
+    "function chaptersFrom(html, seriesURL)",
+    "does not belong to the selected title"
+   ]
   },
   "dreamscan": {
    "chapterScope": "api",
-   "requiredCodeFragments": ["data.mangaSlug", "does not belong to the selected title"]
+   "requiredCodeFragments": [
+    "data.mangaSlug",
+    "does not belong to the selected title"
+   ]
+  },
+  "thunder-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "chapterlist"
+   ]
+  },
+  "magus-manga": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "requiresPurchase",
+    "does not belong to the selected title"
+   ]
+  },
+  "madara-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "function isLockedRow(row)",
+    "is locked or does not belong to the selected title"
+   ]
+  },
+  "lagoon-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "function isLockedRow(row)",
+    "is locked or does not belong to the selected title"
+   ]
+  },
+  "tritinia-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "!href.startsWith(seriesURL)",
+    "did not match the selected title"
+   ]
+  },
+  "bleach": {
+   "chapterScope": "fixed-series-dom",
+   "requiredCodeFragments": [
+    "function parseChapterList(html, series)",
+    "chapterURLParts"
+   ]
+  },
+  "jujutsu-kaisen": {
+   "chapterScope": "fixed-series-dom",
+   "requiredCodeFragments": [
+    "function parseChapterList(html, series)",
+    "chapterURLParts"
+   ]
   }
  }
 }
