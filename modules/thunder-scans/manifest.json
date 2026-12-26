@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "en-thunderscans.com",
+    "*.en-thunderscans.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://en-thunderscans.com"
+  },
+  "baseURL": "https://en-thunderscans.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/thunder-scans/index.js",
+    "sha256": "d22b6a7e500f5fac0943a99b8f3e90ccbc39b36ca2b67540e1e79664095d4a64"
+  },
+  "familyID": "thunder-scans",
+  "icon": {
+    "path": "modules/thunder-scans/icon.png",
+    "sha256": "c1755ed621077878e6a0e0b6d27212c06e99510757c89c7366df6f98e0251e97"
+  },
+  "id": "thunder-scans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Thunder Scans",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/thunder-scans",
+  "version": "0.1.0"
+}

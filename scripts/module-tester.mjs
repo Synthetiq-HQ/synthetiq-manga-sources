@@ -58,6 +58,8 @@ const MODULE_DEFAULT_QUERIES = {
   toonary: "fixture",
   leercapitulo: "fixture",
   dreamscan: "fixture",
+  "thunder-scans": "fixture",
+  "magus-manga": "fixture",
   "anarchist-library": "kropotkin",
   wikisource: "pride and prejudice",
   pulpmags: "argosy",
@@ -69,6 +71,9 @@ const MODULE_DEFAULT_QUERIES = {
   "manga-scantrad": "fixture",
   trmanga: "love",
   "in-manga": "crimson",
+  "madara-scans": "fixture",
+  "lagoon-scans": "fixture",
+  "tritinia-scans": "fixture",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -911,6 +916,23 @@ if (slug === "novelfire") {
           if (/\/leer\//i.test(u) && chapter) return fixtureResponse(chapter);
           if (details) return fixtureResponse(details);
         }
+        if (slug === "thunder-scans") {
+          // Thunder Scans (MangaThemesia): ?order= listings, ?s= search, title pages
+          // and reader pages.
+          if (/[?&]order=/i.test(u) && (await fixture("catalogue.html"))) return fixtureResponse(await fixture("catalogue.html"));
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search);
+          if (/\/comics\/[^/?]+\/$/i.test(u) && details) return fixtureResponse(details);
+          if (chapter) return fixtureResponse(chapter);
+        }
+        if (slug === "magus-manga") {
+          // Magus Manga: JSON API (listing, search, title, chapter list, chapter).
+          const route = u.replace(/^https:\/\/api\.magustoon\.org\/api\/v1/, "").split("?")[0];
+          const chapterMatch = route.match(/^\/series\/[^/]+\/chapters\/([^/]+)$/);
+          if (route === "/series" || route === "/series/search") return fixtureResponse(await fixture("search.json"));
+          if (chapterMatch) return fixtureResponse(JSON.stringify({ ...JSON.parse(await fixture("chapter.json")), slug: decodeURIComponent(chapterMatch[1]) }));
+          if (/\/chapters$/.test(route)) return fixtureResponse(await fixture("chapters.json"));
+          return fixtureResponse(await fixture("details.json"));
+        }
         if (slug === "dreamscan") {
           // DreamScan: JSON catalog / search / series / reader endpoints.
           if (/\/api\/search\?/i.test(u) && (await fixture("search.json"))) return fixtureResponse(await fixture("search.json"));
@@ -1235,6 +1257,31 @@ if (slug === "novelfire") {
           if (/\/fixture-beta$/i.test(u) && beta) return fixtureResponse(beta);
           if (details) return fixtureResponse(details);
         }
+        if (slug === "madara-scans") {
+          // Madara Scans: listings, search, the title page and reader pages.
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search, 200, u);
+          if (/order/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (/fixture-alpha-chapter-/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "lagoon-scans") {
+          // Lagoon Scans: listings, search, the title page and reader pages.
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search, 200, u);
+          if (/order/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (/fixture-alpha-chapter-/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "tritinia-scans") {
+          // Tritinia Scans: listings, search, the title page, the AJAX chapter list and reader pages.
+          if (/[?&]s=/i.test(u) && search) return fixtureResponse(search, 200, u);
+          if (/order/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (/ajax.chapters/i.test(u) && (await fixture("chapters.html"))) return fixtureResponse(await fixture("chapters.html"), 200, u);
+          if (/fixture-alpha.ch-/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (details) return fixtureResponse(details, 200, u);
+        }
         if (slug === "in-manga") {
           // In-Manga: /search-index.json (search), /latest/ (tiles), /<slug>/ (title page with
           // genres + chapter list), /<slug>-<chapter>/ (page images). fixture-adult is the
@@ -1263,6 +1310,18 @@ if (slug === "novelfire") {
         if (slug === "ichi-the-witch") {
           if (/\/chapter\//i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
           if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "bleach") {
+          // The fixtures describe the main series; serve them under whichever listed series or chapter is requested.
+          const key = new URL(u).pathname.split("/")[2];
+          if (/\/chapters\//.test(u) && chapter) return fixtureResponse(chapter.replace(/(data-current-chapter-id=")[^"]*/, `$1${key}`), 200, u);
+          if (details) return fixtureResponse(details.replace(/(data-series-id=")[^"]*/, `$1${key}`), 200, u);
+        }
+        if (slug === "jujutsu-kaisen") {
+          // The fixtures describe the main series; serve them under whichever listed series or chapter is requested.
+          const key = new URL(u).pathname.split("/")[2];
+          if (/\/chapters\//.test(u) && chapter) return fixtureResponse(chapter.replace(/(data-current-chapter-id=")[^"]*/, `$1${key}`), 200, u);
+          if (details) return fixtureResponse(details.replace(/(data-series-id=")[^"]*/, `$1${key}`), 200, u);
         }
         if (slug === "sakamoto-days") {
           if (/\/chapter\//i.test(u) && chapter) return fixtureResponse(chapter, 200, u);

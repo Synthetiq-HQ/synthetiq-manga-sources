@@ -1,0 +1,53 @@
+{
+  "allowedHosts": [
+    "magustoon.org",
+    "api.magustoon.org",
+    "media.magustoon.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://magustoon.org"
+  },
+  "baseURL": "https://magustoon.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/magus-manga/index.js",
+    "sha256": "2c43b9f7e2d0315233b41edc79ec92f03eb7216e7d88f1677b0aed847010b193"
+  },
+  "familyID": "magus-manga",
+  "icon": {
+    "path": "modules/magus-manga/icon.png",
+    "sha256": "9e87161eb17db050026e40bd76699c43d7654ce177ab05d07bc4b30bb7aebcb2"
+  },
+  "id": "magus-manga",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Magus Manga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/magus-manga",
+  "version": "0.1.0"
+}

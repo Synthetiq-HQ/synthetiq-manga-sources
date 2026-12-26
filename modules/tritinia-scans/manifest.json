@@ -1,0 +1,51 @@
+{
+  "allowedHosts": [
+    "tritinia.org"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://tritinia.org"
+  },
+  "baseURL": "https://tritinia.org",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/tritinia-scans/index.js",
+    "sha256": "4fe83c5340f31883ec81b5c241c554fc0e1fb7434f8a1f14cd3a74783fc3d931"
+  },
+  "familyID": "tritinia-scans",
+  "icon": {
+    "path": "modules/tritinia-scans/icon.png",
+    "sha256": "66d3f822fad4422b809031227bede757c4f98555c8b918b872aff7b3d381bab8"
+  },
+  "id": "tritinia-scans",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Tritinia Scans",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/tritinia-scans",
+  "version": "0.1.0"
+}

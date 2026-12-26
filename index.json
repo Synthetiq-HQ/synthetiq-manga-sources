@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:30:00Z",
+  "generatedAt": "2026-12-26T17:54:49Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -2382,6 +2382,139 @@
       "icon": {
         "path": "modules/dreamscan/icon.png",
         "sha256": "3b0f16096234d2a035cc6e02c933fc3d427c0e5cbb976ff5c0e98e1745814560"
+      }
+    },
+    {
+      "id": "thunder-scans",
+      "familyID": "thunder-scans",
+      "name": "Thunder Scans",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/thunder-scans/manifest.json",
+        "sha256": "515003a3379aaff6a28f2b96f9d6b5b3ce49bcfb255da28164e985b401d23bb1"
+      },
+      "icon": {
+        "path": "modules/thunder-scans/icon.png",
+        "sha256": "c1755ed621077878e6a0e0b6d27212c06e99510757c89c7366df6f98e0251e97"
+      }
+    },
+    {
+      "id": "magus-manga",
+      "familyID": "magus-manga",
+      "name": "Magus Manga",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/magus-manga/manifest.json",
+        "sha256": "edcc7347f70e279bd306afbaef66f3ac7d687a5536338bb074115abe5a312c30"
+      },
+      "icon": {
+        "path": "modules/magus-manga/icon.png",
+        "sha256": "9e87161eb17db050026e40bd76699c43d7654ce177ab05d07bc4b30bb7aebcb2"
+      }
+    },
+    {
+      "id": "madara-scans",
+      "familyID": "madara-scans",
+      "name": "Madara Scans",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/madara-scans/manifest.json",
+        "sha256": "72f781970c9221fb4b046621e289bbe381949ca425cc9e45b481193c850409fb"
+      },
+      "icon": {
+        "path": "modules/madara-scans/icon.png",
+        "sha256": "78d383afc06fa1f72f593fd9c2b6bdcfde6c1b98b8ba2b9a5f2cd9330ea4ef14"
+      }
+    },
+    {
+      "id": "lagoon-scans",
+      "familyID": "lagoon-scans",
+      "name": "Lagoon Scans",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/lagoon-scans/manifest.json",
+        "sha256": "2f1dfba814d5b604b1545d67a2122a7e16a868ad59f0d2fe36cf1178c4865932"
+      },
+      "icon": {
+        "path": "modules/lagoon-scans/icon.png",
+        "sha256": "2c2721484c8fd0ddbddaf715d3dc50580c06214636d523d351877afb75ce7fca"
+      }
+    },
+    {
+      "id": "tritinia-scans",
+      "familyID": "tritinia-scans",
+      "name": "Tritinia Scans",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/tritinia-scans/manifest.json",
+        "sha256": "ff03908b72f982fe703597b460d9e2afda7e3979cdc4ad24125f60a551535b2c"
+      },
+      "icon": {
+        "path": "modules/tritinia-scans/icon.png",
+        "sha256": "66d3f822fad4422b809031227bede757c4f98555c8b918b872aff7b3d381bab8"
+      }
+    },
+    {
+      "id": "bleach",
+      "familyID": "bleach",
+      "name": "Read Bleach",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/bleach/manifest.json",
+        "sha256": "0bec1fd4777cacc41268ff00ce20c10910e6ae2924219b50b96a0123b74554b5"
+      },
+      "icon": {
+        "path": "modules/bleach/icon.png",
+        "sha256": "80de91283eec3ffec28dd9d04a79b9f66361fd8584ac1ef48502d8320cb6a290"
+      }
+    },
+    {
+      "id": "jujutsu-kaisen",
+      "familyID": "jujutsu-kaisen",
+      "name": "Read Jujutsu Kaisen",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/jujutsu-kaisen/manifest.json",
+        "sha256": "4b8abf0e614d0283b626a28d73d85b52313153fe8ccee347a8aca11e4c22494f"
+      },
+      "icon": {
+        "path": "modules/jujutsu-kaisen/icon.png",
+        "sha256": "80de91283eec3ffec28dd9d04a79b9f66361fd8584ac1ef48502d8320cb6a290"
       }
     }
   ],

@@ -1,0 +1,54 @@
+{
+  "id": "bleach",
+  "familyID": "bleach",
+  "name": "Read Bleach",
+  "version": "0.1.0",
+  "minimumAppVersion": "1.0.0",
+  "language": "en",
+  "contentType": "pageImages",
+  "contentRating": "suggestive",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://ww8.readbleachmanga.com",
+  "universalLink": "https://synthetiq.uk/manga/modules/bleach",
+  "entry": {
+    "path": "modules/bleach/index.js",
+    "sha256": "328de18e97fe2361f7f768683c4c7d0983d392b754415cc9ac75b134f1f9e66b"
+  },
+  "icon": {
+    "path": "modules/bleach/icon.png",
+    "sha256": "80de91283eec3ffec28dd9d04a79b9f66361fd8584ac1ef48502d8320cb6a290"
+  },
+  "allowedHosts": [
+    "readbleachmanga.com",
+    "*.readbleachmanga.com",
+    "cdn.readbleachmanga.com",
+    "ww8.readbleachmanga.com"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "maxConcurrentRequests": 2,
+    "cacheTTLSeconds": 900
+  },
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "website": "https://ww8.readbleachmanga.com",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null
+  },
+  "legacyIDs": []
+}
