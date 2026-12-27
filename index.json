@@ -885,7 +885,7 @@
       "id": "colorizedmanga",
       "familyID": "colorizedmanga",
       "name": "ColorizedManga (Aliclat)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -894,7 +894,7 @@
       "sortPriority": 90,
       "manifest": {
         "path": "modules/colorizedmanga/manifest.json",
-        "sha256": "644e35a05b849bd0b1c87eb255151821db7634fe0fbf480f7bf8262a78103907"
+        "sha256": "2c05ed14483ed0d873aac1d948046e3f0f5f92d3d3d510ecd476abe3b3944509"
       },
       "icon": {
         "path": "modules/colorizedmanga/icon.png",

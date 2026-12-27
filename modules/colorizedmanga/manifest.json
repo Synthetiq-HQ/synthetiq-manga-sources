@@ -27,7 +27,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/colorizedmanga/index.js",
-    "sha256": "d4ce71bd2c40b3e9cfae385c0a248ab3f243b12cc0bc8f6590b3572588652d77"
+    "sha256": "b2ef365f20ac872d9abdf4e8b0a1cb867c68e948a93de0c5214b00a087963782"
   },
   "familyID": "colorizedmanga",
   "icon": {
@@ -36,7 +36,9 @@
   },
   "id": "colorizedmanga",
   "language": "en",
-  "legacyIDs": ["colorizedmanga-v1"],
+  "legacyIDs": [
+    "colorizedmanga-v1"
+  ],
   "limits": {
     "cacheTTLSeconds": 300,
     "maxConcurrentRequests": 2,
@@ -49,5 +51,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/colorizedmanga",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
