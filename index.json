@@ -913,12 +913,12 @@
       "language": "es",
       "manifest": {
         "path": "modules/mangadex-es/manifest.json",
-        "sha256": "f6161be76896499a6eb9c2fe56443eaf5c69acb6051dbb53df9cffe91b7065c1"
+        "sha256": "e0b8413df58bf6cf4ec85960fa246519c114772852269810e75bd6f6e685f51c"
       },
       "name": "MangaDex (Español)",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "contentRating": "suggestive",
