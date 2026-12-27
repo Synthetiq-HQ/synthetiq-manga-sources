@@ -38,9 +38,9 @@
     "timeoutMilliseconds": 30000
   },
   "minimumAppVersion": "1.0.0",
-  "name": "NovelNeko Light-Novels",
+  "name": "NovelNeko Light-Novels (Retired)",
   "releaseTrack": "beta",
-  "status": "active",
+  "status": "retired",
   "universalLink": "https://novelneko.fr/lightnovels/",
-  "version": "0.1.5"
+  "version": "0.1.6"
 }

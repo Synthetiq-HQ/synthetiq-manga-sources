@@ -40,9 +40,9 @@
     "timeoutMilliseconds": 30000
   },
   "minimumAppVersion": "1.0.0",
-  "name": "NovelCool",
+  "name": "NovelCool (Retired)",
   "releaseTrack": "beta",
-  "status": "active",
+  "status": "retired",
   "universalLink": "https://www.novelcool.com",
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

@@ -228,12 +228,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/beginning-after-the-end/manifest.json",
-        "sha256": "1dc0c14dc7ef67b12093cc40694947e6a1a905ee891a16469a79d62093fd694c"
+        "sha256": "ee8acd77a741e0471656a0f2c7af5a0144c38ec7c8f6133377d9a98b2ef539f6"
       },
-      "name": "The Beginning After The End",
+      "name": "The Beginning After The End (Retired)",
       "releaseTrack": "beta",
-      "status": "active",
-      "version": "1.0.3"
+      "status": "retired",
+      "version": "1.0.4"
     },
     {
       "contentRating": "suggestive",
@@ -726,17 +726,17 @@
     {
       "id": "novelneko-web",
       "familyID": "novelneko-web",
-      "name": "NovelNeko Web-Novels",
-      "version": "0.1.4",
+      "name": "NovelNeko Web-Novels (Retired)",
+      "version": "0.1.5",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
       "releaseTrack": "beta",
-      "status": "active",
+      "status": "retired",
       "sortPriority": 99,
       "manifest": {
         "path": "modules/novelneko-web/manifest.json",
-        "sha256": "7585a7e12cc043df5768252b35f85498d50dc072e94be9bca24b194a2dfadbcb"
+        "sha256": "2632d4a20886a96b081f5e9cd4df5f9e5f081bdf3ebf79ce653cc801398f4ad5"
       },
       "icon": {
         "path": "modules/novelneko-web/icon.png",
@@ -746,17 +746,17 @@
     {
       "id": "novelneko-light",
       "familyID": "novelneko-light",
-      "name": "NovelNeko Light-Novels",
-      "version": "0.1.5",
+      "name": "NovelNeko Light-Novels (Retired)",
+      "version": "0.1.6",
       "language": "fr",
       "contentType": "publication",
       "contentRating": "unknown",
       "releaseTrack": "beta",
-      "status": "active",
+      "status": "retired",
       "sortPriority": 100,
       "manifest": {
         "path": "modules/novelneko-light/manifest.json",
-        "sha256": "45e0e1f91aeed6e16946113e1c0b9c40e7c5508540c1e91207af8e4d0aa460f4"
+        "sha256": "a4049eb400eb61f5db025e9c0a4ff2c18d1b5578251330221f0b814c80e4e622"
       },
       "icon": {
         "path": "modules/novelneko-light/icon.png",
@@ -1579,12 +1579,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/novelcool/manifest.json",
-        "sha256": "665f49576110ede6c7c7e23bd57d66dad72842b95f899a3b8896ecb746b55b61"
+        "sha256": "f63d3f6923498d738fbbdb3dc19b5187a6faef7757201d3dd94684dc7475cdd7"
       },
-      "name": "NovelCool",
+      "name": "NovelCool (Retired)",
       "releaseTrack": "beta",
-      "status": "active",
-      "version": "0.1.1"
+      "status": "retired",
+      "version": "0.1.2"
     },
     {
       "id": "readnovelfull",
