@@ -58,6 +58,7 @@ const MODULE_DEFAULT_QUERIES = {
   toonary: "fixture",
   leercapitulo: "fixture",
   dreamscan: "fixture",
+  "orion-scans": "fixture",
   "thunder-scans": "fixture",
   "magus-manga": "fixture",
   "anarchist-library": "kropotkin",
@@ -73,7 +74,9 @@ const MODULE_DEFAULT_QUERIES = {
   "in-manga": "crimson",
   "madara-scans": "fixture",
   "lagoon-scans": "fixture",
+  "lelscan-vf": "fixture",
   "tritinia-scans": "fixture",
+  toongrab: "fixture",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -860,6 +863,16 @@ if (slug === "novelfire") {
           if (/\/catalogue\/[a-z0-9-]+\/[^/]+\/[^/]+\/$/i.test(u)) return fixtureResponse(await fixture("reader.html"));
           if (/\/catalogue\/[a-z0-9-]+$/i.test(u) && details) return fixtureResponse(details);
         }
+        if (slug === "orion-scans") {
+          // Orion Scans: listing pages, series pages and chapter pages (seroval payloads in the HTML).
+          const listing = await fixture("listing.html");
+          if (/\/series\/\?/i.test(u) && listing) return fixtureResponse(listing);
+          const requested = decodeURIComponent((u.match(/\/series\/([^/?#]+)/) || [])[1] || "fixture-alpha").replace(/"/g, '\\"');
+          const rewrite = (body) => body.split("fixture-alpha").join(requested);
+          const requestedChapter = decodeURIComponent((u.match(/\/(chapter-[^/?#]+)$/) || [])[1] || "chapter-5");
+          if (/\/series\/[^/]+\/chapter-[^/]+$/i.test(u) && chapter) return fixtureResponse(rewrite(chapter).replace(/chapterslug:"chapter-5"/, `chapterslug:"${requestedChapter}"`).replace(/(chapter:\$R\[\d+\]=\{id:11,slug:)"chapter-5"/, `$1"${requestedChapter}"`));
+          if (details) return fixtureResponse(rewrite(details));
+        }
         if (slug === "vortex-scans") {
           // Vortex Scans: /api/query JSON listing, series pages and chapter pages (seroval payloads).
           const listing = await fixture("search.json");
@@ -1265,12 +1278,28 @@ if (slug === "novelfire") {
           if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
           if (details) return fixtureResponse(details, 200, u);
         }
+        if (slug === "lelscan-vf") {
+          // Lelscan-VF: home, catalogue/search, the title page and reader pages.
+          if (/\/manga\/fixture-alpha\/[0-9.]+$/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/\/manga\/fixture-alpha$/i.test(u) && details) return fixtureResponse(details, 200, u);
+          if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (/\/manga(?:\?|$)/i.test(u)) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (/\/\?page=/i.test(u)) return fixtureResponse(await fixture("older.html"), 200, u);
+          return fixtureResponse(await fixture("home.html"), 200, u);
+        }
         if (slug === "lagoon-scans") {
           // Lagoon Scans: listings, search, the title page and reader pages.
           if (/[?&]s=/i.test(u) && search) return fixtureResponse(search, 200, u);
           if (/order/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
           if (/fixture-alpha-chapter-/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
           if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "toongrab") {
+          // ToonGrab: browse listings and search, the title page and reader pages.
+          const number = (u.match(/\/chapter-([0-9.]+)$/) || [])[1];
+          if (/\/browse/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (number && chapter) return fixtureResponse(chapter.split('\\"chapterNumber\\":21,\\"title').join(`\\"chapterNumber\\":${number},\\"title`), 200, u);
           if (details) return fixtureResponse(details, 200, u);
         }
         if (slug === "tritinia-scans") {

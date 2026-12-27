@@ -791,6 +791,29 @@
     "function parseChapterList(html, series)",
     "chapterURLParts"
    ]
+  },
+  "lelscan-vf": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "slugOf(chapter.series) !== slug",
+    "is locked or does not belong to the selected title"
+   ]
+  },
+  "toongrab": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "chapter.mangaId !== series.mangaID",
+    "does not belong to the selected title",
+    "assertReviewed(slug)"
+   ]
+  },
+  "orion-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function publicChapters(series)",
+    "chapter is not a public chapter of this series"
+   ]
   }
  }
 }
