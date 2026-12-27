@@ -2331,7 +2331,7 @@
       "id": "komikcast",
       "familyID": "komikcast",
       "name": "Komikcast",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "language": "id",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -2339,7 +2339,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/komikcast/manifest.json",
-        "sha256": "eb26aff0125c28d10c161b7a2d3465910f9e069a8d1b6fb2df0d62ee9d29b67c"
+        "sha256": "383a6ac806959cc6bb062c649aa7f8a939c7729d7672bdcae9734df8829cd147"
       },
       "icon": {
         "path": "modules/komikcast/icon.png",

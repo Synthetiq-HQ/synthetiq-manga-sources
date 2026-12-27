@@ -27,7 +27,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/komikcast/index.js",
-    "sha256": "0d8816a0323e512aac7acd24e9470370a3efdf769d1672d11a29b03023548889"
+    "sha256": "2be11bf71b60504f7df8711eb811e9a91e9cb18735d2d4162ab910505f3816ab"
   },
   "familyID": "komikcast",
   "icon": {
@@ -49,5 +49,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/komikcast",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

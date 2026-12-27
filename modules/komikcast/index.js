@@ -399,13 +399,26 @@
     const key = String(query || "");
     const isFeed = key === "__feed:latest" || key === "__feed:popular";
     if (!isFeed && !key.trim()) return { items: [], hasMore: false };
-    const html = await fetchDirect(listURL(key, currentPage), { maxBytesHint: 3 * 1024 * 1024 });
-    const cards = parseCards(html);
+    let html = await fetchDirect(listURL(key, currentPage), { maxBytesHint: 3 * 1024 * 1024 });
+    let cards = parseCards(html);
+    let usedWordLookup = false;
+    const words = isFeed ? [] : normalizeName(key).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    if (!cards.length && words.length > 1 && currentPage === 1) {
+      // The site only finds an exact run of characters ("full time" misses
+      // "Full-Time"), so look up the longest word and match the rest here.
+      usedWordLookup = true;
+      const longest = words.reduce((best, word) => (word.length > best.length ? word : best));
+      html = await fetchDirect(listURL(longest, 1), { maxBytesHint: 3 * 1024 * 1024 });
+      cards = parseCards(html).filter((card) => {
+        const title = normalizeName(card.title);
+        return words.every((word) => title.includes(word));
+      });
+    }
     if (!cards.length && !/class="explore-grid"|Tidak ada|tidak ditemukan|belum ada/i.test(html)) {
       throw new Error(`${NAME} listing page was not recognised.`);
     }
     if (isFeed && !cards.length && currentPage === 1) throw new Error(`${NAME} listing returned no titles.`);
-    const hasMore = cards.length > 0 && hasNext(html);
+    const hasMore = cards.length > 0 && !usedWordLookup && hasNext(html);
     let items = [];
     let lookups = 0;
     for (const card of cards) {
