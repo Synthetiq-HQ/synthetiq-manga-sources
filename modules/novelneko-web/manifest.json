@@ -37,9 +37,9 @@
     "timeoutMilliseconds": 30000
   },
   "minimumAppVersion": "1.0.0",
-  "name": "NovelNeko Web-Novels",
+  "name": "NovelNeko Web-Novels (Retired)",
   "releaseTrack": "beta",
-  "status": "active",
+  "status": "retired",
   "universalLink": "https://novelneko.fr/webnovels/",
-  "version": "0.1.4"
+  "version": "0.1.5"
 }

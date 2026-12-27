@@ -1,5 +1,6 @@
 {
   "allowedHosts": [
+    "lagoonscans.com",
     "lagoonscans.net",
     "i0.wp.com",
     "i1.wp.com",
@@ -11,9 +12,9 @@
     "authorizationURL": null,
     "licenseName": null,
     "licenseURL": null,
-    "website": "https://lagoonscans.net"
+    "website": "https://lagoonscans.com"
   },
-  "baseURL": "https://lagoonscans.net",
+  "baseURL": "https://lagoonscans.com",
   "capabilities": [
     "popular",
     "latest",
@@ -29,7 +30,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/lagoon-scans/index.js",
-    "sha256": "05dfddea838732fe967d9d35ad21f665984a9557a29f406528423be08402c0c1"
+    "sha256": "abbce0190bad4bb7b2d39f52d6f5bd6b8dcfe5bc29db32d546c4e80b12f290ba"
   },
   "familyID": "lagoon-scans",
   "icon": {
@@ -51,5 +52,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/lagoon-scans",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

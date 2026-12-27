@@ -295,6 +295,29 @@
     return "";
   }
 
+  // MangaDex still marks these as available in Spanish, but every Spanish
+  // chapter was removed (checked 27 December 2026). Popular skips them; search
+  // still finds them, with the notice extractDetails adds.
+  const NO_READABLE_SPANISH = new Set([
+    "32d76d19-8a05-4db0-9fc2-e0b0648fe9d0",
+    "a96676e5-8ae2-425e-b549-7f15dd34a6d8",
+    "d86cf65b-5f6c-437d-a0af-19a31f94ec55",
+    "c52b2ce3-7f95-469c-96b0-479524fb7a1a",
+    "e18fe8c6-f6dc-4f05-8462-7b2083ff9a6c",
+    "a1c7c817-4e59-43b7-9365-09675a149a6f",
+    "737a846b-2e67-4d63-9f7e-f54b3beebac4",
+    "9a414441-bbad-43f1-a3a7-dc262ca790a3",
+    "d90ea6cb-7bc3-4d80-8af0-28557e6c4e17",
+    "6bf844c8-2ce4-401a-a761-3151042efe30",
+    "6a468761-5bd6-4de0-a0cb-47cb456ac2e0",
+    "b49fd121-19bf-4344-a8e1-d1be7ca04e08",
+    "e0a9e33b-6def-431b-87db-ae2b26a501a0",
+    "85b51b37-0ce6-4144-a19b-6b064bc2c2ae",
+    "cddd1849-ab36-4304-8103-06ba4062b5e6",
+    "14569f2f-f66a-4c67-ac7f-a37823a0fa23",
+    "0aea9f43-d4a9-4bf7-bebc-550a512f9b95",
+  ]);
+
   async function fetchMangaPage(extraPairs, offset, limit) {
     const pairs = [
       ["limit", limit],
@@ -322,7 +345,9 @@
       extras.push(["title", text]);
     }
     const { items, total } = await fetchMangaPage(extras, offset, SEARCH_PAGE_SIZE);
-    return { items, hasMore: offset + items.length < total };
+    const hasMore = offset + items.length < total;
+    if (!text.startsWith("__feed:") && text) return { items, hasMore };
+    return { items: items.filter((item) => !NO_READABLE_SPANISH.has(mangaUUID(item.id))), hasMore };
   }
 
   // Best-effort: does this title have at least one READABLE Spanish chapter?

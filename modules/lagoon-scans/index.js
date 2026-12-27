@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  // Lagoon Scans (lagoonscans.net): WordPress "mangareader" theme, plain
+  // Lagoon Scans (lagoonscans.com, moved from lagoonscans.net in December 2026): WordPress "mangareader" theme, plain
   // server-rendered HTML.
   //
   // PAID CHAPTERS. None were seen on this site, but the same guard as the
@@ -14,20 +14,20 @@
   //   title      GET /manga/<slug>/
   //   chapter    GET /<chapter-slug>/   (page images in ts_reader.run({...}))
   const NAME = "Lagoon Scans";
-  const BASE_URL = "https://lagoonscans.net";
+  const BASE_URL = "https://lagoonscans.com";
   const SERIES_PATH = "manga";
-  const HOST_PATTERN = "(?:www\\.)?lagoonscans\\.net";
+  const HOST_PATTERN = "(?:www\\.)?lagoonscans\\.(?:com|net)";
   const DEFAULT_HEADERS = {
     Accept: "text/html,application/xhtml+xml",
     Referer: `${BASE_URL}/`,
     // The site answers 403 to unnamed HTTP libraries, so say plainly who is asking.
-    "User-Agent": "SynthetiqBooks-LagoonScans/0.1.0 (+https://github.com/Synthetiq-HQ/synthetiq-manga-sources; open-source reader module)",
+    "User-Agent": "SynthetiqBooks-LagoonScans/0.1.1 (+https://github.com/Synthetiq-HQ/synthetiq-manga-sources; open-source reader module)",
   };
   const IMAGE_HEADERS = {
     Accept: "image/avif,image/webp,image/*,*/*",
     Referer: `${BASE_URL}/`,
     // The site answers 403 to unnamed HTTP libraries, so say plainly who is asking.
-    "User-Agent": "SynthetiqBooks-LagoonScans/0.1.0 (+https://github.com/Synthetiq-HQ/synthetiq-manga-sources; open-source reader module)",
+    "User-Agent": "SynthetiqBooks-LagoonScans/0.1.1 (+https://github.com/Synthetiq-HQ/synthetiq-manga-sources; open-source reader module)",
   };
   const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 3;

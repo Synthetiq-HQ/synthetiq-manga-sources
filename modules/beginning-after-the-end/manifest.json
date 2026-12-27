@@ -46,9 +46,9 @@
     "timeoutMilliseconds": 25000
   },
   "minimumAppVersion": "1.0.0",
-  "name": "The Beginning After The End",
+  "name": "The Beginning After The End (Retired)",
   "releaseTrack": "beta",
-  "status": "active",
+  "status": "retired",
   "universalLink": "https://synthetiq.uk/manga/modules/beginning-after-the-end",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

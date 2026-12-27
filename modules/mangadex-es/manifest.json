@@ -24,7 +24,7 @@
   "contractVersion": 1,
   "entry": {
     "path": "modules/mangadex-es/index.js",
-    "sha256": "93aaf11b37af6c6388c0c7c573e9a515173cdcbe7bbfb24e0107c6af56ecffee"
+    "sha256": "46bf985c9b1e167a92f94b9706c381d49025d3dd33c21ee4d78c7f5387251bb9"
   },
   "familyID": "mangadex",
   "icon": {
@@ -46,5 +46,5 @@
   "releaseTrack": "beta",
   "status": "active",
   "universalLink": "https://synthetiq.uk/manga/modules/mangadex-es",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

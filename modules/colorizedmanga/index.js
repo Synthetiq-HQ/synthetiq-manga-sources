@@ -150,7 +150,9 @@
         );
         const status = Number(response && response.status);
         if (!response || response.ok === false || (status && (status < 200 || status >= 300))) {
-          lastError = new Error(`ColorizedManga request failed with HTTP ${status || "error"}.`);
+          lastError = new Error(status === 451
+            ? "The site has blocked this title for legal reasons, so it cannot be opened."
+            : `ColorizedManga request failed with HTTP ${status || "error"}.`);
           if (!RETRYABLE_STATUS.has(status)) break;
           continue;
         }
@@ -190,6 +192,53 @@
     return stripHTML(heading ? heading[1] : attribute(tag, "aria-label").split("—")[0]);
   }
 
+  // The site lists these but answers HTTP 451 (blocked for legal reasons) when
+  // they are opened (checked 27 December 2026), so they are not listed here.
+  const UNAVAILABLE_SLUGS = new Set([
+    "20th-century-boys",
+    "assassination-classroom",
+    "beastars",
+    "black-clover",
+    "bleach",
+    "blue-exorcist",
+    "dandadan",
+    "death-note",
+    "demon-slayer",
+    "dr-stone",
+    "dragon-ball",
+    "dragon-ball-super",
+    "fist-of-the-north-star",
+    "food-wars",
+    "frieren",
+    "fullmetal-alchemist",
+    "gintama",
+    "goodnight-punpun",
+    "haikyu",
+    "hells-paradise",
+    "hoshin-engi",
+    "hunter-x-hunter",
+    "jojo-s-bizarre-adventure-part-9-the-jojo",
+    "jojos-bizarre-adventure",
+    "jujutsu-kaisen",
+    "kagurabachi",
+    "kaguya-sama",
+    "kaiju-no-8",
+    "komi-cant-communicate",
+    "mashle",
+    "my-hero-academia",
+    "naruto",
+    "one-piece",
+    "one-punch-man",
+    "sakamoto-days",
+    "slam-dunk",
+    "spy-x-family",
+    "the-promised-neverland",
+    "tokyo-ghoul",
+    "vagabond",
+    "way-of-the-househusband",
+    "world-trigger",
+  ]);
+
   function parseHomeCards(html) {
     const cards = [];
     const seen = new Set();
@@ -204,7 +253,7 @@
       const slugMatch = path.match(/^\/([a-z0-9-]+)$/i);
       if (!slugMatch || !/<h3\b/i.test(inner) || !/\/covers\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp)/i.test(inner)) continue;
       const slug = slugMatch[1].toLowerCase();
-      if (seen.has(slug)) continue;
+      if (seen.has(slug) || UNAVAILABLE_SLUGS.has(slug)) continue;
       const title = cardTitle(inner, tag);
       const imageTag = inner.match(/<img\b[^>]*>/i)?.[0] || "";
       const image = assetURL(attribute(imageTag, "src"), BASE_URL);
