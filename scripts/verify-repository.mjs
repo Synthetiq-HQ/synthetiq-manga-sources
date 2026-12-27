@@ -46,6 +46,7 @@ const expectedHandlers = {
   webton: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   leercapitulo: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "madara-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "lelscan-vf": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "lagoon-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "tritinia-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   sushiscan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],

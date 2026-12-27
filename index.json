@@ -2516,6 +2516,25 @@
         "path": "modules/jujutsu-kaisen/icon.png",
         "sha256": "80de91283eec3ffec28dd9d04a79b9f66361fd8584ac1ef48502d8320cb6a290"
       }
+    },
+    {
+      "id": "lelscan-vf",
+      "familyID": "lelscan-vf",
+      "name": "Lelscan-VF",
+      "version": "0.1.0",
+      "language": "fr",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/lelscan-vf/manifest.json",
+        "sha256": "c9c929d087d8b90fb5ade8bd00ff7af2bf18844b3b7328fd14150c141922a6ea"
+      },
+      "icon": {
+        "path": "modules/lelscan-vf/icon.png",
+        "sha256": "13c9ab30619f53b424ca729738ccfaa0ce8e420a74205797be144004dbdcf045"
+      }
     }
   ],
   "repository": {

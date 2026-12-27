@@ -791,6 +791,14 @@
     "function parseChapterList(html, series)",
     "chapterURLParts"
    ]
+  },
+  "lelscan-vf": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "slugOf(chapter.series) !== slug",
+    "is locked or does not belong to the selected title"
+   ]
   }
  }
 }

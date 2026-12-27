@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "www.lelscanfr.com",
+    "lelscanfr.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.lelscanfr.com"
+  },
+  "baseURL": "https://www.lelscanfr.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/lelscan-vf/index.js",
+    "sha256": "eee0d2971cf397f0c02ee35c178b194bc3f8d0a802acaa0de2b95e6d1164dfa5"
+  },
+  "familyID": "lelscan-vf",
+  "icon": {
+    "path": "modules/lelscan-vf/icon.png",
+    "sha256": "13c9ab30619f53b424ca729738ccfaa0ce8e420a74205797be144004dbdcf045"
+  },
+  "id": "lelscan-vf",
+  "language": "fr",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "Lelscan-VF",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/lelscan-vf",
+  "version": "0.1.0"
+}

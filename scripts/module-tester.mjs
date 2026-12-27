@@ -73,6 +73,7 @@ const MODULE_DEFAULT_QUERIES = {
   "in-manga": "crimson",
   "madara-scans": "fixture",
   "lagoon-scans": "fixture",
+  "lelscan-vf": "fixture",
   "tritinia-scans": "fixture",
 };
 let paginationPages = 1;
@@ -1264,6 +1265,15 @@ if (slug === "novelfire") {
           if (/fixture-alpha-chapter-/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
           if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
           if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "lelscan-vf") {
+          // Lelscan-VF: home, catalogue/search, the title page and reader pages.
+          if (/\/manga\/fixture-alpha\/[0-9.]+$/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
+          if (/\/manga\/fixture-alpha$/i.test(u) && details) return fixtureResponse(details, 200, u);
+          if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (/\/manga(?:\?|$)/i.test(u)) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (/\/\?page=/i.test(u)) return fixtureResponse(await fixture("older.html"), 200, u);
+          return fixtureResponse(await fixture("home.html"), 200, u);
         }
         if (slug === "lagoon-scans") {
           // Lagoon Scans: listings, search, the title page and reader pages.
