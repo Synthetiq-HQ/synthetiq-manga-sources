@@ -2573,6 +2573,25 @@
         "path": "modules/orion-scans/icon.png",
         "sha256": "0707a96b5445ef2601dae7dfdad2c95e94aa8cf1b66a838991b547344adc9844"
       }
+    },
+    {
+      "id": "sing-manga",
+      "familyID": "sing-manga",
+      "name": "SingManga",
+      "version": "0.1.0",
+      "language": "th",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/sing-manga/manifest.json",
+        "sha256": "26284ceb96b0a6eb77bfd37ecf7d7781c4eafdfda9bb9fa463d774fdbe939015"
+      },
+      "icon": {
+        "path": "modules/sing-manga/icon.png",
+        "sha256": "78362b99b04cbabdeba6b5e5a66d0253fc87fab8ad6539e26fddcf52a0d0dedf"
+      }
     }
   ],
   "repository": {

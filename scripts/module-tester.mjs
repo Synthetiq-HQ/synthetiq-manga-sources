@@ -75,6 +75,7 @@ const MODULE_DEFAULT_QUERIES = {
   "madara-scans": "fixture",
   "lagoon-scans": "fixture",
   "lelscan-vf": "fixture",
+  "sing-manga": "fixture",
   "tritinia-scans": "fixture",
   toongrab: "fixture",
 };
@@ -1301,6 +1302,13 @@ if (slug === "novelfire") {
           if (/\/browse/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
           if (number && chapter) return fixtureResponse(chapter.split('\\"chapterNumber\\":21,\\"title').join(`\\"chapterNumber\\":${number},\\"title`), 200, u);
           if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "sing-manga") {
+          // SingManga: listings, search, the title page and reader pages.
+          if (/[?]/.test(u)) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (/\/manga\/fixture-alpha\/$/i.test(u) && details) return fixtureResponse(details, 200, u);
+          if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (/\/fixture-alpha-[0-9]/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
         }
         if (slug === "tritinia-scans") {
           // Tritinia Scans: listings, search, the title page, the AJAX chapter list and reader pages.

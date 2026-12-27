@@ -48,6 +48,7 @@ const expectedHandlers = {
   leercapitulo: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "madara-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "lelscan-vf": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "sing-manga": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "lagoon-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "tritinia-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   toongrab: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
