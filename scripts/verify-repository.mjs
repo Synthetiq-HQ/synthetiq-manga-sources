@@ -36,6 +36,7 @@ const expectedHandlers = {
   "anime-sama": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "scan-vf": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "tortuga-ceviri": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  "orion-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "vortex-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   toonary: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "thunder-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],

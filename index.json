@@ -2554,6 +2554,25 @@
         "path": "modules/toongrab/icon.png",
         "sha256": "ddaaa50c755babfa66922aa429dac146b8957842350598af7c96f0edc8f78b7d"
       }
+    },
+    {
+      "id": "orion-scans",
+      "familyID": "orion-scans",
+      "name": "Orion Scans",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/orion-scans/manifest.json",
+        "sha256": "bff0150b70447d8881810801449b721905b0272f7f45113ce9427415e229058a"
+      },
+      "icon": {
+        "path": "modules/orion-scans/icon.png",
+        "sha256": "0707a96b5445ef2601dae7dfdad2c95e94aa8cf1b66a838991b547344adc9844"
+      }
     }
   ],
   "repository": {

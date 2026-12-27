@@ -807,6 +807,13 @@
     "does not belong to the selected title",
     "assertReviewed(slug)"
    ]
+  },
+  "orion-scans": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function publicChapters(series)",
+    "chapter is not a public chapter of this series"
+   ]
   }
  }
 }

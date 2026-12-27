@@ -7885,3 +7885,114 @@ test("DreamScan refuses girls-love/boys-love, harem, bed and 18+ titles, nsfw ro
   await assert.rejects(() => module.extractImages(id(3)), /only a small logo image/);
   await assert.rejects(() => module.extractImages(id(4)), /first page is not an image/);
 });
+
+// --- Orion Scans ---
+test("Orion Scans parses listing pages, series pages, public chapters and page images behind the adult gate", async () => {
+  const dir = "modules/orion-scans/fixtures";
+  const [listing, details, chapter] = await Promise.all(["listing", "details", "chapter"].map((name) => text(`${dir}/${name}.html`)));
+  const requests = [];
+  const module = await loadModule("modules/orion-scans/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url, headers) => {
+      requests.push(url);
+      assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/, `not strict RFC 3986: ${url}`);
+      assert.ok(!url.includes("/api/"), "the site's robots rules exclude /api/");
+      if (url.includes("searchTerm=zzzz")) return response("x initialPosts:$R[1]=[],initialTotalCount:0,x");
+      if (url.includes("/series/?")) return response(listing);
+      if (url.endsWith("/fixture-alpha/chapter-5")) return response(chapter);
+      if (url.endsWith("/series/fixture-alpha")) return response(details);
+      throw new Error(`unexpected request ${url}`);
+    },
+  });
+  const manifest = await json("modules/orion-scans/manifest.json");
+  assert.deepEqual(manifest.allowedHosts, ["orion-scans.com", "storage.orion-scans.com"]);
+  // Harem, ecchi, mature, shotacon, untagged, novel, reviewed, adult-title and coin-only cards are all hidden.
+  const search = await module.searchResults("fixture", 1);
+  assert.deepEqual([...search.items.map((item) => item.title)], ["Fixture Alpha", 'Fixture Beta "Tale" & Co', "Fixture Foreign Cover"]);
+  assert.equal(search.items[1].id, "https://orion-scans.com/series/fixture-beta%27s-%22tale%22");
+  assert.equal(search.items[0].image, "https://storage.orion-scans.com/public/upload/series/featured/a/1.png");
+  assert.equal(search.items[2].image, undefined);
+  assert.equal(search.hasMore, true);
+  assert.equal((await module.searchResults("fixture", 3)).hasMore, false);
+  assert.equal((await module.searchResults("zzzz", 1)).items.length, 0);
+  const before = requests.length;
+  for (const query of ["hentai", "ecchi", "harem"]) assert.equal((await module.searchResults(query, 1)).items.length, 0);
+  assert.equal(requests.length, before, "adult searches are never sent");
+  const home = await module.discoveryHome();
+  assert.deepEqual([...home.sections.map((section) => section.id)], ["popular", "latest"]);
+  assert.ok(requests.some((url) => url.includes("sortBy=popular")) && requests.some((url) => url.includes("sortBy=latest_chapters")));
+
+  const series = "https://orion-scans.com/series/fixture-alpha";
+  const info = await module.extractDetails(series);
+  assert.equal(info.title, "Fixture Alpha", "strikethrough marks are removed");
+  assert.deepEqual([...info.genres], ["Action", "Fantasy"]);
+  // chapter-4 is coin-locked, chapter-3 has a future unlock date, chapter-0 carries a price: none are listed.
+  const chapters = await module.extractChapters(series);
+  assert.deepEqual([...chapters.map((entry) => entry.number)], [1, 2, 5]);
+  const pages = await module.extractImages(chapters[2].id);
+  assert.equal(pages.length, 3);
+  assert.equal(pages[1].url, "https://storage.orion-scans.com/public/upload/series/fixture-alpha-folder/aaaa-bbbb/page-0002_0001_it%27s-1.webp");
+  assert.ok(pages.every((page) => page.headers.Referer === "https://orion-scans.com/"));
+});
+
+test("Orion Scans refuses adult, untagged, locked and foreign content (fail closed)", async () => {
+  const dir = "modules/orion-scans/fixtures";
+  const details = await text(`${dir}/details.html`);
+  const chapter = await text(`${dir}/chapter.html`);
+  const lockedChapter = await text(`${dir}/chapter-locked.html`);
+  const edit = (html, from, to) => html.split(from).join(to);
+  const make = (variant) => loadModule("modules/orion-scans/index.js", {
+    setTimeout: (fn) => fn(),
+    fetchv2: async (url) => {
+      if (/\/chapter-5$/.test(url)) {
+        if (variant === "locked-page") return response(lockedChapter);
+        if (variant === "other-series") return response(edit(chapter, 'mangaslug:"fixture-alpha"', 'mangaslug:"someone-else"'));
+        if (variant === "other-chapter") return response(edit(chapter, 'chapterslug:"chapter-5"', 'chapterslug:"chapter-6"'));
+        if (variant === "foreign-image") return response(edit(chapter, "https://storage.orion-scans.com/public/upload/series/fixture-alpha-folder/aaaa-bbbb/page-0002", "https://evil.example/upload/series/x/page-0002"));
+        if (variant === "gap") return response(edit(chapter, "order:1,", "order:7,"));
+        if (variant === "no-images") return response(edit(chapter, "publicImages:$R[72]=[", "publicImages:$R[72]=[]//"));
+        return response(chapter);
+      }
+      if (variant === "wording") return response(edit(details, "A fixture hero", "An erotic hero"));
+      if (variant === "mature") return response(edit(details, 'name:"Action"', 'name:"Mature"'));
+      if (variant === "harem") return response(edit(details, 'name:"Action"', 'name:"Harem"'));
+      if (variant === "ecchi") return response(edit(details, 'name:"Fantasy"', 'name:"Ecchi"'));
+      if (variant === "rated") return response(edit(details, 'contentRating:null', 'contentRating:"suggestive"'));
+      if (variant === "untagged") return response(details.replace(/genres:\$R\[69\]=\[[^\]]*\]/, "genres:$R[69]=[]"));
+      if (variant === "novel") return response(edit(details, "isNovel:!1,featuredImage", "isNovel:!0,featuredImage"));
+      if (variant === "wrong-slug") return response(edit(details, 'id:1,slug:"fixture-alpha"', 'id:1,slug:"other"'));
+      if (variant === "short-list") return response(edit(details, "chapters:7,covers", "chapters:8,covers"));
+      if (variant === "dup-locked") return response(details.replace(/(\$R\[207\]=\{[\s\S]*?)isLocked:!1/, "$1isLocked:!0"));
+      if (variant === "all-locked") return response(edit(details, "isLocked:!1", "isLocked:!0"));
+      if (variant === "challenge") return response("<html><title>Just a moment...</title></html>");
+      return response(details);
+    },
+  });
+  const series = "https://orion-scans.com/series/fixture-alpha";
+  const chapterURL = `${series}/chapter-5`;
+  for (const variant of ["wording", "mature", "harem", "ecchi", "rated", "untagged", "novel"]) {
+    await assert.rejects(async () => (await make(variant)).extractDetails(series), /not available/, variant);
+    await assert.rejects(async () => (await make(variant)).extractChapters(series), /not available/, variant);
+    await assert.rejects(async () => (await make(variant)).extractImages(chapterURL), /not available/, variant);
+  }
+  await assert.rejects(async () => (await make("wrong-slug")).extractDetails(series), /different series/);
+  await assert.rejects(async () => (await make("short-list")).extractChapters(series), /incomplete/);
+  // If any record behind a shared slug is locked, the slug is never listed or served.
+  assert.deepEqual([...(await (await make("dup-locked")).extractChapters(series)).map((chapter) => chapter.number)], [1, 5]);
+  await assert.rejects(async () => (await make("dup-locked")).extractImages(`${series}/chapter-2`), /not a public chapter/);
+  await assert.rejects(async () => (await make("all-locked")).extractChapters(series), /no public chapters/);
+  await assert.rejects(async () => (await make("challenge")).extractDetails(series), /challenge/);
+  // A locked chapter (4), a timed chapter (3) and a priced chapter (0) are refused before any page request.
+  for (const locked of ["chapter-4", "chapter-3", "chapter-0", "chapter-9"]) {
+    await assert.rejects(async () => (await make("ok")).extractImages(`${series}/${locked}`), /not a public chapter/, locked);
+  }
+  await assert.rejects(async () => (await make("locked-page")).extractImages(chapterURL), /locked/);
+  await assert.rejects(async () => (await make("other-series")).extractImages(chapterURL), /different chapter/);
+  await assert.rejects(async () => (await make("other-chapter")).extractImages(chapterURL), /different chapter/);
+  await assert.rejects(async () => (await make("foreign-image")).extractImages(chapterURL), /invalid or duplicate/);
+  await assert.rejects(async () => (await make("gap")).extractImages(chapterURL), /incomplete/);
+  await assert.rejects(async () => (await make("no-images")).extractImages(chapterURL), /no readable page images/);
+  await assert.rejects(async () => (await make("ok")).extractDetails("https://evil.example/series/fixture-alpha"), /outside the source host/);
+  await assert.rejects(async () => (await make("ok")).extractImages(series), /Invalid Orion Scans chapter/);
+  await assert.rejects(async () => (await make("ok")).extractDetails(`${series}/chapter-5`), /Invalid Orion Scans series/);
+});
