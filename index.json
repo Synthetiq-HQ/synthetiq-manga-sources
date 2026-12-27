@@ -151,12 +151,12 @@
       "language": "en",
       "manifest": {
         "path": "modules/mangakatana/manifest.json",
-        "sha256": "3dca242b3a2c0f383cd2bd28980f35e5c4c876f63e9b18cd4ab9934b465e65ec"
+        "sha256": "a93804f03d1e92242008b1fa491cf572cf88ae7817150aeadda8d756f6084bd8"
       },
       "name": "MangaKatana",
       "releaseTrack": "beta",
       "status": "active",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "sortPriority": 4
     },
     {

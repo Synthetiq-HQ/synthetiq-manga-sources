@@ -319,6 +319,23 @@ test("MangaKatana parses only the selected title's chapter table and thzq page i
 
   const pages = await module.extractImages(chapters[2].id);
   assert.deepEqual(JSON.parse(JSON.stringify(pages)), fixtures.expected.images);
+
+  // The header menu names every genre of the site; only the title's own count.
+  const menu = '<body><a href="https://mangakatana.com/genre/adult"><span>Adult</span></a><div id="single_book">';
+  const open = async (genre) => loadModule("modules/mangakatana/index.js", {
+    fetchv2: async (url) => (url.includes("search=")
+      ? response(fixtures.search.replace("Fixture Beta</a>\n    </h3>", `Fixture Beta</a>\n    </h3><div class="genres"><a href="https://mangakatana.com/genre/x">${genre}</a></div>`))
+      : response(fixtures.details.replace("<body>", menu).replace(">Adventure<", `>${genre}<`))),
+  });
+  const ordinary = await open("Ecchi");
+  assert.deepEqual([...(await ordinary.extractDetails(search.items[0].id)).genres], ["Action", "Ecchi"]);
+  assert.equal((await ordinary.searchResults("fixture", 1)).items.length, 2);
+  for (const genre of ["Adult", "Erotica", "Loli", "Shota"]) {
+    const refused = await open(genre);
+    await assert.rejects(() => refused.extractDetails(search.items[0].id), /for adults/);
+    await assert.rejects(() => refused.extractChapters(search.items[0].id), /for adults/);
+    assert.deepEqual([...(await refused.searchResults("fixture", 1)).items.map((item) => item.title)], ["Fixture Alpha"]);
+  }
 });
 
 test("XComic filters ratings, picks one English source, follows every chapter page, and fails closed", async () => {
