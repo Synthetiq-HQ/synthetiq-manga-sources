@@ -1,0 +1,57 @@
+{
+  "allowedHosts": [
+    "www.sing-manga.com",
+    "sing-manga.com",
+    "img3.sing-manga.com",
+    "img.sing-manga.com",
+    "img3.slowmanga.net",
+    "img.slowmanga.net",
+    "image.slowmanga.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://www.sing-manga.com"
+  },
+  "baseURL": "https://www.sing-manga.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/sing-manga/index.js",
+    "sha256": "c3463fe6329f74d8635dbea452fa9702167c36c92b7b727df5fff8208ea6fe87"
+  },
+  "familyID": "sing-manga",
+  "icon": {
+    "path": "modules/sing-manga/icon.png",
+    "sha256": "78362b99b04cbabdeba6b5e5a66d0253fc87fab8ad6539e26fddcf52a0d0dedf"
+  },
+  "id": "sing-manga",
+  "language": "th",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "SingManga",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/sing-manga",
+  "version": "0.1.0"
+}

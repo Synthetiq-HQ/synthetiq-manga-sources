@@ -814,6 +814,14 @@
     "function publicChapters(series)",
     "chapter is not a public chapter of this series"
    ]
+  },
+  "sing-manga": {
+   "chapterScope": "selected-series-dom",
+   "requiredCodeFragments": [
+    "function parseChaptersHTML(html, seriesURL)",
+    "refusing to open it unchecked",
+    "is locked or does not belong to the selected title"
+   ]
   }
  }
 }
