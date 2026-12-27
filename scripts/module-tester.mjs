@@ -75,6 +75,7 @@ const MODULE_DEFAULT_QUERIES = {
   "lagoon-scans": "fixture",
   "lelscan-vf": "fixture",
   "tritinia-scans": "fixture",
+  toongrab: "fixture",
 };
 let paginationPages = 1;
 let includeTags = [];
@@ -1281,6 +1282,13 @@ if (slug === "novelfire") {
           if (/order/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
           if (/fixture-alpha-chapter-/i.test(u) && chapter) return fixtureResponse(chapter, 200, u);
           if (/fixture-adult|fixture-untagged/i.test(u)) return fixtureResponse(await fixture("details-adult.html"), 200, u);
+          if (details) return fixtureResponse(details, 200, u);
+        }
+        if (slug === "toongrab") {
+          // ToonGrab: browse listings and search, the title page and reader pages.
+          const number = (u.match(/\/chapter-([0-9.]+)$/) || [])[1];
+          if (/\/browse/i.test(u) && (await fixture("listing.html"))) return fixtureResponse(await fixture("listing.html"), 200, u);
+          if (number && chapter) return fixtureResponse(chapter.split('\\"chapterNumber\\":21,\\"title').join(`\\"chapterNumber\\":${number},\\"title`), 200, u);
           if (details) return fixtureResponse(details, 200, u);
         }
         if (slug === "tritinia-scans") {

@@ -49,6 +49,7 @@ const expectedHandlers = {
   "lelscan-vf": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "lagoon-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   "tritinia-scans": ["searchResults", "extractDetails", "extractChapters", "extractImages"],
+  toongrab: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   sushiscan: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   lelmanga: ["searchResults", "extractDetails", "extractChapters", "extractImages"],
   komikcast: ["searchResults", "extractDetails", "extractChapters", "extractImages"],

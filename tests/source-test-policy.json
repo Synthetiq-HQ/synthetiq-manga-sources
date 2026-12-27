@@ -799,6 +799,14 @@
     "slugOf(chapter.series) !== slug",
     "is locked or does not belong to the selected title"
    ]
+  },
+  "toongrab": {
+   "chapterScope": "api",
+   "requiredCodeFragments": [
+    "chapter.mangaId !== series.mangaID",
+    "does not belong to the selected title",
+    "assertReviewed(slug)"
+   ]
   }
  }
 }

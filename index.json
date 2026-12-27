@@ -2535,6 +2535,25 @@
         "path": "modules/lelscan-vf/icon.png",
         "sha256": "13c9ab30619f53b424ca729738ccfaa0ce8e420a74205797be144004dbdcf045"
       }
+    },
+    {
+      "id": "toongrab",
+      "familyID": "toongrab",
+      "name": "ToonGrab",
+      "version": "0.1.0",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "suggestive",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/toongrab/manifest.json",
+        "sha256": "a38b9862e7c800dfea5bc901c8c503d8e1c20754c117cc4cf270daa2ac5c9ece"
+      },
+      "icon": {
+        "path": "modules/toongrab/icon.png",
+        "sha256": "ddaaa50c755babfa66922aa429dac146b8957842350598af7c96f0edc8f78b7d"
+      }
     }
   ],
   "repository": {

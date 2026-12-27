@@ -1,0 +1,52 @@
+{
+  "allowedHosts": [
+    "toongrab.com",
+    "cdn.toongrab.com"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://toongrab.com"
+  },
+  "baseURL": "https://toongrab.com",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
+  "entry": {
+    "path": "modules/toongrab/index.js",
+    "sha256": "f3722ff99b5ebd104c866132f9e5cc2b9420b212fbc689f9d322c389f7fee907"
+  },
+  "familyID": "toongrab",
+  "icon": {
+    "path": "modules/toongrab/icon.png",
+    "sha256": "ddaaa50c755babfa66922aa429dac146b8957842350598af7c96f0edc8f78b7d"
+  },
+  "id": "toongrab",
+  "language": "en",
+  "legacyIDs": [],
+  "limits": {
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
+  },
+  "minimumAppVersion": "1.0.0",
+  "name": "ToonGrab",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/toongrab",
+  "version": "0.1.0"
+}
