@@ -153,6 +153,19 @@
     return fromTitle ? Number(fromTitle[1]) : null;
   }
 
+  // Titles the site marks with one of these are never listed or opened.
+  const ADULT_GENRE = /^(?:adult|erotica|smut|hentai|loli(?:con)?|shota(?:con)?|sexual violence)$/i;
+
+  // The first genre list of a title page or of one result card. The page header
+  // links to every genre the site has, so the whole page must not be searched.
+  function genreNames(html) {
+    const block = html.match(/class="[^"]*\bgenres\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+    if (!block) return [];
+    return Array.from(block[1].matchAll(/\/genre\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi))
+      .map((entry) => stripHTML(entry[1]))
+      .filter(Boolean);
+  }
+
   // Result pages also carry a "hot manga" widget with the same card markup;
   // only the #book_list block holds real results.
   function resultListHTML(html) {
@@ -166,7 +179,8 @@
   function singleResult(page) {
     const href = decodeEntities((page.match(/og:url" content="(https:\/\/mangakatana\.com\/manga\/[^"]+)"/i) || [])[1] || "");
     if (!href) return [];
-    const details = parseDetailsHTML(page, href);
+    let details;
+    try { details = parseDetailsHTML(page, href); } catch (_) { return []; }
     return [{ id: href, href, title: details.title, image: details.image }];
   }
 
@@ -184,6 +198,9 @@
       if (!/\/manga\//i.test(href) || seen.has(href)) continue;
       const title = stripHTML(match[2]);
       if (!title) continue;
+      const cardEnd = html.indexOf('<h3 class="title">', pattern.lastIndex);
+      const card = html.slice(pattern.lastIndex, cardEnd === -1 ? html.length : cardEnd);
+      if (genreNames(card).some((genre) => ADULT_GENRE.test(genre))) continue;
       // Cover images sit before the title inside the same result card.
       const previousTitle = html.lastIndexOf('<h3 class="title">', match.index - 1);
       const start = previousTitle === -1 ? Math.max(0, match.index - 800) : previousTitle + 1;
@@ -227,11 +244,10 @@
       .map((entry) => stripHTML(entry[1]))
       .filter(Boolean);
 
-    const genres = Array.from(
-      html.matchAll(/href="https:\/\/mangakatana\.com\/genre\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi),
-    )
-      .map((entry) => stripHTML(entry[1]))
-      .filter((value) => value && !/genres?/i.test(value));
+    const genres = genreNames(html.slice(Math.max(0, html.indexOf('id="single_book"'))));
+    if (genres.some((genre) => ADULT_GENRE.test(genre))) {
+      throw new Error("This MangaKatana title is for adults and is not available here.");
+    }
 
     let status = "Unknown";
     const statusMatch = html.match(
@@ -390,10 +406,9 @@
 
   async function extractChapters(id) {
     const href = normalizedSeriesURL(id);
-    const chapters = parseChaptersHTML(
-      await fetchDirect(href, { maxBytesHint: 8 * 1024 * 1024 }),
-      href,
-    );
+    const html = await fetchDirect(href, { maxBytesHint: 8 * 1024 * 1024 });
+    parseDetailsHTML(html, href);
+    const chapters = parseChaptersHTML(html, href);
     if (!chapters.length) throw new Error("MangaKatana returned no chapters for this series.");
     return chapters;
   }
