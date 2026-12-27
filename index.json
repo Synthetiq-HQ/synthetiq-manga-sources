@@ -706,17 +706,17 @@
     {
       "id": "novelfrance",
       "familyID": "novelfrance",
-      "name": "NovelFrance (Retired)",
-      "version": "0.4.2",
+      "name": "NovelFrance",
+      "version": "0.4.3",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
       "releaseTrack": "beta",
-      "status": "retired",
+      "status": "active",
       "sortPriority": 98,
       "manifest": {
         "path": "modules/novelfrance/manifest.json",
-        "sha256": "e14c8e2de9edac84fd854eeb09dd654da34d4845aa19d5a490755f248011e127"
+        "sha256": "d5c2443301538ca36066b53f634ce62a3e7ac9853598ccf113fc8359c07a0420"
       },
       "icon": {
         "path": "modules/novelfrance/icon.png",
