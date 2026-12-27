@@ -6,8 +6,8 @@ import vm from "node:vm";
 const here = new URL("./", import.meta.url);
 const read = (path) => readFile(new URL(path, here), "utf8");
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const SERIES = "https://lagoonscans.net/manga/fixture-alpha/";
-const CHAPTER = "https://lagoonscans.net/fixture-alpha-chapter-3/";
+const SERIES = "https://lagoonscans.com/manga/fixture-alpha/";
+const CHAPTER = "https://lagoonscans.com/fixture-alpha-chapter-3/";
 
 async function setup(override = () => undefined, calls = []) {
   const fx = {};
@@ -17,8 +17,8 @@ async function setup(override = () => undefined, calls = []) {
     URL, setTimeout: (fn) => fn(), clearTimeout,
     fetchv2: async (url, headers, method) => {
       calls.push(url);
-      assert.equal(new URL(url).hostname, "lagoonscans.net");
-      assert.equal(headers.Referer, "https://lagoonscans.net/");
+      assert.equal(new URL(url).hostname, "lagoonscans.com");
+      assert.equal(headers.Referer, "https://lagoonscans.com/");
       assert.match(url, /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/);
       const custom = override(url, fx);
       if (custom !== undefined) return typeof custom === "string" ? answer(custom) : custom;
@@ -42,7 +42,7 @@ test("Lagoon Scans lists only reviewed or live-checked clean titles", async () =
   const calls = [];
   const module = await setup(undefined, calls);
   const search = await module.searchResults("fixture one", 2);
-  assert.equal(calls[0], "https://lagoonscans.net/page/2/?s=fixture%20one");
+  assert.equal(calls[0], "https://lagoonscans.com/page/2/?s=fixture%20one");
   assert.deepEqual(plain(search.items.map((item) => item.title)), ["Known Clean Title", "Fixture & Alpha"]);
   assert.equal(search.items[1].id, SERIES);
   assert.ok(search.items[1].image.startsWith("https://"));
@@ -53,7 +53,7 @@ test("Lagoon Scans lists only reviewed or live-checked clean titles", async () =
   const home = await module.discoveryHome();
   assert.deepEqual(plain(home.sections.map((section) => [section.id, section.items.length])), [["popular", 2], ["latest", 2]]);
   await module.discoveryFeed("latest", 2);
-  for (const url of ["https://lagoonscans.net/manga/?order=popular", "https://lagoonscans.net/manga/?order=update", "https://lagoonscans.net/manga/?page=2&order=update"]) assert.ok(calls.includes(url), url);
+  for (const url of ["https://lagoonscans.com/manga/?order=popular", "https://lagoonscans.com/manga/?order=update", "https://lagoonscans.com/manga/?page=2&order=update"]) assert.ok(calls.includes(url), url);
 });
 
 test("Lagoon Scans reads details, free chapters and pages", async () => {
@@ -65,14 +65,14 @@ test("Lagoon Scans reads details, free chapters and pages", async () => {
   assert.deepEqual([details.type, details.year, details.author], ["Manga", "2026", "Test Author"]);
   const chapters = await module.extractChapters(SERIES);
   assert.deepEqual(plain(chapters.map((chapter) => [chapter.id, chapter.number, chapter.releaseDate])), [
-    ["https://lagoonscans.net/fixture-alpha-chapter-3/", 3, "2026-12-18"],
-    ["https://lagoonscans.net/fixture-alpha-chapter-2-5/", 2.5, "2026-11-02"],
-    ["https://lagoonscans.net/fixture-alpha-chapter-1/", 1, "2026-10-05"],
+    ["https://lagoonscans.com/fixture-alpha-chapter-3/", 3, "2026-12-18"],
+    ["https://lagoonscans.com/fixture-alpha-chapter-2-5/", 2.5, "2026-11-02"],
+    ["https://lagoonscans.com/fixture-alpha-chapter-1/", 1, "2026-10-05"],
   ], "locked and foreign rows are not listed");
   const pages = await module.extractImages(CHAPTER);
   assert.equal(pages.length, 2);
-  assert.equal(pages[0].url, "https://lagoonscans.net/wp-content/uploads/a%201.jpg");
-  assert.equal(pages[0].headers.Referer, "https://lagoonscans.net/");
+  assert.equal(pages[0].url, "https://lagoonscans.com/wp-content/uploads/a%201.jpg");
+  assert.equal(pages[0].headers.Referer, "https://lagoonscans.com/");
 });
 
 test("Lagoon Scans fails closed", async () => {
@@ -82,10 +82,10 @@ test("Lagoon Scans fails closed", async () => {
     await assert.rejects(async () => (await setup(swap)).extractChapters(SERIES), reason);
     await assert.rejects(async () => (await setup(swap)).extractImages(CHAPTER), reason);
   }
-  await assert.rejects(async () => (await setup()).extractDetails("https://lagoonscans.net/manga/30-years-since-the-prologue/"), /HTTP 404/);
-  await assert.rejects(async () => (await setup((url, fx) => (url.endsWith("/30-years-since-the-prologue/") ? fx.details : undefined))).extractDetails("https://lagoonscans.net/manga/30-years-since-the-prologue/"), /exclusion list/);
+  await assert.rejects(async () => (await setup()).extractDetails("https://lagoonscans.com/manga/30-years-since-the-prologue/"), /HTTP 404/);
+  await assert.rejects(async () => (await setup((url, fx) => (url.endsWith("/30-years-since-the-prologue/") ? fx.details : undefined))).extractDetails("https://lagoonscans.com/manga/30-years-since-the-prologue/"), /exclusion list/);
   // The locked chapter page exists, but the title page does not list it as free.
-  await assert.rejects(() => (async () => (await setup()).extractImages("https://lagoonscans.net/fixture-alpha-chapter-4/"))(), /locked or does not belong/);
+  await assert.rejects(() => (async () => (await setup()).extractImages("https://lagoonscans.com/fixture-alpha-chapter-4/"))(), /locked or does not belong/);
   const page = (from, to) => (url, fx) => (url === CHAPTER ? fx.chapter.replaceAll(from, to) : undefined);
   await assert.rejects(async () => (await setup(page("class=\"allc\"", "class=\"x\""))).extractImages(CHAPTER), /did not identify its series/);
   await assert.rejects(async () => (await setup(page("ts_reader.run", "ts_reader.stop"))).extractImages(CHAPTER), /reader data/);

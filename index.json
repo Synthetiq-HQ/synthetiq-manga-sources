@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T17:54:49Z",
+  "generatedAt": "2026-12-27T03:35:27Z",
   "modules": [
     {
       "id": "books-owned-pi-qa-v1",
@@ -2445,7 +2445,7 @@
       "id": "lagoon-scans",
       "familyID": "lagoon-scans",
       "name": "Lagoon Scans",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "suggestive",
@@ -2453,7 +2453,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/lagoon-scans/manifest.json",
-        "sha256": "2f1dfba814d5b604b1545d67a2122a7e16a868ad59f0d2fe36cf1178c4865932"
+        "sha256": "744ad2d388612b5c6272dc97d1acee78b9249200fe5a407d89c0045c6a3ab4db"
       },
       "icon": {
         "path": "modules/lagoon-scans/icon.png",
